@@ -1,0 +1,154 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import React, { useCallback } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { ApprovalSheets } from '../../components/ApprovalSheets';
+import { AppointmentCard } from '../../components/AppointmentCard';
+import { MenuButton } from '../../components/MenuDrawer';
+import { SetupCard } from '../../components/SetupCard';
+import { Avatar, Button, Card, Empty, ErrorView, Loading, Screen, SectionTitle } from '../../components/ui';
+import { useSession } from '../../context/SessionContext';
+import { dayLong, money, todayIso } from '../../core/format';
+import { colors, radius, spacing, typography } from '../../core/theme';
+import { useApprovalFlow } from '../../viewmodels/useApprovalFlow';
+import { useToday } from '../../viewmodels/useToday';
+
+export function TodayScreen() {
+  const nav = useNavigation<any>();
+  const { session, isOwner } = useSession();
+  const { data, loading, error, reload, refresh, refreshing, silentReload } = useToday();
+  // Sekmeye her dönüşte güncel veriyi çek
+  useFocusEffect(useCallback(() => void silentReload(), [silentReload]));
+  const flow = useApprovalFlow();
+
+  if (loading && !data) return <Loading />;
+  if (error && !data) return <ErrorView message={error} onRetry={reload} />;
+  if (!data) return null;
+
+  const hello = session?.fullName.split(' ')[0] ?? '';
+  const trialDays = session?.trial && session.subscriptionEndsAt ? Math.max(0, Math.ceil((new Date(session.subscriptionEndsAt).getTime() - Date.now()) / 86400000)) : null;
+
+  const active = data.todayAppointments.filter((a) => a.status === 'CONFIRMED');
+
+  return (
+    <Screen refreshing={refreshing} onRefresh={refresh}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View style={{ flex: 1 }}>
+          <Text style={typography.caption}>{dayLong(todayIso())}</Text>
+          <Text style={typography.title}>Merhaba {hello} 👋</Text>
+        </View>
+        <MenuButton />
+      </View>
+
+      <SetupCard />
+
+      {session && !session.subscriptionActive ? (
+        <View style={[s.banner, { backgroundColor: colors.dangerSoft }]}>
+          <Ionicons name="alert-circle" size={18} color={colors.danger} />
+          <Text style={{ color: colors.danger, flex: 1 }}>Aboneliğin sona erdi; yeni randevu istekleri alınamıyor.</Text>
+        </View>
+      ) : trialDays !== null ? (
+        <View style={[s.banner, { backgroundColor: colors.warningSoft }]}>
+          <Ionicons name="time" size={18} color={colors.warning} />
+          <Text style={{ color: colors.warning, flex: 1 }}>Deneme süresi: {trialDays} gün kaldı.</Text>
+        </View>
+      ) : null}
+
+      {data.pendingCount > 0 ? (
+        <Card onPress={() => nav.navigate('Requests')} style={{ backgroundColor: colors.warningSoft, borderColor: colors.warning }}>
+          <View style={s.pendingRow}>
+            <View style={s.pendingIcon}>
+              <Text style={s.pendingCount}>{data.pendingCount}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={typography.subtitle}>Onay bekleyen istek</Text>
+              <Text style={typography.caption}>Dokun, süreyi belirle ve onayla.</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.warning} />
+          </View>
+        </Card>
+      ) : null}
+
+      <View style={s.stats}>
+        <Stat label="Bugün" value={String(data.todayCount)} sub={`${data.remainingToday} kaldı`} />
+        <Stat label="Beklenen kazanç" value={money(data.expectedTodayRevenue)} sub={`Kasa ${money(data.todayRevenue)}`} />
+      </View>
+      <View style={s.stats}>
+        <Stat label="Bu hafta" value={money(data.weekRevenue)} sub={data.weekChangePercent == null ? `${data.weekCompletedCount} işlem` : `${data.weekChangePercent >= 0 ? '+' : ''}${Math.round(data.weekChangePercent)}% geçen haftaya göre`} />
+        <Stat label="Doluluk" value={`%${Math.round(data.occupancyPercent)}`} sub={`${data.freeSlotsToday} boş yarım saat`} />
+      </View>
+
+      {data.nextAppointment ? (
+        <>
+          <SectionTitle title="Sıradaki" />
+          <AppointmentCard
+            item={data.nextAppointment}
+            showDay
+            showStaff={isOwner}
+            onPress={data.nextAppointment.status === 'PENDING' ? undefined : () => nav.navigate('Calendar')}
+            onApprove={() => flow.startApprove(data.nextAppointment!)}
+            onReject={() => flow.startReject(data.nextAppointment!)}
+          />
+        </>
+      ) : null}
+
+      {isOwner && data.staffSummaries && data.staffSummaries.length > 1 ? (
+        <>
+          <SectionTitle title="Ekip" />
+          <Card style={{ gap: spacing.md }}>
+            {data.staffSummaries.map((st) => (
+              <View key={st.staffId} style={s.staffRow}>
+                <Avatar name={st.fullName} url={st.avatarUrl} size={38} />
+                <View style={{ flex: 1 }}>
+                  <Text style={typography.subtitle}>{st.fullName}</Text>
+                  <Text style={typography.caption}>
+                    {st.todayCount} randevu · %{Math.round(st.occupancyPercent)} dolu
+                  </Text>
+                </View>
+                <Text style={{ fontWeight: '800', color: colors.ink }}>{money(st.todayRevenue)}</Text>
+              </View>
+            ))}
+          </Card>
+        </>
+      ) : null}
+
+      {/* Sadece aktif (onaylı) randevular; bekleyenler İstekler'de, iptal/red/tamamlananlar Takvim'de */}
+      <SectionTitle title="Bugünün randevuları" action={{ label: 'Takvim', onPress: () => nav.navigate('Calendar') }} />
+      {active.length === 0 ? (
+        <Empty
+          title={data.todayAppointments.length === 0 ? 'Bugün için randevu yok' : 'Bugün kalan randevu yok'}
+          text="Müşteri gelirse hemen elle ekleyebilirsin. İptal ve reddedilenler Takvim'de."
+        />
+      ) : (
+        active.map((a) => (
+          <AppointmentCard key={a.id} item={a} showStaff={isOwner} onApprove={() => flow.startApprove(a)} onReject={() => flow.startReject(a)} />
+        ))
+      )}
+      <Button label="Elle randevu ekle" icon="add" variant="secondary" onPress={() => nav.navigate('ManualAppointment')} />
+      <ApprovalSheets flow={flow} />
+    </Screen>
+  );
+}
+
+function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <Card style={{ flex: 1, padding: spacing.md, gap: 2 }}>
+      <Text style={typography.eyebrow}>{label.toLocaleUpperCase('tr-TR')}</Text>
+      <Text style={s.statValue} numberOfLines={1} adjustsFontSizeToFit>
+        {value}
+      </Text>
+      {sub ? <Text style={typography.caption}>{sub}</Text> : null}
+    </Card>
+  );
+}
+
+const s = StyleSheet.create({
+  banner: { flexDirection: 'row', gap: 8, alignItems: 'center', padding: spacing.md, borderRadius: radius.md },
+  stats: { flexDirection: 'row', gap: spacing.md },
+  statValue: { fontSize: 22, fontWeight: '800', color: colors.ink },
+  pendingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  pendingIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.warning, alignItems: 'center', justifyContent: 'center' },
+  pendingCount: { color: colors.white, fontWeight: '800', fontSize: 18 },
+  staffRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+});

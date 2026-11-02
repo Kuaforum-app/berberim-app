@@ -1,0 +1,77 @@
+{
+  "expo": {
+    "name": "Berberim",
+    "slug": "berberim",
+    "scheme": "berberim",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6F5F0",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.berberim.isletme",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "İşletme profiline fotoğraf ve video yükleyebilmek için galerinize erişim gerekir.",
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        },
+        "NSLocalNetworkUsageDescription": "Geliştirme sırasında bilgisayardaki sunucuya bağlanmak için yerel ağ erişimi gerekir."
+      },
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "app.berberim.isletme",
+      "googleServicesFile": "./google-services.json",
+      "adaptiveIcon": {
+        "backgroundColor": "#187A55",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "usesCleartextTraffic": true,
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "İşletme profiline fotoğraf ve video yükleyebilmek için galerinize erişim gerekir.",
+          "microphonePermission": false,
+          "cameraPermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#187A55",
+          "defaultChannel": "requests"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "48815ddd-562a-497d-b792-fa78fa51b1d2"
+      }
+    },
+    "owner": "b.banazl",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/48815ddd-562a-497d-b792-fa78fa51b1d2"
+    }
+  }
+}

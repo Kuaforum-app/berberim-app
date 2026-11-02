@@ -1,0 +1,188 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+
+import { setAuthToken, setUnauthorizedHandler } from '../core/api/client';
+import { forgetAccount, listAccounts, rememberAccount } from '../core/storage/accountStorage';
+import { clearSession, readSession, saveSession } from '../core/storage/sessionStorage';
+import type { AuthResponse, JoinPayload, RegisterBusinessPayload, Session } from '../models/types';
+import * as authService from '../services/authService';
+import { unregisterDevice } from '../services/deviceService';
+import { forgetPushToken, lastPushToken } from '../core/push';
+
+interface SessionValue {
+  /** Açılışta kayıtlı oturum okunurken true. */
+  loading: boolean;
+  session: Session | null;
+  isOwner: boolean;
+  signIn: (email: string, password: string) => Promise<void>;
+  register: (payload: RegisterBusinessPayload) => Promise<void>;
+  /** Davet koduyla çalışan olarak katılır (hesap açılır ve giriş yapılır). */
+  join: (payload: JoinPayload) => Promise<void>;
+  /** Bu hesaptan çıkar ve hesabı telefondaki listeden siler. */
+  signOut: () => Promise<void>;
+  /** Bu telefonda daha önce giriş yapılmış hesaplar (en son kullanılan önce). */
+  accounts: Session[];
+  /** Kayıtlı başka bir hesaba şifresiz geçer. */
+  switchAccount: (staffId: number) => Promise<void>;
+  /** Mevcut hesabı listede tutup giriş ekranına döner (başka hesapla giriş için). */
+  addAccount: () => Promise<void>;
+  /** Abonelik bilgisi gibi alanları günceller. */
+  patchSession: (patch: Partial<Session>) => void;
+}
+
+const Ctx = createContext<SessionValue | null>(null);
+
+function toSession(r: AuthResponse): Session {
+  if ((r.role !== 'OWNER' && r.role !== 'STAFF') || r.staffId == null || r.businessId == null) {
+    throw new Error('Bu uygulama yalnızca işletme hesapları içindir. Yönetici hesabı web panelinden kullanılır.');
+  }
+  return {
+    token: r.accessToken,
+    role: r.role,
+    staffId: r.staffId,
+    businessId: r.businessId,
+    fullName: r.fullName,
+    businessName: r.businessName ?? '',
+    businessSlug: r.businessSlug ?? '',
+    subscriptionEndsAt: r.subscriptionEndsAt,
+    subscriptionActive: r.subscriptionActive,
+    trial: r.trial,
+    emailVerified: r.emailVerified,
+    businessPublished: r.businessPublished ?? true,
+  };
+}
+
+export function SessionProvider({ children }: { children: React.ReactNode }) {
+  const [loading, setLoading] = useState(true);
+  const [session, setSession] = useState<Session | null>(null);
+  const [accounts, setAccounts] = useState<Session[]>([]);
+  const current = useRef<Session | null>(null);
+
+  const refreshAccounts = useCallback(async () => setAccounts(await listAccounts()), []);
+
+  const apply = useCallback(
+    async (s: Session | null) => {
+      current.current = s;
+      setAuthToken(s?.token ?? null);
+      setSession(s);
+      if (s) {
+        await saveSession(JSON.stringify(s));
+        await rememberAccount(s);
+      } else await clearSession();
+      await refreshAccounts();
+    },
+    [refreshAccounts],
+  );
+
+  /** Telefon bu hesabın bildirimlerini almasın (ağ yoksa sessizce geç). */
+  const dropPush = useCallback(async () => {
+    const push = lastPushToken();
+    if (!push) return;
+    try {
+      await unregisterDevice(push);
+    } catch {
+      /* yoksay */
+    }
+    forgetPushToken();
+  }, []);
+
+  useEffect(() => {
+    void refreshAccounts();
+    setUnauthorizedHandler(() => {
+      // Oturum süresi doldu / şifre değişti: bu hesap listeden de çıkar
+      const s = current.current;
+      void (async () => {
+        if (s) await forgetAccount(s.staffId);
+        await apply(null);
+      })();
+    });
+    (async () => {
+      const raw = await readSession();
+      if (raw) {
+        try {
+          const stored = JSON.parse(raw) as Session;
+          if (stored?.token) {
+            // Eski sürümden kalan oturumda bu alanlar yok: doğrulanmış say (sunucu yine de denetler)
+            const s: Session = { ...stored, emailVerified: stored.emailVerified ?? true, businessPublished: stored.businessPublished ?? true };
+            current.current = s;
+            setAuthToken(s.token);
+            setSession(s);
+            await rememberAccount(s);
+            await refreshAccounts();
+          }
+        } catch {
+          await clearSession();
+        }
+      }
+      setLoading(false);
+    })();
+    return () => setUnauthorizedHandler(null);
+  }, [apply, refreshAccounts]);
+
+  const signIn = useCallback(
+    async (email: string, password: string) => {
+      await apply(toSession(await authService.login(email, password)));
+    },
+    [apply],
+  );
+
+  const register = useCallback(
+    async (payload: RegisterBusinessPayload) => {
+      await apply(toSession(await authService.registerBusiness(payload)));
+    },
+    [apply],
+  );
+
+  const join = useCallback(
+    async (payload: JoinPayload) => {
+      await apply(toSession(await authService.joinWithInvite(payload)));
+    },
+    [apply],
+  );
+
+  const signOut = useCallback(async () => {
+    await dropPush();
+    if (current.current) await forgetAccount(current.current.staffId);
+    await apply(null);
+  }, [apply, dropPush]);
+
+  const switchAccount = useCallback(
+    async (staffId: number) => {
+      if (current.current?.staffId === staffId) return;
+      const target = (await listAccounts()).find((a) => a.staffId === staffId);
+      if (!target) return;
+      // Bildirimler yeni hesaba geçsin: cihaz kaydı oturum değişince yeniden yapılır
+      await dropPush();
+      await apply(target);
+    },
+    [apply, dropPush],
+  );
+
+  const addAccount = useCallback(async () => {
+    await dropPush();
+    await apply(null);
+  }, [apply, dropPush]);
+
+  const patchSession = useCallback((patch: Partial<Session>) => {
+    setSession((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, ...patch };
+      void saveSession(JSON.stringify(next));
+      void rememberAccount(next).then(refreshAccounts);
+      current.current = next;
+      return next;
+    });
+  }, [refreshAccounts]);
+
+  const value = useMemo<SessionValue>(
+    () => ({ loading, session, isOwner: session?.role === 'OWNER', signIn, register, join, signOut, accounts, switchAccount, addAccount, patchSession }),
+    [loading, session, signIn, register, join, signOut, accounts, switchAccount, addAccount, patchSession],
+  );
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useSession(): SessionValue {
+  const v = useContext(Ctx);
+  if (!v) throw new Error('useSession, SessionProvider içinde kullanılmalı.');
+  return v;
+}

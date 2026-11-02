@@ -1,0 +1,14 @@
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+*.log
+.DS_Store
+
+# Firebase hizmet hesabı anahtarı (FCM V1) — ASLA paylaşma / git'e koyma
+*firebase-adminsdk*.json
+service-account*.json
+# expo prebuild ile üretilen yerel klasörler
+/android
+/ios

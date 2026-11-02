@@ -1,0 +1,55 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { useSession } from '../context/SessionContext';
+import { colors, radius, spacing, typography } from '../core/theme';
+import { useSetup, useSetupHidden } from '../viewmodels/useSetup';
+import { FadeIn, ProgressBar } from './FadeIn';
+
+/** "Bugün" ekranında: kurulum bitene kadar sahibe kalan adımları hatırlatır. */
+export function SetupCard() {
+  const { isOwner } = useSession();
+  const { hidden, hide } = useSetupHidden();
+  if (!isOwner || hidden !== false) return null;
+  return <SetupCardInner onHide={hide} />;
+}
+
+function SetupCardInner({ onHide }: { onHide: () => void }) {
+  const nav = useNavigation<any>();
+  const vm = useSetup();
+  if (!vm.data || vm.complete) return null;
+  return (
+    <FadeIn>
+      <Pressable onPress={() => nav.navigate('Setup')} style={({ pressed }) => [s.card, pressed && { opacity: 0.92 }]}>
+        <View style={s.row}>
+          <View style={s.icon}>
+            <Ionicons name="rocket-outline" size={22} color={colors.white} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={[typography.subtitle, { color: colors.white }]}>İşletmeni hazırla</Text>
+            <Text style={{ color: colors.accent, fontSize: 13 }}>
+              {vm.next ? `Sıradaki: ${vm.next.title}` : 'Neredeyse bitti'}
+            </Text>
+          </View>
+          <Text style={s.count}>
+            {vm.doneCount}/{vm.total}
+          </Text>
+        </View>
+        <ProgressBar value={vm.total ? vm.doneCount / vm.total : 0} color={colors.white} track="rgba(255,255,255,0.22)" height={6} />
+        <Pressable onPress={onHide} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
+          <Text style={s.hide}>Gizle</Text>
+        </Pressable>
+      </Pressable>
+    </FadeIn>
+  );
+}
+
+const s = StyleSheet.create({
+  card: { backgroundColor: colors.green, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  icon: { width: 42, height: 42, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
+  count: { color: colors.white, fontSize: 18, fontWeight: '800' },
+  hide: { color: colors.accent, fontSize: 12, fontWeight: '700' },
+});

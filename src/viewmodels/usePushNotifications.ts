@@ -1,0 +1,78 @@
+import * as Notifications from 'expo-notifications';
+import { useEffect, useRef } from 'react';
+import { Platform } from 'react-native';
+
+import { useBadge } from '../context/BadgeContext';
+import { useSession } from '../context/SessionContext';
+import { configureForegroundDisplay, obtainPushToken, readPushData, type PushData } from '../core/push';
+import { navigationRef } from '../navigation/navigationRef';
+import { registerDevice } from '../services/deviceService';
+
+configureForegroundDisplay();
+
+function openFromPush(data: PushData | null) {
+  if (!data || !navigationRef.isReady()) return;
+  if (data.type === 'REQUEST') navigationRef.navigate('Tabs', { screen: 'Requests' });
+  else if (data.type === 'STAFF_JOINED') navigationRef.navigate('Staff');
+  else navigationRef.navigate('Tabs', { screen: 'Calendar', params: { date: data.date } });
+}
+
+/**
+ * Oturum açıkken: bildirim iznini alır, cihazı backend'e kaydeder,
+ * gelen bildirimde listeleri tazeler, bildirime dokununca ilgili ekranı açar.
+ */
+export function usePushNotifications() {
+  const { session } = useSession();
+  const { bump } = useBadge();
+  const registeredFor = useRef<number | null>(null);
+
+  // Cihaz kaydı (hesap değişirse yeniden)
+  useEffect(() => {
+    if (!session || registeredFor.current === session.staffId) return;
+    let cancelled = false;
+    (async () => {
+      const result = await obtainPushToken();
+      if (cancelled) return;
+      if (!('reason' in result)) {
+        try {
+          await registerDevice(result.token);
+          registeredFor.current = session.staffId;
+        } catch {
+          /* bir sonraki açılışta tekrar denenir */
+        }
+      } else if (__DEV__ && result.reason !== 'web') {
+        console.log(`[bildirim] kayıt atlandı: ${result.reason}${result.detail ? ` (${result.detail})` : ''}`);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [session]);
+
+  useEffect(() => {
+    if (!session) registeredFor.current = null;
+  }, [session]);
+
+  // Dinleyiciler
+  useEffect(() => {
+    if (!session || Platform.OS === 'web') return;
+    const received = Notifications.addNotificationReceivedListener(() => bump());
+    const tapped = Notifications.addNotificationResponseReceivedListener((r) => {
+      bump();
+      openFromPush(readPushData(r));
+    });
+    // Uygulama kapalıyken bildirime dokunularak açıldıysa
+    Notifications.getLastNotificationResponseAsync()
+      .then((r) => {
+        if (r) {
+          openFromPush(readPushData(r));
+          return Notifications.clearLastNotificationResponseAsync();
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      received.remove();
+      tapped.remove();
+    };
+  }, [session, bump]);
+}

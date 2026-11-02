@@ -1,0 +1,220 @@
+import { useEffect, useMemo, useState } from 'react';
+
+import { useBadge } from '../context/BadgeContext';
+import { useSession } from '../context/SessionContext';
+import { addDays, isValidPhone, suggestDuration, todayIso } from '../core/format';
+import { notify } from '../core/dialog';
+import type { CustomerSummary, DayAvailability } from '../models/types';
+import * as panel from '../services/panelService';
+import { useAction } from './useAction';
+import { useResource } from './useResource';
+
+/** Berberin kendi müşterisini elle randevuya yazması (süre berber tarafından belirlenir). */
+export function useManualAppointment(initialDate?: string, onDone?: () => void) {
+  const { isOwner, session } = useSession();
+  const { bump } = useBadge();
+  const { busy, run } = useAction();
+
+  const services = useResource(() => panel.getServices());
+  const staff = useResource(() => (isOwner ? panel.getStaff() : Promise.resolve([])), [isOwner]);
+
+  // Sahip de bir berber: varsayılan olarak kendi takvimi seçili gelir, isterse başka çalışanı seçer.
+  const [staffId, setStaffId] = useState<number | null>(session?.staffId ?? null);
+  const [serviceIds, setServiceIds] = useState<number[]>([]);
+  const fromRoute = !!initialDate && initialDate >= todayIso();
+  const [date, setDateState] = useState(fromRoute ? initialDate! : todayIso());
+  // Kullanıcı (veya takvimden gelen tarih) bir gün seçtiyse otomatik gün değiştirme yapılmaz
+  const [dateTouched, setDateTouched] = useState(fromRoute);
+  const [dayInfo, setDayInfo] = useState<DayAvailability[] | null>(null);
+  const [slotsError, setSlotsError] = useState(false);
+  // Listede olmayan bir saat (mesai dışı, kapalı gün): berber elle yazar
+  const [customOpen, setCustomOpen] = useState(false);
+  const [customTime, setCustomTime] = useState('');
+  const [duration, setDuration] = useState(30);
+  const [durationTouched, setDurationTouched] = useState(false);
+  const [slot, setSlot] = useState<string | null>(null);
+  const [slots, setSlots] = useState<string[] | null>(null);
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [note, setNote] = useState('');
+  const [suggestions, setSuggestions] = useState<CustomerSummary[]>([]);
+
+  // Owner için çalışan seçilmeden boş saat sorulamaz (hangi takvim?). Tek çalışan varsa otomatik seç.
+  useEffect(() => {
+    if (isOwner && staffId == null && staff.data && staff.data.length === 1) setStaffId(staff.data[0].id);
+  }, [isOwner, staffId, staff.data]);
+
+  const chosen = useMemo(() => (services.data ?? []).filter((s) => serviceIds.includes(s.id)), [services.data, serviceIds]);
+  const price = chosen.reduce((sum, s) => sum + s.price, 0);
+
+  // Hizmet seçimi değişince, süreye henüz dokunulmadıysa öneriyi uygula.
+  useEffect(() => {
+    if (!durationTouched) setDuration(suggestDuration(chosen.map((s) => s.durationMinutes)));
+  }, [chosen, durationTouched]);
+
+  // Gün şeridi: hangi günlerde bu süreye boş yer var. Gün seçilmediyse ilk uygun güne geç.
+  useEffect(() => {
+    if (staffId == null) return;
+    let alive = true;
+    panel
+      .getFreeDays(duration, staffId)
+      .then((l) => {
+        if (!alive) return;
+        setDayInfo(l);
+        if (!dateTouched) {
+          const current = l.find((d) => d.date === date);
+          if (current && !current.available) {
+            const first = l.find((d) => d.available);
+            if (first) setDateState(first.date);
+          }
+        }
+      })
+      .catch(() => alive && setDayInfo(null));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [duration, staffId]);
+
+  const [slotsReload, setSlotsReload] = useState(0);
+  useEffect(() => {
+    if (staffId == null) {
+      setSlots(null);
+      return;
+    }
+    let alive = true;
+    setSlots(null);
+    setSlot(null);
+    setSlotsError(false);
+    panel
+      .getFreeSlots(date, duration, staffId)
+      .then((l) => alive && setSlots(l))
+      .catch(() => {
+        if (!alive) return;
+        setSlots([]);
+        setSlotsError(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [date, duration, staffId, slotsReload]);
+
+  // Müşteri adı yazılırken eski müşterilerden öneri.
+  useEffect(() => {
+    const q = name.trim();
+    if (q.length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    let alive = true;
+    const t = setTimeout(() => {
+      panel
+        .searchCustomers(q)
+        .then((l) => alive && setSuggestions(l.slice(0, 4)))
+        .catch(() => alive && setSuggestions([]));
+    }, 250);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [name]);
+
+  const toggleService = (id: number) => setServiceIds((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+
+  const pickCustomer = (c: CustomerSummary) => {
+    setName(c.name);
+    setPhone(c.phone);
+    setSuggestions([]);
+  };
+
+  const days = useMemo(() => Array.from({ length: 14 }, (_, i) => addDays(todayIso(), i)), []);
+  const availableByDate = useMemo(() => {
+    const m = new Map<string, boolean>();
+    (dayInfo ?? []).forEach((d) => m.set(d.date, d.available));
+    return m;
+  }, [dayInfo]);
+  /** null: bilinmiyor (yükleniyor) */
+  const isDayAvailable = (d: string): boolean | null => (availableByDate.has(d) ? availableByDate.get(d)! : null);
+
+  const customValid = /^([01]?\d|2[0-3])[:.]([0-5]\d)$/.test(customTime.trim());
+  const chosenTime = customOpen ? (customValid ? normalizeTime(customTime) : null) : slot;
+
+  async function submit() {
+    if (staffId == null) return notify('Çalışan seçin', 'Randevunun hangi çalışana yazılacağını seçin.');
+    if (serviceIds.length === 0) return notify('Hizmet seçin', 'En az bir hizmet seçmelisiniz.');
+    if (name.trim().length < 2) return notify('Müşteri adı', 'Müşterinin adını girin.');
+    if (phone.trim() && !isValidPhone(phone)) return notify('Telefon', 'Telefon numarası geçersiz; boş bırakabilir veya düzeltebilirsiniz.');
+    if (customOpen && !customValid) return notify('Saat', 'Saati 14:30 biçiminde yazın.');
+    if (!chosenTime) return notify('Saat seçin', 'Listeden uygun bir saat seçin ya da "Başka saat" ile elle yazın.');
+    const ok = await run(
+      () =>
+        panel.createManualAppointment({
+          staffId,
+          serviceIds,
+          startTime: `${date}T${chosenTime}:00`,
+          customerName: name.trim(),
+          customerPhone: phone.trim() || null,
+          note: note.trim() || null,
+          durationMinutes: duration,
+          totalPrice: null,
+        }),
+      'Randevu eklenemedi',
+    );
+    if (ok) {
+      bump();
+      onDone?.();
+    }
+  }
+
+  return {
+    isOwner,
+    busy,
+    services: services.data ?? [],
+    servicesLoading: services.loading,
+    staff: staff.data ?? [],
+    staffId,
+    setStaffId,
+    serviceIds,
+    toggleService,
+    price,
+    days,
+    date,
+    setDate: (d: string) => {
+      setDateTouched(true);
+      setDateState(d);
+    },
+    isDayAvailable,
+    slotsError,
+    retrySlots: () => setSlotsReload((n) => n + 1),
+    customOpen,
+    setCustomOpen: (v: boolean) => {
+      setCustomOpen(v);
+      if (v) setSlot(null);
+    },
+    customTime,
+    setCustomTime,
+    duration,
+    setDuration: (v: number) => {
+      setDurationTouched(true);
+      setDuration(v);
+    },
+    slots,
+    slot,
+    setSlot,
+    name,
+    setName,
+    phone,
+    setPhone,
+    note,
+    setNote,
+    suggestions,
+    pickCustomer,
+    submit,
+  };
+}
+
+/** "9:5" gibi değil; "9.30" / "09:30" → "09:30" */
+function normalizeTime(raw: string): string {
+  const [h, m] = raw.trim().split(/[:.]/);
+  return `${h.padStart(2, '0')}:${m}`;
+}

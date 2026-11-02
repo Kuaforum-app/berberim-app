@@ -1,0 +1,97 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import React from 'react';
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { FadeIn } from '../../components/FadeIn';
+import { PasswordField } from '../../components/PasswordField';
+import { PhoneField } from '../../components/PhoneField';
+import { Button, Field } from '../../components/ui';
+import { mediaUrl } from '../../core/api/client';
+import { colors, radius, spacing, typography } from '../../core/theme';
+import { useJoin } from '../../viewmodels/useJoin';
+
+/** Berber: işletmeden aldığı davet koduyla hesabını açar ve ekibe katılır. */
+export function JoinScreen() {
+  const nav = useNavigation<any>();
+  const route = useRoute<any>();
+  const insets = useSafeAreaInsets();
+  const vm = useJoin(route.params?.code);
+  const logo = mediaUrl(vm.invite?.businessAvatarUrl);
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.cream }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView
+        contentContainerStyle={{ padding: spacing.xl, paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.xxl, gap: spacing.lg }}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Pressable onPress={() => (vm.invite ? vm.reset() : nav.goBack())} style={s.back} hitSlop={10}>
+          <Ionicons name="arrow-back" size={22} color={colors.green} />
+          <Text style={{ color: colors.green, fontWeight: '700' }}>{vm.invite ? 'Kodu değiştir' : 'Girişe dön'}</Text>
+        </Pressable>
+
+        {!vm.invite ? (
+          <FadeIn key="code" style={{ gap: spacing.lg }}>
+            <View style={{ gap: spacing.sm }}>
+              <View style={s.icon}>
+                <Ionicons name="ticket-outline" size={26} color={colors.white} />
+              </View>
+              <Text style={typography.title}>Davet koduyla katıl</Text>
+              <Text style={[typography.body, { color: colors.muted }]}>
+                Çalıştığın işletmenin sahibinden aldığın 6 karakterlik kodu yaz. Hesabın doğrudan o işletmeye bağlanır.
+              </Text>
+            </View>
+            <Field
+              label="Davet kodu"
+              value={vm.code}
+              onChangeText={vm.setCode}
+              placeholder="K7M-42P"
+              autoCapitalize="characters"
+              autoCorrect={false}
+              maxLength={7}
+              error={vm.errors.code}
+              onSubmitEditing={() => vm.check()}
+              style={s.codeInput}
+            />
+            <Button label="Devam" icon="arrow-forward" onPress={() => vm.check()} loading={vm.checking} disabled={vm.code.length < 7} />
+            <Text style={[typography.caption, { textAlign: 'center' }]}>Kodun yok mu? İşletme sahibinden Menü → Çalışanlar → “Davet et” ile kod göndermesini iste.</Text>
+          </FadeIn>
+        ) : (
+          <FadeIn key="form" style={{ gap: spacing.lg }}>
+            <View style={s.business}>
+              {logo ? (
+                <Image source={{ uri: logo }} style={s.logo} />
+              ) : (
+                <View style={[s.logo, s.logoEmpty]}>
+                  <Ionicons name="storefront" size={24} color={colors.green} />
+                </View>
+              )}
+              <View style={{ flex: 1 }}>
+                <Text style={typography.caption}>Katıldığın işletme</Text>
+                <Text style={typography.heading}>{vm.invite.businessName}</Text>
+              </View>
+              <Ionicons name="checkmark-circle" size={24} color={colors.green} />
+            </View>
+            <Text style={[typography.body, { color: colors.muted }]}>Bilgilerini yaz; giriş için bu e-posta ve şifreyi kullanacaksın.</Text>
+            <Field label="Ad soyad" value={vm.fullName} onChangeText={vm.setFullName} error={vm.errors.fullName} placeholder="Örn. Can Demir" autoCapitalize="words" />
+            <Field label="E-posta" value={vm.email} onChangeText={vm.setEmail} error={vm.errors.email} placeholder="ornek@mail.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
+            <PhoneField label="Cep telefonu (isteğe bağlı)" value={vm.phone} onChangeText={vm.setPhone} error={vm.errors.phone} />
+            <PasswordField label="Şifre" value={vm.password} onChangeText={vm.setPassword} error={vm.errors.password} onSubmitEditing={vm.submit} />
+            {vm.formError ? <Text style={{ color: colors.danger }}>{vm.formError}</Text> : null}
+            <Button label="Hesabımı aç ve katıl" icon="person-add" onPress={vm.submit} loading={vm.busy} />
+          </FadeIn>
+        )}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const s = StyleSheet.create({
+  back: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
+  icon: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
+  codeInput: { fontSize: 26, fontWeight: '800', letterSpacing: 6, textAlign: 'center' },
+  business: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.green, padding: spacing.md },
+  logo: { width: 52, height: 52, borderRadius: 16 },
+  logoEmpty: { backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
+});

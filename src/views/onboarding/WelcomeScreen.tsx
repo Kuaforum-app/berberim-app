@@ -1,0 +1,153 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { FadeIn } from '../../components/FadeIn';
+import { useSession } from '../../context/SessionContext';
+import { setFlag, welcomeKey } from '../../core/storage/prefs';
+import { colors, radius, spacing } from '../../core/theme';
+
+type Icon = React.ComponentProps<typeof Ionicons>['name'];
+
+/**
+ * İlk girişte bir kez gösterilir. Sahibi işletme kurulumuna, çalışanı kendi profiline yönlendirir.
+ */
+export function WelcomeScreen() {
+  const nav = useNavigation<any>();
+  const { session, isOwner } = useSession();
+  const first = session?.fullName.split(' ')[0] ?? '';
+
+  // Logo: hafif büyüyerek gelir, sonra yavaşça "nefes alır"
+  const pop = useRef(new Animated.Value(0)).current;
+  const breathe = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.spring(pop, { toValue: 1, friction: 6, tension: 60, useNativeDriver: true }).start();
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(breathe, { toValue: 1, duration: 1600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(breathe, { toValue: 0, duration: 1600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pop, breathe]);
+
+  const points: { icon: Icon; text: string }[] = isOwner
+    ? [
+        { icon: 'storefront-outline', text: 'İşletme bilgilerin, saatlerin ve fotoğrafların' },
+        { icon: 'cut-outline', text: 'Hizmetlerin ve fiyatların' },
+        { icon: 'qr-code-outline', text: 'QR kodun: müşteri okutur, randevu ister' },
+      ]
+    : [
+        { icon: 'person-circle-outline', text: 'Fotoğrafın ve unvanın' },
+        { icon: 'cut-outline', text: 'Yaptığın hizmetler' },
+        { icon: 'notifications-outline', text: 'Sana gelen istekler anında telefonunda' },
+      ];
+
+  const finish = async (go: boolean) => {
+    if (session) await setFlag(welcomeKey(session.staffId));
+    const routes: { name: string; params?: object }[] = [{ name: 'Tabs' }];
+    if (go) routes.push(isOwner ? { name: 'Setup' } : { name: 'MyProfile', params: { setup: true } });
+    nav.reset({ index: routes.length - 1, routes });
+  };
+
+  return (
+    <View style={s.root}>
+      <StatusBar barStyle="light-content" />
+      <SafeAreaView style={{ flex: 1 }}>
+        <View style={s.body}>
+          <Animated.View
+            style={[
+              s.logo,
+              {
+                opacity: pop,
+                transform: [
+                  { scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) },
+                  { translateY: breathe.interpolate({ inputRange: [0, 1], outputRange: [0, -6] }) },
+                ],
+              },
+            ]}
+          >
+            <Ionicons name="cut" size={44} color={colors.green} />
+          </Animated.View>
+
+          <FadeIn delay={180}>
+            <Text style={s.hello}>Hoş geldin{first ? `, ${first}` : ''} 👋</Text>
+          </FadeIn>
+          <FadeIn delay={300}>
+            <Text style={s.lead}>
+              {isOwner
+                ? `${session?.businessName ?? 'İşletmeni'} birkaç dakikada müşterilerine hazır hale getirelim.`
+                : `${session?.businessName ?? 'Ekibe'} hoş geldin. Önce profilini tamamlayalım ki müşteriler seni tanısın.`}
+            </Text>
+          </FadeIn>
+
+          <View style={s.points}>
+            {points.map((p, i) => (
+              <FadeIn key={p.text} delay={460 + i * 120}>
+                <View style={s.point}>
+                  <View style={s.pointIcon}>
+                    <Ionicons name={p.icon} size={20} color={colors.white} />
+                  </View>
+                  <Text style={s.pointText}>{p.text}</Text>
+                </View>
+              </FadeIn>
+            ))}
+          </View>
+        </View>
+
+        <FadeIn delay={880} style={s.foot}>
+          <Pressable style={({ pressed }) => [s.primary, pressed && { transform: [{ scale: 0.98 }] }]} onPress={() => finish(true)}>
+            <Text style={s.primaryText}>{isOwner ? 'İşletmemi hazırlayalım' : 'Profilimi tamamlayalım'}</Text>
+            <Ionicons name="arrow-forward" size={20} color={colors.green} />
+          </Pressable>
+          <Pressable style={s.skip} onPress={() => finish(false)}>
+            <Text style={s.skipText}>Şimdilik geç</Text>
+          </Pressable>
+        </FadeIn>
+      </SafeAreaView>
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.green },
+  body: { flex: 1, justifyContent: 'center', paddingHorizontal: spacing.xxl, gap: spacing.lg },
+  logo: {
+    width: 88,
+    height: 88,
+    borderRadius: 28,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.sm,
+  },
+  hello: { color: colors.white, fontSize: 32, fontWeight: '800', letterSpacing: -0.5 },
+  lead: { color: colors.accent, fontSize: 17, lineHeight: 24 },
+  points: { gap: spacing.md, marginTop: spacing.lg },
+  point: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  pointIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pointText: { color: colors.white, fontSize: 15, flex: 1 },
+  foot: { paddingHorizontal: spacing.xxl, paddingBottom: spacing.xl, gap: spacing.sm },
+  primary: {
+    backgroundColor: colors.white,
+    borderRadius: radius.lg,
+    paddingVertical: 17,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+  },
+  primaryText: { color: colors.green, fontSize: 17, fontWeight: '800' },
+  skip: { alignItems: 'center', paddingVertical: spacing.md },
+  skipText: { color: colors.accent, fontSize: 15, fontWeight: '700' },
+});

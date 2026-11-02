@@ -1,0 +1,340 @@
+import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TextInputProps,
+  View,
+  ViewStyle,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { colors, radius, shadow, spacing, typography } from '../core/theme';
+import { mediaUrl } from '../core/api/client';
+import type { AppointmentStatus } from '../models/types';
+
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+
+/* ---------- Sayfa iskeleti ---------- */
+
+interface ScreenProps {
+  children: React.ReactNode;
+  refreshing?: boolean;
+  onRefresh?: () => void;
+  /** Alt kısımda sabit duran eylem çubuğu (örn. Kaydet). */
+  footer?: React.ReactNode;
+  padded?: boolean;
+}
+
+export function Screen({ children, refreshing, onRefresh, footer, padded = true }: ScreenProps) {
+  const insets = useSafeAreaInsets();
+  return (
+    <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView
+        style={s.flex}
+        contentContainerStyle={[padded && { padding: spacing.lg }, { paddingBottom: footer ? spacing.lg : insets.bottom + spacing.xxxl, gap: spacing.md }]}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.green} /> : undefined}
+      >
+        {children}
+      </ScrollView>
+      {footer ? <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>{footer}</View> : null}
+    </KeyboardAvoidingView>
+  );
+}
+
+export function Card({ children, style, onPress }: { children: React.ReactNode; style?: ViewStyle; onPress?: () => void }) {
+  const body = <View style={[s.card, style]}>{children}</View>;
+  if (!onPress) return body;
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => pressed && { opacity: 0.85 }}>
+      {body}
+    </Pressable>
+  );
+}
+
+export function SectionTitle({ title, action }: { title: string; action?: { label: string; onPress: () => void } }) {
+  return (
+    <View style={s.sectionRow}>
+      <Text style={typography.heading}>{title}</Text>
+      {action ? (
+        <Pressable onPress={action.onPress} hitSlop={8}>
+          <Text style={s.link}>{action.label}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/* ---------- Düğmeler ---------- */
+
+interface ButtonProps {
+  label: string;
+  onPress: () => void;
+  variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+  icon?: IconName;
+  loading?: boolean;
+  disabled?: boolean;
+  small?: boolean;
+  style?: ViewStyle;
+}
+
+export function Button({ label, onPress, variant = 'primary', icon, loading, disabled, small, style }: ButtonProps) {
+  const palette = {
+    primary: { bg: colors.green, fg: colors.white, border: colors.green },
+    secondary: { bg: colors.soft, fg: colors.greenDark, border: colors.soft },
+    danger: { bg: colors.dangerSoft, fg: colors.danger, border: colors.dangerSoft },
+    ghost: { bg: 'transparent', fg: colors.ink, border: colors.border },
+  }[variant];
+  const off = disabled || loading;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      disabled={off}
+      style={({ pressed }) => [
+        s.button,
+        small && s.buttonSmall,
+        { backgroundColor: palette.bg, borderColor: palette.border },
+        off && { opacity: 0.5 },
+        pressed && { opacity: 0.8 },
+        style,
+      ]}
+    >
+      {loading ? (
+        <ActivityIndicator color={palette.fg} />
+      ) : (
+        <>
+          {icon ? <Ionicons name={icon} size={small ? 16 : 18} color={palette.fg} /> : null}
+          <Text style={[s.buttonText, small && { fontSize: 14 }, { color: palette.fg }]}>{label}</Text>
+        </>
+      )}
+    </Pressable>
+  );
+}
+
+export function IconButton({ icon, onPress, color = colors.ink, label }: { icon: IconName; onPress: () => void; color?: string; label: string }) {
+  return (
+    <Pressable accessibilityLabel={label} accessibilityRole="button" onPress={onPress} hitSlop={8} style={({ pressed }) => [s.iconBtn, pressed && { opacity: 0.6 }]}>
+      <Ionicons name={icon} size={22} color={color} />
+    </Pressable>
+  );
+}
+
+/* ---------- Form ---------- */
+
+interface FieldProps extends TextInputProps {
+  label: string;
+  error?: string;
+  hint?: string;
+}
+
+export function Field({ label, error, hint, style, ...props }: FieldProps) {
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={s.label}>{label}</Text>
+      <TextInput
+        placeholderTextColor="#9AA19D"
+        {...props}
+        style={[s.input, props.multiline && { minHeight: 88, textAlignVertical: 'top' }, error ? { borderColor: colors.danger } : null, style]}
+      />
+      {error ? <Text style={s.errorText}>{error}</Text> : hint ? <Text style={typography.caption}>{hint}</Text> : null}
+    </View>
+  );
+}
+
+/** muted: soluk görünür ama seçilebilir (ör. kapalı gün; yine de elle saat yazılabilir). */
+export function Chip({
+  label,
+  selected,
+  onPress,
+  disabled,
+  muted,
+}: {
+  label: string;
+  selected?: boolean;
+  onPress?: () => void;
+  disabled?: boolean;
+  muted?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled || !onPress}
+      style={[
+        s.chip,
+        selected && { backgroundColor: colors.green, borderColor: colors.green },
+        (disabled || (muted && !selected)) && { opacity: 0.4 },
+      ]}
+    >
+      <Text style={[s.chipText, selected && { color: colors.white }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function Switcher({ label, value, onChange, hint }: { label: string; value: boolean; onChange: (v: boolean) => void; hint?: string }) {
+  return (
+    <Pressable onPress={() => onChange(!value)} style={s.switchRow}>
+      <View style={{ flex: 1 }}>
+        <Text style={typography.subtitle}>{label}</Text>
+        {hint ? <Text style={typography.caption}>{hint}</Text> : null}
+      </View>
+      <View style={[s.track, value && { backgroundColor: colors.green }]}>
+        <View style={[s.thumb, value && { alignSelf: 'flex-end' }]} />
+      </View>
+    </Pressable>
+  );
+}
+
+/** − / + ile 5 dk adımlı süre seçici. min 30 dk. */
+export function DurationStepper({ value, onChange, min = 30, step = 15 }: { value: number; onChange: (v: number) => void; min?: number; step?: number }) {
+  return (
+    <View style={s.stepper}>
+      <Pressable style={s.stepBtn} onPress={() => onChange(Math.max(min, value - step))} disabled={value <= min} accessibilityLabel="Süreyi azalt">
+        <Ionicons name="remove" size={22} color={value <= min ? colors.border : colors.ink} />
+      </Pressable>
+      <View style={{ alignItems: 'center', minWidth: 96 }}>
+        <Text style={s.stepValue}>{value}</Text>
+        <Text style={typography.caption}>dakika</Text>
+      </View>
+      <Pressable style={s.stepBtn} onPress={() => onChange(Math.min(480, value + step))} accessibilityLabel="Süreyi artır">
+        <Ionicons name="add" size={22} color={colors.ink} />
+      </Pressable>
+    </View>
+  );
+}
+
+/* ---------- Durum göstergeleri ---------- */
+
+const STATUS: Record<AppointmentStatus, { label: string; bg: string; fg: string }> = {
+  PENDING: { label: 'Onay bekliyor', bg: colors.warningSoft, fg: colors.warning },
+  CONFIRMED: { label: 'Onaylandı', bg: colors.soft, fg: colors.greenDark },
+  COMPLETED: { label: 'Tamamlandı', bg: colors.neutralSoft, fg: colors.muted },
+  CANCELED: { label: 'İptal', bg: colors.dangerSoft, fg: colors.danger },
+  REJECTED: { label: 'Reddedildi', bg: colors.dangerSoft, fg: colors.danger },
+  NO_SHOW: { label: 'Gelmedi', bg: colors.dangerSoft, fg: colors.danger },
+};
+
+export function statusLabel(status: AppointmentStatus): string {
+  return STATUS[status].label;
+}
+
+export function StatusBadge({ status }: { status: AppointmentStatus }) {
+  const p = STATUS[status];
+  return (
+    <View style={[s.badge, { backgroundColor: p.bg }]}>
+      <Text style={[s.badgeText, { color: p.fg }]}>{p.label}</Text>
+    </View>
+  );
+}
+
+export function Loading({ label }: { label?: string }) {
+  return (
+    <View style={s.center}>
+      <ActivityIndicator size="large" color={colors.green} />
+      {label ? <Text style={[typography.caption, { marginTop: spacing.md }]}>{label}</Text> : null}
+    </View>
+  );
+}
+
+export function ErrorView({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <View style={s.center}>
+      <Ionicons name="cloud-offline-outline" size={40} color={colors.muted} />
+      <Text style={[typography.body, { textAlign: 'center', marginVertical: spacing.md }]}>{message}</Text>
+      <Button label="Tekrar dene" onPress={onRetry} variant="secondary" small />
+    </View>
+  );
+}
+
+export function Empty({ icon = 'calendar-outline', title, text }: { icon?: IconName; title: string; text?: string }) {
+  return (
+    <View style={s.empty}>
+      <View style={s.emptyIcon}>
+        <Ionicons name={icon} size={28} color={colors.green} />
+      </View>
+      <Text style={[typography.subtitle, { textAlign: 'center' }]}>{title}</Text>
+      {text ? <Text style={[typography.caption, { textAlign: 'center' }]}>{text}</Text> : null}
+    </View>
+  );
+}
+
+export function Avatar({ name, url, size = 44 }: { name: string; url?: string | null; size?: number }) {
+  const initials = name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toLocaleUpperCase('tr-TR'))
+    .join('');
+  const uri = mediaUrl(url);
+  return uri ? (
+    <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.soft }} />
+  ) : (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ color: colors.greenDark, fontWeight: '800', fontSize: size * 0.38 }}>{initials || '?'}</Text>
+    </View>
+  );
+}
+
+/* ---------- Alt panel (modal sheet) ---------- */
+
+export function Sheet({ visible, title, onClose, children, footer }: { visible: boolean; title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <KeyboardAvoidingView style={s.backdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <Pressable style={s.flex} onPress={onClose} accessibilityLabel="Kapat" />
+        <View style={[s.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
+          <View style={s.sheetHead}>
+            <Text style={typography.heading}>{title}</Text>
+            <IconButton icon="close" onPress={onClose} label="Kapat" />
+          </View>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: spacing.md, paddingBottom: spacing.md }}>
+            {children}
+          </ScrollView>
+          {footer ? <View style={{ gap: spacing.sm, paddingTop: spacing.sm }}>{footer}</View> : null}
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+const s = StyleSheet.create({
+  flex: { flex: 1 },
+  card: { backgroundColor: colors.white, borderRadius: radius.lg, padding: spacing.lg, borderWidth: 1, borderColor: colors.border, ...shadow },
+  footer: { padding: spacing.lg, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.sm },
+  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.sm },
+  link: { color: colors.green, fontWeight: '700', fontSize: 14 },
+  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, paddingHorizontal: spacing.xl, borderRadius: radius.md, borderWidth: 1 },
+  buttonSmall: { minHeight: 40, paddingHorizontal: spacing.lg },
+  buttonText: { fontSize: 16, fontWeight: '700' },
+  iconBtn: { padding: 6 },
+  label: { fontSize: 13, fontWeight: '700', color: colors.ink },
+  input: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: 12, fontSize: 16, color: colors.ink },
+  errorText: { color: colors.danger, fontSize: 13 },
+  chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
+  chipText: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
+  track: { width: 48, height: 28, borderRadius: 14, backgroundColor: colors.border, padding: 3, justifyContent: 'center' },
+  thumb: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.white, alignSelf: 'flex-start' },
+  stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xl },
+  stepBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
+  stepValue: { fontSize: 34, fontWeight: '800', color: colors.ink },
+  badge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
+  badgeText: { fontSize: 12, fontWeight: '700' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xxl, minHeight: 240 },
+  empty: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxxl, paddingHorizontal: spacing.xl },
+  emptyIcon: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(24,35,31,0.45)' },
+  sheet: { backgroundColor: colors.cream, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: spacing.lg, maxHeight: '90%' },
+  sheetHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.md },
+});

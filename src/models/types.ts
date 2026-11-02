@@ -1,0 +1,313 @@
+/** Backend (API.md) JSON şekillerinin TypeScript karşılıkları. */
+
+export type Role = 'ADMIN' | 'OWNER' | 'STAFF';
+export type AppointmentStatus = 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELED' | 'REJECTED' | 'NO_SHOW';
+export type AppointmentSource = 'ONLINE' | 'MANUAL';
+
+export interface AuthResponse {
+  accessToken: string;
+  tokenType: string;
+  expiresInMs: number;
+  role: Role;
+  staffId: number | null;
+  businessId: number | null;
+  fullName: string;
+  businessName: string | null;
+  businessSlug: string | null;
+  subscriptionEndsAt: string | null;
+  subscriptionActive: boolean;
+  trial: boolean;
+  /** E-posta doğrulandı mı (uygulamadan kaydolan sahip doğrulayana kadar müşteri sayfası kapalı). */
+  emailVerified: boolean;
+  /** İşletme sayfası müşterilere açık mı. */
+  businessPublished: boolean | null;
+}
+
+/** Cihazda saklanan oturum (sadece OWNER ve STAFF mobil uygulamayı kullanır). */
+export interface Session {
+  token: string;
+  role: 'OWNER' | 'STAFF';
+  staffId: number;
+  businessId: number;
+  fullName: string;
+  businessName: string;
+  businessSlug: string;
+  subscriptionEndsAt: string | null;
+  subscriptionActive: boolean;
+  trial: boolean;
+  emailVerified: boolean;
+  businessPublished: boolean;
+}
+
+export interface ServiceBrief {
+  id: number;
+  name: string;
+  price: number;
+  durationMinutes: number | null;
+}
+
+export interface Appointment {
+  id: number;
+  staffId: number;
+  staffName: string;
+  customerName: string;
+  customerPhone: string | null;
+  services: ServiceBrief[];
+  startTime: string;
+  endTime: string;
+  durationMinutes: number;
+  suggestedDurationMinutes: number;
+  totalPrice: number;
+  status: AppointmentStatus;
+  source: AppointmentSource;
+  note: string | null;
+  rejectReason: string | null;
+  createdAt: string;
+  /** false: müşteri "fark etmez" dedi; berberi sahip onaylarken seçer (staffId geçici olarak sahiptir). */
+  staffAssigned: boolean;
+}
+
+export interface StaffDaySummary {
+  staffId: number;
+  fullName: string;
+  avatarUrl: string | null;
+  todayCount: number;
+  completedToday: number;
+  todayRevenue: number;
+  occupancyPercent: number;
+}
+
+export interface Dashboard {
+  date: string;
+  todayCount: number;
+  completedToday: number;
+  remainingToday: number;
+  pendingCount: number;
+  nextAppointment: Appointment | null;
+  todayRevenue: number;
+  expectedTodayRevenue: number;
+  weekRevenue: number;
+  lastWeekSamePeriodRevenue: number;
+  weekChangePercent: number | null;
+  weekCompletedCount: number;
+  occupancyPercent: number;
+  freeSlotsToday: number;
+  todayAppointments: Appointment[];
+  staffSummaries: StaffDaySummary[] | null;
+}
+
+export interface Service {
+  id: number;
+  name: string;
+  description: string | null;
+  price: number;
+  durationMinutes: number | null;
+  active: boolean;
+  sortOrder: number;
+}
+
+export interface StaffBrief {
+  id: number;
+  fullName: string;
+  title: string | null;
+  bio: string | null;
+  avatarUrl: string | null;
+  experienceYears: number | null;
+  certificates: string[];
+  portfolioImages: string[];
+  serviceIds: number[];
+}
+
+export interface StaffProfile {
+  id: number;
+  fullName: string;
+  email: string;
+  phoneNumber: string | null;
+  role: string;
+  title: string | null;
+  bio: string | null;
+  avatarUrl: string | null;
+  experienceYears: number | null;
+  certificates: string[];
+  portfolioImages: string[];
+  workStartTime: string | null;
+  workEndTime: string | null;
+  offDays: number[];
+  serviceIds: number[];
+  active: boolean;
+  sortOrder: number;
+  business: {
+    id: number;
+    name: string;
+    slug: string;
+    publicUrl: string;
+    subscriptionEndsAt: string | null;
+    subscriptionActive: boolean;
+  };
+}
+
+export interface Business {
+  id: number;
+  name: string;
+  slug: string;
+  publicUrl: string;
+  phoneNumber: string | null;
+  address: string | null;
+  bio: string | null;
+  avatarUrl: string | null;
+  coverImageUrl: string | null;
+  coverColor: string | null;
+  instagramUrl: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  galleryImages: string[];
+  videos: string[];
+  workStartTime: string;
+  workEndTime: string;
+  closedDays: number[];
+  active: boolean;
+  subscriptionEndsAt: string | null;
+  subscriptionActive: boolean;
+  trial: boolean;
+  daysUntilExpiry: number | null;
+  published: boolean;
+}
+
+export interface TimeBlock {
+  id: number;
+  staffId: number;
+  staffName: string;
+  startTime: string;
+  endTime: string;
+  reason: string | null;
+}
+
+export interface CustomerSummary {
+  name: string;
+  phone: string;
+  visitCount: number;
+  lastVisit: string;
+}
+
+/* ---------- İstek gövdeleri ---------- */
+
+export interface RegisterBusinessPayload {
+  businessName: string;
+  fullName: string;
+  email: string;
+  password: string;
+  phoneNumber: string;
+}
+
+export interface ManualAppointmentPayload {
+  staffId: number | null;
+  serviceIds: number[];
+  startTime: string;
+  customerName: string;
+  customerPhone: string | null;
+  note: string | null;
+  durationMinutes: number;
+  totalPrice: number | null;
+}
+
+export interface ApprovePayload {
+  durationMinutes: number;
+  startTime?: string | null;
+  staffId?: number | null;
+  totalPrice?: number | null;
+}
+
+export interface ServicePayload {
+  name: string;
+  description: string | null;
+  price: number;
+  durationMinutes: number | null;
+  sortOrder?: number | null;
+  active?: boolean | null;
+}
+
+export interface UpdateBusinessPayload {
+  name?: string;
+  phoneNumber?: string;
+  address?: string;
+  bio?: string;
+  avatarUrl?: string;
+  coverImageUrl?: string;
+  coverColor?: string;
+  instagramUrl?: string;
+  workStartTime?: string;
+  workEndTime?: string;
+  closedDays?: number[];
+}
+
+export interface UpdateMyProfilePayload {
+  fullName?: string;
+  phoneNumber?: string;
+  title?: string;
+  bio?: string;
+  avatarUrl?: string;
+  experienceYears?: number;
+  certificates?: string[];
+  workStartTime?: string;
+  workEndTime?: string;
+  offDays?: number[];
+  useBusinessHours?: boolean;
+}
+
+export interface CreateStaffPayload {
+  fullName: string;
+  email: string;
+  password: string;
+  phoneNumber?: string;
+  title?: string;
+  serviceIds?: number[];
+}
+
+export interface UpdateStaffPayload {
+  active?: boolean;
+  newPassword?: string;
+  title?: string;
+}
+
+/** Galeriden seçilen dosya (expo-image-picker çıktısının sadeleştirilmiş hali). */
+export interface PickedFile {
+  uri: string;
+  name: string;
+  mimeType: string;
+}
+
+/** Gün şeridi: o gün seçilen süreye boş saat var mı. */
+export interface DayAvailability {
+  date: string;
+  available: boolean;
+  freeSlotCount: number;
+}
+
+/** Sahibin oluşturduğu çalışan daveti. */
+export interface Invite {
+  id: number;
+  code: string;
+  /** Okunaklı hâli: K7M-42P */
+  displayCode: string;
+  fullName: string | null;
+  /** PWA'daki davet sayfası */
+  link: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+/** Kodu giren berbere gösterilen: hangi işletmeye katılıyor. */
+export interface InvitePreview {
+  code: string;
+  businessName: string;
+  businessAvatarUrl: string | null;
+  fullName: string | null;
+}
+
+export interface JoinPayload {
+  code: string;
+  fullName: string;
+  email: string;
+  password: string;
+  phoneNumber?: string;
+}

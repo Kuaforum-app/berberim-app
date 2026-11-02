@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "105358550925",
+    "project_id": "berberim-7be1f",
+    "storage_bucket": "berberim-7be1f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:105358550925:android:cd0067919e615f170dbfc4",
+        "android_client_info": {
+          "package_name": "app.berberim.isletme"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB5OM1pKwG907s6r8W3U57fED0DBRBk6pU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
