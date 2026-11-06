@@ -1,22 +1,23 @@
 /**
  * Tema — renk, boşluk, köşe yarıçapı ve tipografi değerleri.
- * Müşteri PWA'sı ile aynı görsel dil: yeşil / krem / mürekkep.
+ * Müşteri PWA'sı ile aynı görsel dil (GözAl): mercan / krem / antrasit.
+ * Not: `green` adı eski; değeri artık marka mercanı (#CC4129, beyazla 4.8:1 kontrast).
  */
 
 export const colors = {
-  ink: '#18231F', // ana metin
-  green: '#187A55', // birincil marka rengi
-  greenDark: '#0F5C40',
-  cream: '#F6F5F0', // genel arka plan
+  ink: '#2B2B2B', // ana metin
+  green: '#CC4129', // birincil marka rengi (mercan, metin/buton için koyulaştırılmış)
+  greenDark: '#A8301B',
+  cream: '#FFF8F2', // genel arka plan
   white: '#FFFFFF',
-  muted: '#6B736E', // ikincil metin
-  faint: 'rgba(24, 35, 31, 0.6)',
-  border: '#E5E3DD',
-  accent: '#A8D8BA', // koyu zemin üstünde açık yeşil
-  soft: '#EAF2EC', // yumuşak yeşil zemin
-  danger: '#D64545',
-  dangerSoft: '#FBECEC',
-  warning: '#AA791C',
+  muted: '#6B625C', // ikincil metin
+  faint: 'rgba(43, 43, 43, 0.6)',
+  border: '#EDE5DF',
+  accent: '#FFD3A8', // koyu zemin üstünde açık şeftali
+  soft: '#FCE9E3', // yumuşak mercan zemin
+  danger: '#9F1D35',
+  dangerSoft: '#F8E6EA',
+  warning: '#8A6114',
   warningSoft: '#F5ECD8',
   neutralSoft: '#ECEAE6',
 } as const;
@@ -36,7 +37,7 @@ export const typography = {
 } as const;
 
 export const shadow = {
-  shadowColor: '#18231F',
+  shadowColor: '#2B2B2B',
   shadowOpacity: 0.07,
   shadowRadius: 12,
   shadowOffset: { width: 0, height: 4 },

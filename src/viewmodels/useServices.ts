@@ -22,7 +22,7 @@ const empty: Draft = { id: null, name: '', description: '', price: '', duration:
 export function useServices() {
   const { bump } = useBadge();
   const { busy, run } = useAction();
-  const res = useResource(() => owner.getAllServices());
+  const res = useResource(() => owner.getAllServices(), [], 'staff');
   const [draft, setDraft] = useState<Draft | null>(null);
 
   const openNew = () => setDraft(empty);

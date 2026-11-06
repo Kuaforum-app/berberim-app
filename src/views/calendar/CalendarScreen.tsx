@@ -4,7 +4,7 @@ import React, { useCallback } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AppointmentCard } from '../../components/AppointmentCard';
-import { Button, Card, Chip, Empty, ErrorView, Loading, Screen, Sheet } from '../../components/ui';
+import { Button, Card, Chip, Empty, ErrorView, ListScreen, Loading, Sheet } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { useBadge } from '../../context/BadgeContext';
 import { confirm } from '../../core/dialog';
@@ -33,6 +33,31 @@ export function CalendarScreen() {
     }
   }
 
+  const renderItem = ({ item }: { item: typeof cal.items[0] }) => {
+    if (item.kind === 'appointment' && item.appointment) {
+      return (
+        <AppointmentCard key={`a${item.appointment.id}`} item={item.appointment} showStaff={isOwner} onPress={() => act.select(item.appointment!)} />
+      );
+    }
+    if (item.block) {
+      return (
+        <Card key={`b${item.block.id}`} style={{ backgroundColor: colors.neutralSoft, flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+          <Ionicons name="lock-closed" size={18} color={colors.muted} />
+          <View style={{ flex: 1 }}>
+            <Text style={typography.subtitle}>
+              {hm(item.block.startTime)} – {hm(item.block.endTime)} kapalı
+            </Text>
+            <Text style={typography.caption}>{[item.block.reason, isOwner ? item.block.staffName : null].filter(Boolean).join(' · ')}</Text>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Kapatılan saati kaldır" hitSlop={12} onPress={() => removeBlock(item.block!.id)}>
+            <Ionicons name="trash-outline" size={20} color={colors.danger} />
+          </Pressable>
+        </Card>
+      );
+    }
+    return null;
+  };
+
   return (
     <View style={{ flex: 1 }}>
       <View style={s.stripWrap}>
@@ -40,7 +65,7 @@ export function CalendarScreen() {
           {cal.strip.map((d) => {
             const on = d === cal.date;
             return (
-              <Pressable key={d} onPress={() => cal.setDate(d)} style={[s.day, on && s.dayOn]}>
+              <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} key={d} onPress={() => cal.setDate(d)} style={[s.day, on && s.dayOn]}>
                 <Text style={[s.dayName, on && { color: colors.accent }]}>{dayShort(d)}</Text>
                 <Text style={[s.dayNum, on && { color: colors.white }]}>{dayNumber(d)}</Text>
                 {d === todayIso() ? <View style={[s.dot, on && { backgroundColor: colors.accent }]} /> : <View style={{ height: 6 }} />}
@@ -63,36 +88,25 @@ export function CalendarScreen() {
       ) : cal.error && !cal.data ? (
         <ErrorView message={cal.error} onRetry={cal.reload} />
       ) : (
-        <Screen refreshing={cal.refreshing} onRefresh={cal.refresh}>
+        <ListScreen
+          data={cal.items}
+          renderItem={renderItem}
+          keyExtractor={(item) => (item.kind === 'appointment' ? `a${item.appointment!.id}` : `b${item.block!.id}`)}
+          refreshing={cal.refreshing}
+          onRefresh={cal.refresh}
+          footer={
+            <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+              <Button label="Randevu ekle" icon="add" onPress={() => nav.navigate('ManualAppointment', { date: cal.date })} style={{ flex: 1 }} />
+              <Button label="Saat blokla" icon="lock-closed-outline" variant="secondary" onPress={() => nav.navigate('BlockTime', { date: cal.date })} style={{ flex: 1 }} />
+            </View>
+          }
+        >
           <Text style={typography.heading}>{relativeDay(cal.date)}</Text>
           <Text style={[typography.caption, { marginTop: -8 }]}>{dayLong(cal.date)}</Text>
           {cal.items.length === 0 ? (
             <Empty title="Bu gün boş" text="Müşteri gelirse elle ekleyebilir ya da saatleri bloklayabilirsin." />
-          ) : (
-            cal.items.map((it) =>
-              it.kind === 'appointment' && it.appointment ? (
-                <AppointmentCard key={`a${it.appointment.id}`} item={it.appointment} showStaff={isOwner} onPress={() => act.select(it.appointment!)} />
-              ) : it.block ? (
-                <Card key={`b${it.block.id}`} style={{ backgroundColor: colors.neutralSoft, flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-                  <Ionicons name="lock-closed" size={18} color={colors.muted} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={typography.subtitle}>
-                      {hm(it.block.startTime)} – {hm(it.block.endTime)} kapalı
-                    </Text>
-                    <Text style={typography.caption}>{[it.block.reason, isOwner ? it.block.staffName : null].filter(Boolean).join(' · ')}</Text>
-                  </View>
-                  <Pressable hitSlop={8} onPress={() => removeBlock(it.block!.id)}>
-                    <Ionicons name="trash-outline" size={20} color={colors.danger} />
-                  </Pressable>
-                </Card>
-              ) : null,
-            )
-          )}
-          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-            <Button label="Randevu ekle" icon="add" onPress={() => nav.navigate('ManualAppointment', { date: cal.date })} style={{ flex: 1 }} />
-            <Button label="Saat blokla" icon="lock-closed-outline" variant="secondary" onPress={() => nav.navigate('BlockTime', { date: cal.date })} style={{ flex: 1 }} />
-          </View>
-        </Screen>
+          ) : null}
+        </ListScreen>
       )}
 
       <Sheet visible={!!act.selected} title={act.selected?.customerName ?? ''} onClose={() => act.select(null)}>

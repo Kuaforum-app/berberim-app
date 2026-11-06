@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-import { setAuthToken, setUnauthorizedHandler } from '../core/api/client';
+import { setAuthToken, setRefreshToken, setTokensRefreshedHandler, setUnauthorizedHandler } from '../core/api/client';
 import { forgetAccount, listAccounts, rememberAccount } from '../core/storage/accountStorage';
 import { clearSession, readSession, saveSession } from '../core/storage/sessionStorage';
 import type { AuthResponse, JoinPayload, RegisterBusinessPayload, Session } from '../models/types';
@@ -37,6 +37,7 @@ function toSession(r: AuthResponse): Session {
   }
   return {
     token: r.accessToken,
+    refreshToken: r.refreshToken,
     role: r.role,
     staffId: r.staffId,
     businessId: r.businessId,
@@ -63,6 +64,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     async (s: Session | null) => {
       current.current = s;
       setAuthToken(s?.token ?? null);
+      setRefreshToken(s?.refreshToken ?? null);
       setSession(s);
       if (s) {
         await saveSession(JSON.stringify(s));
@@ -95,6 +97,15 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         await apply(null);
       })();
     });
+    // Erişim jetonu kendiliğinden yenilendiğinde yeni jetonları cihaza yaz
+    setTokensRefreshedHandler((accessToken, newRefresh) => {
+      const s = current.current;
+      if (!s) return;
+      const next: Session = { ...s, token: accessToken, refreshToken: newRefresh ?? s.refreshToken };
+      current.current = next;
+      setSession(next);
+      void saveSession(JSON.stringify(next)).then(() => rememberAccount(next));
+    });
     (async () => {
       const raw = await readSession();
       if (raw) {
@@ -102,9 +113,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
           const stored = JSON.parse(raw) as Session;
           if (stored?.token) {
             // Eski sürümden kalan oturumda bu alanlar yok: doğrulanmış say (sunucu yine de denetler)
-            const s: Session = { ...stored, emailVerified: stored.emailVerified ?? true, businessPublished: stored.businessPublished ?? true };
+            const s: Session = { ...stored, emailVerified: stored.emailVerified ?? true, businessPublished: stored.businessPublished ?? true, refreshToken: stored.refreshToken ?? '' };
             current.current = s;
             setAuthToken(s.token);
+            setRefreshToken(s.refreshToken);
             setSession(s);
             await rememberAccount(s);
             await refreshAccounts();
@@ -115,7 +127,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       }
       setLoading(false);
     })();
-    return () => setUnauthorizedHandler(null);
+    return () => {
+      setUnauthorizedHandler(null);
+      setTokensRefreshedHandler(null);
+    };
   }, [apply, refreshAccounts]);
 
   const signIn = useCallback(

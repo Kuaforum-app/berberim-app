@@ -22,7 +22,7 @@ function SetupCardInner({ onHide }: { onHide: () => void }) {
   if (!vm.data || vm.complete) return null;
   return (
     <FadeIn>
-      <Pressable onPress={() => nav.navigate('Setup')} style={({ pressed }) => [s.card, pressed && { opacity: 0.92 }]}>
+      <Pressable accessibilityRole="button" onPress={() => nav.navigate('Setup')} style={({ pressed }) => [s.card, pressed && { opacity: 0.92 }]}>
         <View style={s.row}>
           <View style={s.icon}>
             <Ionicons name="rocket-outline" size={22} color={colors.white} />
@@ -38,7 +38,7 @@ function SetupCardInner({ onHide }: { onHide: () => void }) {
           </Text>
         </View>
         <ProgressBar value={vm.total ? vm.doneCount / vm.total : 0} color={colors.white} track="rgba(255,255,255,0.22)" height={6} />
-        <Pressable onPress={onHide} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
+        <Pressable accessibilityRole="button" onPress={onHide} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
           <Text style={s.hide}>Gizle</Text>
         </Pressable>
       </Pressable>

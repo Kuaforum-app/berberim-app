@@ -6,6 +6,7 @@ export type AppointmentSource = 'ONLINE' | 'MANUAL';
 
 export interface AuthResponse {
   accessToken: string;
+  refreshToken: string;
   tokenType: string;
   expiresInMs: number;
   role: Role;
@@ -26,6 +27,7 @@ export interface AuthResponse {
 /** Cihazda saklanan oturum (sadece OWNER ve STAFF mobil uygulamayı kullanır). */
 export interface Session {
   token: string;
+  refreshToken: string;
   role: 'OWNER' | 'STAFF';
   staffId: number;
   businessId: number;
@@ -238,6 +240,8 @@ export interface UpdateBusinessPayload {
   workStartTime?: string;
   workEndTime?: string;
   closedDays?: number[];
+  latitude?: number;
+  longitude?: number;
 }
 
 export interface UpdateMyProfilePayload {

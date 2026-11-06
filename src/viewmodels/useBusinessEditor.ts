@@ -4,6 +4,7 @@ import { useBadge } from '../context/BadgeContext';
 import { useSession } from '../context/SessionContext';
 import { confirm, notify } from '../core/dialog';
 import { isValidPhoneValue } from '../core/phone';
+import { getCurrentLocation } from '../core/location';
 import { toast } from '../core/toast';
 import type { Business } from '../models/types';
 import { pickMedia } from '../services/mediaPicker';
@@ -21,6 +22,8 @@ interface Form {
   workStartTime: string;
   workEndTime: string;
   closedDays: number[];
+  latitude: number | null;
+  longitude: number | null;
 }
 
 const toForm = (b: Business): Form => ({
@@ -32,6 +35,8 @@ const toForm = (b: Business): Form => ({
   workStartTime: b.workStartTime.slice(0, 5),
   workEndTime: b.workEndTime.slice(0, 5),
   closedDays: b.closedDays,
+  latitude: b.latitude,
+  longitude: b.longitude,
 });
 
 /** İşletme profili: bilgiler, çalışma saatleri, logo/kapak ve galeri/video yönetimi. */
@@ -39,7 +44,7 @@ export function useBusinessEditor() {
   const { patchSession } = useSession();
   const { bump } = useBadge();
   const { busy, run } = useAction();
-  const res = useResource(() => owner.getBusiness());
+  const res = useResource(() => owner.getBusiness(), [], 'profile');
   const [form, setForm] = useState<Form | null>(null);
 
   useEffect(() => {
@@ -48,6 +53,24 @@ export function useBusinessEditor() {
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm((f) => (f ? { ...f, [key]: value } : f));
   const toggleDay = (d: number) => setForm((f) => (f ? { ...f, closedDays: f.closedDays.includes(d) ? f.closedDays.filter((x) => x !== d) : [...f.closedDays, d] } : f));
+
+  const [locating, setLocating] = useState(false);
+  /** "Şu an dükkândayım": telefonun konumunu forma yazar (Kaydet ile kaydedilir). */
+  async function takeCurrentLocation() {
+    setLocating(true);
+    try {
+      const r = await getCurrentLocation();
+      if (!r.ok) {
+        notify('Konum', r.message);
+        return;
+      }
+      setForm((f) => (f ? { ...f, latitude: r.latitude, longitude: r.longitude } : f));
+      const weak = r.accuracy != null && r.accuracy > 100;
+      toast(weak ? 'Konum alındı ama hassasiyeti düşük; dükkânın içinde tekrar dene' : 'Dükkânın konumu alındı, kaydetmeyi unutma');
+    } finally {
+      setLocating(false);
+    }
+  }
 
   /** Kaydedildiyse true (kurulum akışında ekran kapanır). */
   async function save(): Promise<boolean> {
@@ -75,6 +98,7 @@ export function useBusinessEditor() {
           workStartTime: `${form.workStartTime}:00`,
           workEndTime: `${form.workEndTime}:00`,
           closedDays: form.closedDays,
+          ...(form.latitude != null && form.longitude != null ? { latitude: form.latitude, longitude: form.longitude } : {}),
         }),
       'Kaydedilemedi',
     );
@@ -121,5 +145,5 @@ export function useBusinessEditor() {
     }
   }
 
-  return { ...res, business: res.data, form, set, toggleDay, busy, save, changeImage, addMedia, removeMedia };
+  return { ...res, business: res.data, form, set, toggleDay, busy, save, changeImage, addMedia, removeMedia, locating, takeCurrentLocation };
 }

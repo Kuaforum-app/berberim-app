@@ -14,7 +14,7 @@ const blank = { fullName: '', email: '', password: '', phoneNumber: '', title: '
 export function useStaffAdmin() {
   const { bump } = useBadge();
   const { busy, run } = useAction();
-  const res = useResource(() => owner.getAllStaff());
+  const res = useResource(() => owner.getAllStaff(), [], 'staff');
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState(blank);
   const [resetFor, setResetFor] = useState<number | null>(null);

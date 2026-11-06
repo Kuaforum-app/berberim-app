@@ -1,10 +1,12 @@
+import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 
 import { WEEKDAYS } from '../core/format';
-import { typography } from '../core/theme';
+import { mapsLink } from '../core/location';
+import { colors, radius, spacing, typography } from '../core/theme';
 import type { useBusinessEditor } from '../viewmodels/useBusinessEditor';
-import { Chip, Field, SectionTitle } from './ui';
+import { Button, Chip, Field, SectionTitle } from './ui';
 import { HoursPicker } from './HoursPicker';
 import { PhoneField } from './PhoneField';
 
@@ -17,6 +19,7 @@ export function BusinessInfoFields({ vm }: { vm: ReturnType<typeof useBusinessEd
       <Field label="İşletme adı" value={f.name} onChangeText={(v) => vm.set('name', v)} />
       <PhoneField label="Telefon" value={f.phoneNumber} onChangeText={(v) => vm.set('phoneNumber', v)} landline hint="Cep ya da dükkân telefonu; müşteri buradan arar." />
       <Field label="Adres" value={f.address} onChangeText={(v) => vm.set('address', v)} multiline />
+      <LocationBox vm={vm} />
       <Field label="Hakkında" value={f.bio} onChangeText={(v) => vm.set('bio', v)} multiline hint="Müşteriler seni tanısın: tecrüben, tarzın, özel hizmetlerin." />
       <Field label="Instagram" value={f.instagramUrl} onChangeText={(v) => vm.set('instagramUrl', v)} placeholder="https://instagram.com/…" autoCapitalize="none" keyboardType="url" />
 
@@ -37,6 +40,46 @@ export function BusinessInfoFields({ vm }: { vm: ReturnType<typeof useBusinessEd
   );
 }
 
+/** Dükkânın haritadaki yeri: müşteri sayfasında harita ve "Yol tarifi" bunu kullanır. */
+function LocationBox({ vm }: { vm: ReturnType<typeof useBusinessEditor> }) {
+  const f = vm.form!;
+  const has = f.latitude != null && f.longitude != null;
+  return (
+    <View style={[s.loc, has && s.locOn]}>
+      <View style={s.locHead}>
+        <Ionicons name={has ? 'location' : 'location-outline'} size={22} color={has ? colors.green : colors.muted} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={typography.subtitle}>{has ? 'Dükkânın konumu işaretli' : 'Dükkânın konumu'}</Text>
+          <Text style={typography.caption}>
+            {has ? 'Müşteri sayfasında haritada görünür, yol tarifi buraya götürür.' : 'Dükkândayken bas; müşterilerin haritada seni bulsun.'}
+          </Text>
+        </View>
+      </View>
+      <Button
+        label={has ? 'Konumu güncelle' : 'Şu an dükkândayım, konumumu kullan'}
+        icon="navigate-outline"
+        variant={has ? 'ghost' : 'secondary'}
+        small
+        loading={vm.locating}
+        onPress={vm.takeCurrentLocation}
+      />
+      {has ? (
+        <Text
+          accessibilityRole="link"
+          style={s.locLink}
+          onPress={() => Linking.openURL(mapsLink(f.latitude!, f.longitude!))}
+        >
+          Haritada kontrol et
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  loc: { backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, padding: spacing.md, gap: spacing.sm },
+  locOn: { borderColor: colors.green },
+  locHead: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
+  locLink: { color: colors.green, fontWeight: '700', textAlign: 'center', paddingVertical: 6 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

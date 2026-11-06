@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
   ActivityIndicator,
+  FlatList,
   Image,
   KeyboardAvoidingView,
   Modal,
@@ -52,11 +53,45 @@ export function Screen({ children, refreshing, onRefresh, footer, padded = true 
   );
 }
 
+interface ListScreenProps<T> extends ScreenProps {
+  data: T[];
+  renderItem: (info: { item: T; index: number }) => React.ReactElement | null;
+  keyExtractor: (item: T, index: number) => string;
+}
+
+/**
+ * Uzun listeler için kaydırma kabı.
+ *
+ * <b>Neden ayrı bileşen:</b> {@link FlatList}'i {@link Screen} (ScrollView) içine koymak React Native'de
+ * yasaktır: "VirtualizedLists should never be nested inside plain ScrollViews with the same
+ * orientation" uyarısı verir, sanallaştırma (windowing) bozulur ve liste baştan sona çizilir.
+ * Burada listenin KENDİSİ kaydırma kabıdır; sayfanın üst kısmı `children` ile ListHeaderComponent'e,
+ * alt kısmı `footer` ile ListFooterComponent'e gider.
+ */
+export function ListScreen<T>({ data, renderItem, keyExtractor, children, refreshing, onRefresh, footer, padded = true }: ListScreenProps<T>) {
+  const insets = useSafeAreaInsets();
+  return (
+    <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <FlatList
+        style={s.flex}
+        data={data}
+        renderItem={renderItem}
+        keyExtractor={keyExtractor}
+        ListHeaderComponent={children ? <View style={{ gap: spacing.md }}>{children}</View> : undefined}
+        ListFooterComponent={footer ? <View style={{ paddingBottom: insets.bottom + spacing.xxxl }}>{footer}</View> : undefined}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[padded && { padding: spacing.lg }, { gap: spacing.md }]}
+        refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.green} /> : undefined}
+      />
+    </KeyboardAvoidingView>
+  );
+}
+
 export function Card({ children, style, onPress }: { children: React.ReactNode; style?: ViewStyle; onPress?: () => void }) {
   const body = <View style={[s.card, style]}>{children}</View>;
   if (!onPress) return body;
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => pressed && { opacity: 0.85 }}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => pressed && { opacity: 0.85 }}>
       {body}
     </Pressable>
   );
@@ -67,7 +102,7 @@ export function SectionTitle({ title, action }: { title: string; action?: { labe
     <View style={s.sectionRow}>
       <Text style={typography.heading}>{title}</Text>
       {action ? (
-        <Pressable onPress={action.onPress} hitSlop={8}>
+        <Pressable accessibilityRole="button" onPress={action.onPress} hitSlop={12}>
           <Text style={s.link}>{action.label}</Text>
         </Pressable>
       ) : null}
@@ -168,12 +203,15 @@ export function Chip({
 }) {
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!selected, disabled: !!disabled }}
       onPress={onPress}
       disabled={disabled || !onPress}
-      style={[
+      style={({ pressed }) => [
         s.chip,
         selected && { backgroundColor: colors.green, borderColor: colors.green },
         (disabled || (muted && !selected)) && { opacity: 0.4 },
+        pressed && !selected && { backgroundColor: colors.soft },
       ]}
     >
       <Text style={[s.chipText, selected && { color: colors.white }]}>{label}</Text>
@@ -183,7 +221,14 @@ export function Chip({
 
 export function Switcher({ label, value, onChange, hint }: { label: string; value: boolean; onChange: (v: boolean) => void; hint?: string }) {
   return (
-    <Pressable onPress={() => onChange(!value)} style={s.switchRow}>
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      accessibilityState={{ checked: value }}
+      onPress={() => onChange(!value)}
+      style={s.switchRow}
+    >
       <View style={{ flex: 1 }}>
         <Text style={typography.subtitle}>{label}</Text>
         {hint ? <Text style={typography.caption}>{hint}</Text> : null}
@@ -199,14 +244,14 @@ export function Switcher({ label, value, onChange, hint }: { label: string; valu
 export function DurationStepper({ value, onChange, min = 30, step = 15 }: { value: number; onChange: (v: number) => void; min?: number; step?: number }) {
   return (
     <View style={s.stepper}>
-      <Pressable style={s.stepBtn} onPress={() => onChange(Math.max(min, value - step))} disabled={value <= min} accessibilityLabel="Süreyi azalt">
+      <Pressable accessibilityRole="button" accessibilityState={{ disabled: value <= min }} style={s.stepBtn} onPress={() => onChange(Math.max(min, value - step))} disabled={value <= min} accessibilityLabel="Süreyi azalt">
         <Ionicons name="remove" size={22} color={value <= min ? colors.border : colors.ink} />
       </Pressable>
       <View style={{ alignItems: 'center', minWidth: 96 }}>
         <Text style={s.stepValue}>{value}</Text>
         <Text style={typography.caption}>dakika</Text>
       </View>
-      <Pressable style={s.stepBtn} onPress={() => onChange(Math.min(480, value + step))} accessibilityLabel="Süreyi artır">
+      <Pressable accessibilityRole="button" style={s.stepBtn} onPress={() => onChange(Math.min(480, value + step))} accessibilityLabel="Süreyi artır">
         <Ionicons name="add" size={22} color={colors.ink} />
       </Pressable>
     </View>
@@ -317,13 +362,13 @@ const s = StyleSheet.create({
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, paddingHorizontal: spacing.xl, borderRadius: radius.md, borderWidth: 1 },
   buttonSmall: { minHeight: 40, paddingHorizontal: spacing.lg },
   buttonText: { fontSize: 16, fontWeight: '700' },
-  iconBtn: { padding: 6 },
+  iconBtn: { padding: 10 },
   label: { fontSize: 13, fontWeight: '700', color: colors.ink },
   input: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: 12, fontSize: 16, color: colors.ink },
   errorText: { color: colors.danger, fontSize: 13 },
-  chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
+  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
   chipText: { fontSize: 14, fontWeight: '600', color: colors.ink },
-  switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, minHeight: 48 },
   track: { width: 48, height: 28, borderRadius: 14, backgroundColor: colors.border, padding: 3, justifyContent: 'center' },
   thumb: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.white, alignSelf: 'flex-start' },
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xl },

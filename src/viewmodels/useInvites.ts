@@ -14,7 +14,7 @@ import { useResource } from './useResource';
 export function useInvites() {
   const { session } = useSession();
   const { busy, run } = useAction();
-  const res = useResource(() => owner.getInvites());
+  const res = useResource(() => owner.getInvites(), [], 'staff');
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [created, setCreated] = useState<Invite | null>(null);

@@ -7,7 +7,7 @@ import { ApprovalSheets } from '../../components/ApprovalSheets';
 import { AppointmentCard } from '../../components/AppointmentCard';
 import { MenuButton } from '../../components/MenuDrawer';
 import { SetupCard } from '../../components/SetupCard';
-import { Avatar, Button, Card, Empty, ErrorView, Loading, Screen, SectionTitle } from '../../components/ui';
+import { Avatar, Button, Card, Empty, ErrorView, ListScreen, Loading, SectionTitle } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { dayLong, money, todayIso } from '../../core/format';
 import { colors, radius, spacing, typography } from '../../core/theme';
@@ -31,8 +31,24 @@ export function TodayScreen() {
 
   const active = data.todayAppointments.filter((a) => a.status === 'CONFIRMED');
 
+  const renderAppointment = ({ item }: { item: typeof active[0] }) => (
+    <AppointmentCard item={item} showStaff={isOwner} onApprove={() => flow.startApprove(item)} onReject={() => flow.startReject(item)} />
+  );
+
   return (
-    <Screen refreshing={refreshing} onRefresh={refresh}>
+    <ListScreen
+      data={active}
+      renderItem={renderAppointment}
+      keyExtractor={(item) => String(item.id)}
+      refreshing={refreshing}
+      onRefresh={refresh}
+      footer={
+        <>
+          <Button label="Elle randevu ekle" icon="add" variant="secondary" onPress={() => nav.navigate('ManualAppointment')} />
+          <ApprovalSheets flow={flow} />
+        </>
+      }
+    >
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <View style={{ flex: 1 }}>
           <Text style={typography.caption}>{dayLong(todayIso())}</Text>
@@ -120,14 +136,8 @@ export function TodayScreen() {
           title={data.todayAppointments.length === 0 ? 'Bugün için randevu yok' : 'Bugün kalan randevu yok'}
           text="Müşteri gelirse hemen elle ekleyebilirsin. İptal ve reddedilenler Takvim'de."
         />
-      ) : (
-        active.map((a) => (
-          <AppointmentCard key={a.id} item={a} showStaff={isOwner} onApprove={() => flow.startApprove(a)} onReject={() => flow.startReject(a)} />
-        ))
-      )}
-      <Button label="Elle randevu ekle" icon="add" variant="secondary" onPress={() => nav.navigate('ManualAppointment')} />
-      <ApprovalSheets flow={flow} />
-    </Screen>
+      ) : null}
+    </ListScreen>
   );
 }
 

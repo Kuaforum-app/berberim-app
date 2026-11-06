@@ -31,7 +31,7 @@ export function BusinessProfileScreen() {
   return (
     <Screen footer={<Button label={fromSetup ? 'Kaydet ve devam et' : 'Değişiklikleri kaydet'} icon="save-outline" onPress={save} loading={vm.busy} />}>
       {/* Müşterinin QR'ı okutunca tarayıcıda gördüğü gerçek sayfa (kaydedilmiş hali) */}
-      <Pressable onPress={() => Linking.openURL(openableWebUrl(b.publicUrl))} style={({ pressed }) => [s.previewLink, pressed && { opacity: 0.85 }]}>
+      <Pressable accessibilityRole="button" onPress={() => Linking.openURL(openableWebUrl(b.publicUrl))} style={({ pressed }) => [s.previewLink, pressed && { opacity: 0.85 }]}>
         <Ionicons name="globe-outline" size={20} color={colors.green} />
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.green, fontWeight: '700' }}>Müşteri gözüyle gör</Text>

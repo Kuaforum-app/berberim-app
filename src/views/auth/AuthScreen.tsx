@@ -43,7 +43,7 @@ export function AuthScreen() {
 
         <View style={s.tabs}>
           {(['login', 'register'] as const).map((m) => (
-            <Pressable key={m} style={[s.tab, vm.mode === m && s.tabOn]} onPress={() => vm.switchMode(m)}>
+            <Pressable accessibilityRole="tab" accessibilityState={{ selected: vm.mode === m }} key={m} style={[s.tab, vm.mode === m && s.tabOn]} onPress={() => vm.switchMode(m)}>
               <Text style={[s.tabText, vm.mode === m && { color: colors.ink }]}>{m === 'login' ? 'Giriş yap' : 'İşletme hesabıyla kaydol'}</Text>
             </Pressable>
           ))}
@@ -76,12 +76,12 @@ export function AuthScreen() {
 
         <Button label={register ? 'Hesabı oluştur' : 'Giriş yap'} onPress={vm.submit} loading={vm.busy} />
         {!register ? (
-          <Pressable onPress={() => nav.navigate('ForgotPassword', { email: vm.fields.email })} hitSlop={8} style={{ alignSelf: 'center' }}>
+          <Pressable accessibilityRole="button" onPress={() => nav.navigate('ForgotPassword', { email: vm.fields.email })} hitSlop={8} style={{ alignSelf: 'center' }}>
             <Text style={{ color: colors.green, fontWeight: '700' }}>Şifremi unuttum</Text>
           </Pressable>
         ) : null}
         {/* Çalışan: işletmeden aldığı kodla kendi hesabını açar */}
-        <Pressable onPress={() => nav.navigate('Join')} style={({ pressed }) => [s.invite, pressed && { opacity: 0.85 }]}>
+        <Pressable accessibilityRole="button" onPress={() => nav.navigate('Join')} style={({ pressed }) => [s.invite, pressed && { opacity: 0.85 }]}>
           <Ionicons name="ticket-outline" size={22} color={colors.green} />
           <View style={{ flex: 1 }}>
             <Text style={typography.subtitle}>Bir işletmede mi çalışıyorsun?</Text>

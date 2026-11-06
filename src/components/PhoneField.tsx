@@ -53,7 +53,7 @@ export function PhoneField({
     <View style={{ gap: 6 }}>
       <Text style={s.label}>{label}</Text>
       <View style={[s.row, error ? { borderColor: colors.danger } : null]}>
-        <Pressable onPress={() => setOpen(true)} style={s.cc} accessibilityLabel="Ülke kodu seç" hitSlop={4}>
+        <Pressable accessibilityRole="button" onPress={() => setOpen(true)} style={s.cc} accessibilityLabel="Ülke kodu seç" hitSlop={4}>
           <Text style={{ fontSize: 18 }}>{country.flag}</Text>
           <Text style={s.ccText}>+{country.code}</Text>
           <Ionicons name="chevron-down" size={14} color={colors.muted} />
@@ -92,11 +92,11 @@ function CountryPicker({ visible, selected, onPick, onClose }: { visible: boolea
   const list = COUNTRIES.filter((c) => !q.trim() || c.name.toLocaleLowerCase('tr').includes(q.trim().toLocaleLowerCase('tr')) || c.code.includes(q.replace(/\D/g, '') || '§'));
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={s.backdrop} onPress={onClose} />
+      <Pressable style={s.backdrop} onPress={onClose} accessibilityLabel="Kapat" />
       <View style={[s.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
         <View style={s.sheetHead}>
           <Text style={typography.heading}>Ülke kodu</Text>
-          <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Kapat">
+          <Pressable accessibilityRole="button" onPress={onClose} hitSlop={10} accessibilityLabel="Kapat">
             <Ionicons name="close" size={24} color={colors.ink} />
           </Pressable>
         </View>
@@ -106,7 +106,7 @@ function CountryPicker({ visible, selected, onPick, onClose }: { visible: boolea
           keyExtractor={(c) => c.iso}
           keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => (
-            <Pressable onPress={() => onPick(item)} style={[s.item, item.iso === selected.iso && { backgroundColor: colors.soft }]}>
+            <Pressable accessibilityRole="button" onPress={() => onPick(item)} style={[s.item, item.iso === selected.iso && { backgroundColor: colors.soft }]}>
               <Text style={{ fontSize: 22 }}>{item.flag}</Text>
               <Text style={[typography.body, { flex: 1 }]}>{item.name}</Text>
               <Text style={[typography.subtitle, { color: colors.muted }]}>+{item.code}</Text>

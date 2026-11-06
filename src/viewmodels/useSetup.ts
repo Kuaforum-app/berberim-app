@@ -32,7 +32,7 @@ export function useSetup() {
         { key: 'media', title: 'Fotoğraf ve videolar', done: b.galleryImages.length + b.videos.length > 0 },
       ],
     };
-  }, [businessId]);
+  }, [businessId], 'profile');
 
   useFocusEffect(
     useCallback(() => {

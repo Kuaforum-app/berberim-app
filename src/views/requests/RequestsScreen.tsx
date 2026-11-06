@@ -4,7 +4,7 @@ import { Text } from 'react-native';
 
 import { ApprovalSheets } from '../../components/ApprovalSheets';
 import { AppointmentCard } from '../../components/AppointmentCard';
-import { Empty, ErrorView, Loading, Screen } from '../../components/ui';
+import { Empty, ErrorView, ListScreen, Loading } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { typography } from '../../core/theme';
 import { useApprovalFlow } from '../../viewmodels/useApprovalFlow';
@@ -20,15 +20,29 @@ export function RequestsScreen() {
   if (loading && !data) return <Loading />;
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
 
+  const items = data ?? [];
+
   return (
-    <Screen refreshing={refreshing} onRefresh={refresh}>
-      <Text style={typography.caption}>Müşteriler saat önerisiyle istek gönderir. Süreyi sen belirleyip onaylarsın; onaylanana kadar o saat başkasına açık kalır.</Text>
-      {!data || data.length === 0 ? (
-        <Empty icon="checkmark-done-outline" title="Bekleyen istek yok" text="Yeni istek geldiğinde burada görünür." />
-      ) : (
-        data.map((a) => <AppointmentCard key={a.id} item={a} showDay showStaff={isOwner} onApprove={() => flow.startApprove(a)} onReject={() => flow.startReject(a)} />)
+    <ListScreen
+      data={items}
+      renderItem={({ item }) => (
+        <AppointmentCard
+          item={item}
+          showDay
+          showStaff={isOwner}
+          onApprove={() => flow.startApprove(item)}
+          onReject={() => flow.startReject(item)}
+        />
       )}
-      <ApprovalSheets flow={flow} />
-    </Screen>
+      keyExtractor={(item) => String(item.id)}
+      refreshing={refreshing}
+      onRefresh={refresh}
+      footer={<ApprovalSheets flow={flow} />}
+    >
+      <Text style={typography.caption}>Müşteriler saat önerisiyle istek gönderir. Süreyi sen belirleyip onaylarsın; onaylanana kadar o saat başkasına açık kalır.</Text>
+      {items.length === 0 ? (
+        <Empty icon="checkmark-done-outline" title="Bekleyen istek yok" text="Yeni istek geldiğinde burada görünür." />
+      ) : null}
+    </ListScreen>
   );
 }

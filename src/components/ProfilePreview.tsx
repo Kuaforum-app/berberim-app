@@ -110,7 +110,7 @@ export function ProfilePreview() {
                     {st.fullName.split(' ')[0]}
                   </Text>
                   {st.title ? (
-                    <Text style={[typography.caption, { fontSize: 11 }]} numberOfLines={1}>
+                    <Text style={[typography.caption, { fontSize: 12 }]} numberOfLines={1}>
                       {st.title}
                     </Text>
                   ) : null}

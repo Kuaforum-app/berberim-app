@@ -15,8 +15,8 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void) 
   const { bump } = useBadge();
   const { busy, run } = useAction();
 
-  const services = useResource(() => panel.getServices());
-  const staff = useResource(() => (isOwner ? panel.getStaff() : Promise.resolve([])), [isOwner]);
+  const services = useResource(() => panel.getServices(), [], 'appointments');
+  const staff = useResource(() => (isOwner ? panel.getStaff() : Promise.resolve([])), [isOwner], 'staff');
 
   // Sahip de bir berber: varsayılan olarak kendi takvimi seçili gelir, isterse başka çalışanı seçer.
   const [staffId, setStaffId] = useState<number | null>(session?.staffId ?? null);

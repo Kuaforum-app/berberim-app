@@ -53,11 +53,11 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
           </View>
         </View>
         <View style={s.accountActions}>
-          <Pressable style={s.accountBtn} onPress={() => setAccountsOpen(true)}>
+          <Pressable accessibilityRole="button" style={s.accountBtn} onPress={() => setAccountsOpen(true)}>
             <Ionicons name="swap-horizontal" size={18} color={colors.green} />
             <Text style={s.accountBtnText}>Hesap değiştir{accounts.length > 1 ? ` (${accounts.length})` : ''}</Text>
           </Pressable>
-          <Pressable style={[s.accountBtn, { backgroundColor: colors.dangerSoft }]} onPress={logout}>
+          <Pressable accessibilityRole="button" style={[s.accountBtn, { backgroundColor: colors.dangerSoft }]} onPress={logout}>
             <Ionicons name="log-out-outline" size={18} color={colors.danger} />
             <Text style={[s.accountBtnText, { color: colors.danger }]}>Çıkış yap</Text>
           </Pressable>
@@ -67,7 +67,7 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
       {items
         .filter((i) => !i.owner || isOwner)
         .map((i) => (
-          <Pressable key={i.to} onPress={() => go(i.to, i.params)}>
+          <Pressable accessibilityRole="button" key={i.to} onPress={() => go(i.to, i.params)}>
             <Card style={s.row}>
               <View style={s.icon}>
                 <Ionicons name={i.icon} size={22} color={colors.green} />
@@ -94,7 +94,7 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
         </Text>
       </View>
       {/* Çıkış her zaman listenin en sonunda */}
-      <Pressable onPress={logout}>
+      <Pressable accessibilityRole="button" onPress={logout}>
         <Card style={{ ...s.row, marginTop: spacing.sm }}>
           <View style={[s.icon, { backgroundColor: colors.dangerSoft }]}>
             <Ionicons name="log-out-outline" size={22} color={colors.danger} />

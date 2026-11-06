@@ -99,11 +99,11 @@ export function WelcomeScreen() {
         </View>
 
         <FadeIn delay={880} style={s.foot}>
-          <Pressable style={({ pressed }) => [s.primary, pressed && { transform: [{ scale: 0.98 }] }]} onPress={() => finish(true)}>
+          <Pressable accessibilityRole="button" style={({ pressed }) => [s.primary, pressed && { transform: [{ scale: 0.98 }] }]} onPress={() => finish(true)}>
             <Text style={s.primaryText}>{isOwner ? 'İşletmemi hazırlayalım' : 'Profilimi tamamlayalım'}</Text>
             <Ionicons name="arrow-forward" size={20} color={colors.green} />
           </Pressable>
-          <Pressable style={s.skip} onPress={() => finish(false)}>
+          <Pressable accessibilityRole="button" style={s.skip} onPress={() => finish(false)}>
             <Text style={s.skipText}>Şimdilik geç</Text>
           </Pressable>
         </FadeIn>

@@ -26,7 +26,7 @@ export function JoinScreen() {
         contentContainerStyle={{ padding: spacing.xl, paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.xxl, gap: spacing.lg }}
         keyboardShouldPersistTaps="handled"
       >
-        <Pressable onPress={() => (vm.invite ? vm.reset() : nav.goBack())} style={s.back} hitSlop={10}>
+        <Pressable accessibilityRole="button" onPress={() => (vm.invite ? vm.reset() : nav.goBack())} style={s.back} hitSlop={10} accessibilityLabel="Geri">
           <Ionicons name="arrow-back" size={22} color={colors.green} />
           <Text style={{ color: colors.green, fontWeight: '700' }}>{vm.invite ? 'Kodu değiştir' : 'Girişe dön'}</Text>
         </Pressable>

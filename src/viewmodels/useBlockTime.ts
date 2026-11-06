@@ -12,7 +12,7 @@ export function useBlockTime(initialDate?: string, onDone?: () => void) {
   const { isOwner, session } = useSession();
   const { bump } = useBadge();
   const { busy, run } = useAction();
-  const staff = useResource(() => (isOwner ? panel.getStaff() : Promise.resolve([])), [isOwner]);
+  const staff = useResource(() => (isOwner ? panel.getStaff() : Promise.resolve([])), [isOwner], 'staff');
 
   const [staffId, setStaffId] = useState<number | null>(isOwner ? null : (session?.staffId ?? null));
   const [date, setDate] = useState(initialDate && initialDate >= todayIso() ? initialDate : todayIso());

@@ -30,7 +30,7 @@ export function AccountList({ onSwitched }: { onSwitched?: () => void }) {
       {accounts.map((a) => {
         const on = a.staffId === session?.staffId;
         return (
-          <Pressable key={a.staffId} onPress={() => pick(a)} style={({ pressed }) => [s.row, on && s.rowOn, pressed && { opacity: 0.85 }]}>
+          <Pressable accessibilityRole="button" key={a.staffId} onPress={() => pick(a)} style={({ pressed }) => [s.row, on && s.rowOn, pressed && { opacity: 0.85 }]}>
             <Avatar name={a.fullName} size={42} />
             <View style={{ flex: 1 }}>
               <Text style={typography.subtitle}>{a.fullName}</Text>

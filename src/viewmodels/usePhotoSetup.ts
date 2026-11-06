@@ -18,7 +18,7 @@ export function usePhotoSetup() {
   const res = useResource<{ b: Business; me: StaffProfile }>(async () => {
     const [b, me] = await Promise.all([owner.getBusiness(), panel.getMyProfile()]);
     return { b, me };
-  });
+  }, [], 'profile');
 
   const apply = (patch: Partial<{ b: Business; me: StaffProfile }>) => {
     if (res.data) res.setData({ ...res.data, ...patch });

@@ -38,7 +38,7 @@ export function MyProfileScreen() {
 
   return (
     <Screen footer={<Button label={fromSetup ? 'Kaydet ve devam et' : 'Kaydet'} icon="save-outline" onPress={save} loading={vm.busy} />}>
-      <Pressable onPress={vm.changeAvatar} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+      <Pressable accessibilityRole="button" onPress={vm.changeAvatar} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
         <Avatar name={p.fullName} url={p.avatarUrl} size={68} />
         <Text style={{ color: colors.green, fontWeight: '700' }}>Fotoğrafı değiştir</Text>
       </Pressable>
@@ -81,7 +81,7 @@ export function MyProfileScreen() {
         {p.portfolioImages.map((u) => (
           <View key={u} style={s.tile}>
             <Image source={{ uri: mediaUrl(u) ?? undefined }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-            <Pressable style={s.remove} onPress={() => vm.removeWork(u)} hitSlop={6}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Fotoğrafı sil" style={s.remove} onPress={() => vm.removeWork(u)} hitSlop={10}>
               <Ionicons name="close" size={16} color={colors.white} />
             </Pressable>
           </View>

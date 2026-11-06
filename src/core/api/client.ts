@@ -3,7 +3,7 @@ import { API_BASE_URL } from '../config';
 /**
  * API istemcisi — tüm HTTP isteklerinin tek geçiş noktası.
  * - Token bellekte tutulur (oturum açılınca setAuthToken ile verilir),
- * - 401 gelirse oturum sonlandırılır (setUnauthorizedHandler),
+ * - 401 gelirse refresh token ile yenileme dener (tek uçuşlu kuyruk), başarısız olursa oturum sonlandırılır,
  * - Hatalar okunabilir bir ApiError'a çevrilir.
  */
 
@@ -29,17 +29,41 @@ interface RequestOptions {
   form?: FormData;
   /** false ise Authorization başlığı eklenmez (giriş/kayıt). */
   auth?: boolean;
+  /** Milisaniye. Verilmezse normal istek 20 sn, yükleme 120 sn. */
+  timeoutMs?: number;
 }
 
+/** Normal istek: sunucu bu sürede yanıt vermezse iptal (ekran "yükleniyor"da kilitlenmesin). */
+const TIMEOUT_MS = 20000;
+/** Yükleme: fotoğraf/video yavaş bağlantıda uzun sürebilir. */
+const UPLOAD_TIMEOUT_MS = 120000;
+
 let authToken: string | null = null;
+let refreshToken: string | null = null;
 let unauthorizedHandler: (() => void) | null = null;
+/** Jeton yenilendiğinde çağrılır: oturum sahibi yeni jetonları cihaza yazsın. */
+let tokensRefreshedHandler: ((accessToken: string, refreshToken: string | null) => void) | null = null;
+
+/** Refresh token yenileme sırasında birden fazla istek gelirse tek istek atıp diğerlerini bekletir (single-flight). */
+let refreshPromise: Promise<string> | null = null;
 
 export function setAuthToken(token: string | null): void {
   authToken = token;
 }
 
+export function setRefreshToken(token: string | null): void {
+  refreshToken = token;
+}
+
 export function setUnauthorizedHandler(handler: (() => void) | null): void {
   unauthorizedHandler = handler;
+}
+
+/** Oturum sahibi, yenilenen jetonları kalıcı hâle getirmek için buraya kanca takar. */
+export function setTokensRefreshedHandler(
+  handler: ((accessToken: string, refreshToken: string | null) => void) | null,
+): void {
+  tokensRefreshedHandler = handler;
 }
 
 export function authHeader(): Record<string, string> {
@@ -54,11 +78,51 @@ function safeParse(text: string): unknown {
   }
 }
 
+/** Access token'ı refresh token ile yeniler. Başarılı olursa yeni access token döner. */
+async function doRefresh(): Promise<string> {
+  if (!refreshToken) throw new Error('Refresh token yok');
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+      signal: ctrl.signal,
+    });
+    const raw = await response.text();
+    const data = raw.length > 0 ? safeParse(raw) : null;
+    if (!response.ok) {
+      throw new Error(data && typeof data === 'object' && 'message' in data ? String(data.message) : 'Token yenilenemedi');
+    }
+    const obj = data as { accessToken: string; refreshToken?: string };
+    if (!obj.accessToken) throw new Error('Yeni access token alınamadı');
+    setAuthToken(obj.accessToken);
+    if (obj.refreshToken) setRefreshToken(obj.refreshToken);
+    // Oturum sahibi yeni jetonları cihaza yazsın (uygulama yeniden açıldığında taze jeton kullanılsın)
+    tokensRefreshedHandler?.(obj.accessToken, obj.refreshToken ?? refreshToken);
+    return obj.accessToken;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Tek uçuşlu refresh: aynı anda birden fazla 401 gelirse yalnız biri yeniler, diğerleri sonucu bekler. */
+async function getValidAccessToken(): Promise<string> {
+  if (refreshPromise) return refreshPromise;
+  refreshPromise = doRefresh().finally(() => { refreshPromise = null; });
+  return refreshPromise;
+}
+
 export async function request<T>(method: Method, path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, form, auth = true } = options;
+  const { body, form, auth = true, timeoutMs } = options;
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (auth) Object.assign(headers, authHeader());
+
+  const limit = timeoutMs ?? (form ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), limit);
 
   let response: Response;
   try {
@@ -66,9 +130,18 @@ export async function request<T>(method: Method, path: string, options: RequestO
       method,
       headers,
       body: form ?? (body === undefined ? undefined : JSON.stringify(body)),
+      signal: ctrl.signal,
     });
-  } catch {
-    throw new ApiError('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.', 0);
+  } catch (e) {
+    const timedOut = e instanceof Error && e.name === 'AbortError';
+    throw new ApiError(
+      timedOut
+        ? 'Sunucu yanıt vermedi. Bağlantını kontrol edip tekrar dene.'
+        : 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.',
+      0,
+    );
+  } finally {
+    clearTimeout(timer);
   }
 
   const raw = await response.text();
@@ -76,14 +149,46 @@ export async function request<T>(method: Method, path: string, options: RequestO
 
   if (!response.ok) {
     if (response.status === 401 && auth) {
-      unauthorizedHandler?.();
-      throw new ApiError('Oturumunuz sona erdi, lütfen tekrar giriş yapın.', 401);
+      // Access token süresi dolmuş: refresh token ile yenilemeyi dene
+      try {
+        await getValidAccessToken();
+        // Yenileme başarılı: aynı isteği yeni token ile tekrar et
+        const retryHeaders: Record<string, string> = {};
+        if (body !== undefined) retryHeaders['Content-Type'] = 'application/json';
+        Object.assign(retryHeaders, authHeader());
+        const retryCtrl = new AbortController();
+        const retryTimer = setTimeout(() => retryCtrl.abort(), limit);
+        try {
+          const retryResponse = await fetch(`${API_BASE_URL}${path}`, {
+            method,
+            headers: retryHeaders,
+            body: form ?? (body === undefined ? undefined : JSON.stringify(body)),
+            signal: retryCtrl.signal,
+          });
+          const retryRaw = await retryResponse.text();
+          const retryData = retryRaw.length > 0 ? safeParse(retryRaw) : null;
+          if (!retryResponse.ok) {
+            if (retryResponse.status === 401) {
+              unauthorizedHandler?.();
+              throw new ApiError('Oturumunuz sona erdi, lütfen tekrar giriş yapın.', 401);
+            }
+            const obj = retryData && typeof retryData === 'object' ? (retryData as Record<string, unknown>) : null;
+            const message = (obj && typeof obj.message === 'string' && obj.message) || (typeof retryData === 'string' && retryData.trim()) || `İşlem tamamlanamadı (${retryResponse.status}).`;
+            const fields = obj && obj.fieldErrors && typeof obj.fieldErrors === 'object' ? (obj.fieldErrors as Record<string, string>) : undefined;
+            throw new ApiError(message, retryResponse.status, fields);
+          }
+          return retryData as T;
+        } finally {
+          clearTimeout(retryTimer);
+        }
+      } catch (refreshErr) {
+        // Refresh de başarısız: oturumu sonlandır
+        unauthorizedHandler?.();
+        throw new ApiError('Oturumunuz sona erdi, lütfen tekrar giriş yapın.', 401);
+      }
     }
     const obj = data && typeof data === 'object' ? (data as Record<string, unknown>) : null;
-    const message =
-      (obj && typeof obj.message === 'string' && obj.message) ||
-      (typeof data === 'string' && data.trim()) ||
-      `İşlem tamamlanamadı (${response.status}).`;
+    const message = (obj && typeof obj.message === 'string' && obj.message) || (typeof data === 'string' && data.trim()) || `İşlem tamamlanamadı (${response.status}).`;
     const fields = obj && obj.fieldErrors && typeof obj.fieldErrors === 'object' ? (obj.fieldErrors as Record<string, string>) : undefined;
     throw new ApiError(message, response.status, fields);
   }

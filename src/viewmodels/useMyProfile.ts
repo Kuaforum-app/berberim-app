@@ -29,8 +29,8 @@ export function useMyProfile() {
   const { patchSession } = useSession();
   const { bump } = useBadge();
   const { busy, run } = useAction();
-  const me = useResource(() => panel.getMyProfile());
-  const services = useResource(() => panel.getServices());
+  const me = useResource(() => panel.getMyProfile(), [], 'profile');
+  const services = useResource(() => panel.getServices(), [], 'profile');
   const [form, setForm] = useState<Form | null>(null);
   const [serviceIds, setServiceIds] = useState<number[]>([]);
 

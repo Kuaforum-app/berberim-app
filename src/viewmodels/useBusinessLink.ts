@@ -13,6 +13,6 @@ export function useBusinessLink() {
     }
     const me = await panel.getMyProfile();
     return { url: me.business.publicUrl, name: me.business.name };
-  }, [isOwner]);
+  }, [isOwner], 'profile');
   return { loading: res.loading, error: res.error, reload: res.reload, url: res.data?.url ?? null, name: res.data?.name ?? '' };
 }

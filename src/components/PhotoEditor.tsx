@@ -32,7 +32,7 @@ export function CoverAvatarEditor({ vm }: { vm: ReturnType<typeof usePhotoSetup>
       {/* Canlı önizleme: kapağa ve yuvarlak fotoğrafa dokunarak da seçilebilir */}
       <FadeIn>
         <View style={s.preview}>
-          <Pressable onPress={vm.pickCover} style={[s.cover, { backgroundColor: b.coverColor ?? colors.ink }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Kapak fotoğrafı seç" onPress={vm.pickCover} style={[s.cover, { backgroundColor: b.coverColor ?? colors.ink }]}>
             {cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : (
               <View style={s.coverEmpty}>
                 <Ionicons name="image-outline" size={22} color={colors.accent} />
@@ -40,7 +40,7 @@ export function CoverAvatarEditor({ vm }: { vm: ReturnType<typeof usePhotoSetup>
               </View>
             )}
           </Pressable>
-          <Pressable onPress={vm.pickProfile} style={s.avatarRing}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Profil fotoğrafı seç" onPress={vm.pickProfile} style={s.avatarRing}>
             {avatar ? <Image source={{ uri: avatar }} style={s.avatar} /> : (
               <View style={[s.avatar, s.avatarEmpty]}>
                 <Ionicons name="camera-outline" size={26} color={colors.green} />
@@ -106,7 +106,7 @@ export function WorksEditor({ vm, numbered = true }: { vm: ReturnType<typeof use
             Yaptığın işlerden ve dükkânından paylaşmak istediğin fotoğraf ve kısa videolar (en az 3 öneririz). Müşteri işini görerek gelir. Bir seferde 10 dosyaya kadar seçebilirsin.
           </Text>
           <View style={s.grid}>
-            <Pressable onPress={vm.addWorks} style={[s.tile, s.addTile]}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Gönderi ekle" onPress={vm.addWorks} style={[s.tile, s.addTile]}>
               <Ionicons name="add" size={28} color={colors.green} />
               <Text style={{ color: colors.green, fontWeight: '700', fontSize: 12 }}>Ekle</Text>
             </Pressable>
@@ -119,7 +119,7 @@ export function WorksEditor({ vm, numbered = true }: { vm: ReturnType<typeof use
                 ) : (
                   <Image source={{ uri: mediaUrl(u) }} style={StyleSheet.absoluteFill} />
                 )}
-                <Pressable onPress={() => vm.removeWork(u)} style={s.remove} hitSlop={8} accessibilityLabel="Sil">
+                <Pressable accessibilityRole="button" onPress={() => vm.removeWork(u)} style={s.remove} hitSlop={8} accessibilityLabel="Gönderiyi sil">
                   <Ionicons name="close" size={14} color={colors.white} />
                 </Pressable>
               </View>
@@ -157,7 +157,7 @@ function StepHead({ n, done, title }: { n: number; done: boolean; title: string 
 /** Yan yana duran küçük fotoğraf kartı (profil / kapak). */
 function PhotoTile({ done, title, text, onPress, thumb }: { done: boolean; title: string; text: string; onPress: () => void; thumb: React.ReactNode }) {
   return (
-    <Pressable onPress={onPress} style={[s.card, s.tileCard, done && { borderColor: colors.green }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={[s.card, s.tileCard, done && { borderColor: colors.green }]}>
       <View style={s.thumbRow}>
         {thumb}
         {done ? (

@@ -225,5 +225,5 @@ const s = StyleSheet.create({
   dotDone: { backgroundColor: colors.green },
   dotNow: { backgroundColor: colors.green, transform: [{ scale: 1.1 }] },
   dotText: { color: colors.muted, fontWeight: '800', fontSize: 13 },
-  dotLabel: { fontSize: 11, color: colors.muted, fontWeight: '600' },
+  dotLabel: { fontSize: 12, color: colors.muted, fontWeight: '600' },
 });

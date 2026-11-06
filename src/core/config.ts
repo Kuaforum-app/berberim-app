@@ -23,6 +23,22 @@ function resolveBaseUrl(): string {
 export const API_BASE_URL: string = resolveBaseUrl();
 
 /**
+ * Yapılandırma hatası (varsa uygulama açılışta açık bir ekran gösterir).
+ *
+ * Neden: `eas.json` içindeki yer tutucu adresle alınan bir APK açılıyor, her ekran boş kalıyor
+ * ve kullanıcı "uygulama bozuk" sanıyordu. Adres geçersizse bunu adıyla söylemek gerekiyor.
+ */
+export const CONFIG_ERROR: string | null = (() => {
+  if (API_BASE_URL.includes('ALANADI')) {
+    return 'Sunucu adresi ayarlanmamış (yer tutucu "ALANADI"). Bu derleme yayına hazır değil.';
+  }
+  if (!/^https?:\/\/[^\s/]+/.test(API_BASE_URL)) {
+    return `Sunucu adresi geçersiz: "${API_BASE_URL}". http:// ya da https:// ile başlamalı.`;
+  }
+  return null;
+})();
+
+/**
  * Müşteri PWA'sının adresi (yasal metin sayfaları için). Canlıda API ile aynı alan adındadır.
  * Geliştirmede backend 8080'de, PWA 5173'te çalışır.
  */

@@ -5,13 +5,24 @@ import { openLive, type LiveEvent } from '../core/live';
 import { showLocalNotification } from '../core/push';
 import { useSession } from './SessionContext';
 
+/** Hangi veri kümesi değiştiğini belirtir; yalnız ilgili ekranlar yenilenir. */
+export type BadgeScope = 'appointments' | 'profile' | 'staff';
+
 /** Alt menüdeki "İstekler" rozetinin (bekleyen istek sayısı) paylaşılan değeri. */
 interface BadgeValue {
   pending: number;
   setPending: (n: number) => void;
-  /** Sayfaları yenilemek için artan sayaç: onay/ret/ekleme sonrası tüm ekranlar tazelenir. */
-  version: number;
-  bump: () => void;
+  /** Scope'lu sayaçlar: her veri kümesi için ayrı versiyon. */
+  versions: Record<BadgeScope, number>;
+  /**
+   * Belirli bir scope'u artırır. Scope verilmezse TÜM scope'lar artar (güvenli varsayılan:
+   * hangi verinin değiştiği bilinmiyorsa her ekran tazelensin, kimse bayat veri göstermesin).
+   */
+  bump: (scope?: BadgeScope) => void;
+  /** Tüm scope'ları artırır (genel değişiklik). */
+  bumpAll: () => void;
+  /** Belirli bir scope'un versiyonunu okur. */
+  getVersion: (scope: BadgeScope) => number;
   /** Anlık bağlantı açık mı (değişiklikler saniyesinde geliyor). */
   live: boolean;
 }
@@ -27,10 +38,31 @@ const POLL_MS = 30_000;
 export function BadgeProvider({ children }: { children: React.ReactNode }) {
   const { session } = useSession();
   const [pending, setPending] = useState(0);
-  const [version, setVersion] = useState(0);
+  const [versions, setVersions] = useState<Record<BadgeScope, number>>({
+    appointments: 0,
+    profile: 0,
+    staff: 0,
+  });
   const [live, setLive] = useState(false);
   const liveRef = useRef(false);
-  const bump = useCallback(() => setVersion((v) => v + 1), []);
+
+  const bump = useCallback((scope?: BadgeScope) => {
+    setVersions((v) => {
+      if (scope) return { ...v, [scope]: v[scope] + 1 };
+      // Scope verilmedi: hangi veri değiştiği bilinmiyor → hepsini tazele
+      return { appointments: v.appointments + 1, profile: v.profile + 1, staff: v.staff + 1 };
+    });
+  }, []);
+
+  const bumpAll = useCallback(() => {
+    setVersions((v) => ({
+      appointments: v.appointments + 1,
+      profile: v.profile + 1,
+      staff: v.staff + 1,
+    }));
+  }, []);
+
+  const getVersion = useCallback((scope: BadgeScope) => versions[scope], [versions]);
 
   // Oturum açıkken ve uygulama ön plandayken: anlık bağlantı + (bağlantı yoksa) düzenli tazeleme.
   // Arka plana geçince bağlantı kapanır (pil); geri gelince hemen tazelenir ve yeniden bağlanır.
@@ -40,7 +72,8 @@ export function BadgeProvider({ children }: { children: React.ReactNode }) {
     let closeLive: (() => void) | null = null;
 
     const onEvent = (e: LiveEvent) => {
-      bump();
+      // Canlı olayda tüm randevu ekranlarını yenile
+      bump('appointments');
       if (e.title) {
         void showLocalNotification(e.title, e.body, {
           type: e.type,
@@ -57,7 +90,7 @@ export function BadgeProvider({ children }: { children: React.ReactNode }) {
     const start = () => {
       if (!timer) {
         timer = setInterval(() => {
-          if (!liveRef.current) bump();
+          if (!liveRef.current) bump('appointments');
         }, POLL_MS);
       }
       if (!closeLive) closeLive = openLive(session.token, { onEvent, onStatus });
@@ -71,7 +104,7 @@ export function BadgeProvider({ children }: { children: React.ReactNode }) {
     if (AppState.currentState === 'active') start();
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        bump();
+        bump('appointments');
         start();
       } else if (state === 'background') {
         stop();
@@ -83,7 +116,10 @@ export function BadgeProvider({ children }: { children: React.ReactNode }) {
     };
   }, [session, bump]);
 
-  const value = useMemo(() => ({ pending, setPending, version, bump, live }), [pending, version, bump, live]);
+  const value = useMemo(
+    () => ({ pending, setPending, versions, bump, bumpAll, getVersion, live }),
+    [pending, versions, bump, bumpAll, getVersion, live],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

@@ -1,7 +1,8 @@
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { errorMessage } from '../core/error';
-import { useBadge } from '../context/BadgeContext';
+import { useBadge, type BadgeScope } from '../context/BadgeContext';
 
 export interface Resource<T> {
   data: T | null;
@@ -17,11 +18,21 @@ export interface Resource<T> {
 }
 
 /**
- * Bir veriyi yükleyen ortak kanca. `deps` değişince ve uygulamada bir değişiklik olunca (BadgeContext.version)
+ * Bir veriyi yükleyen ortak kanca. `deps` değişince ve uygulamada ilgili scope'ta bir değişiklik olunca
  * yeniden yükler. Eski isteğin cevabı yenisini ezmesin diye sıra numarası tutulur.
+ *
+ * ÖNEMLİ — yalnız GÖRÜNÜR sekme istek atar:
+ * Alt sekmeler monte kalır. Bir onaydan sonra sadece ilgili scope'un versiyonu artınca,
+ * o scope'u dinleyen sekme(ler) istek atar; diğer scope'lar etkilenmez.
  */
-export function useResource<T>(loader: () => Promise<T>, deps: unknown[] = []): Resource<T> {
-  const { version } = useBadge();
+export function useResource<T>(loader: () => Promise<T>, deps: unknown[] = [], scope: BadgeScope = 'appointments'): Resource<T> {
+  const { versions, getVersion } = useBadge();
+  const version = getVersion(scope);
+  const focused = useIsFocused();
+  // Odak durumunu effect bağımlılığına sokmadan okumak için (odak değişimi ayrıca yükleme tetiklemesin).
+  const focusedRef = useRef(focused);
+  focusedRef.current = focused;
+
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -29,6 +40,8 @@ export function useResource<T>(loader: () => Promise<T>, deps: unknown[] = []): 
   const seq = useRef(0);
   const loaderRef = useRef(loader);
   loaderRef.current = loader;
+  /** Sekme görünmezken gelen değişiklik: odaklanınca bir kez tazelenir. */
+  const stale = useRef(false);
 
   const run = useCallback(async (silent: boolean) => {
     const my = ++seq.current;
@@ -52,15 +65,29 @@ export function useResource<T>(loader: () => Promise<T>, deps: unknown[] = []): 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps]);
 
-  // Başka bir ekranda değişiklik yapıldığında sessizce tazele.
+  // Başka bir ekranda değişiklik yapıldığında (ilgili scope'ta): görünürsek hemen, değilsek sekmeye dönünce.
   const first = useRef(true);
   useEffect(() => {
     if (first.current) {
       first.current = false;
       return;
     }
-    void run(true);
+    if (focusedRef.current) {
+      void run(true);
+    } else {
+      stale.current = true;
+    }
   }, [version, run]);
+
+  // Sekmeye dönüldüğünde bayat veriyi bir kez tazele.
+  useFocusEffect(
+    useCallback(() => {
+      if (stale.current) {
+        stale.current = false;
+        void run(true);
+      }
+    }, [run]),
+  );
 
   const reload = useCallback(() => run(false), [run]);
   const refresh = useCallback(async () => {
