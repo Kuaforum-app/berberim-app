@@ -34,8 +34,21 @@ module.exports = ({ config }) => {
     }
   }
 
+  // 3) Şifresiz http (cleartext). SDK 54+ itibarıyla app.json'daki
+  //    `android.usesCleartextTraffic` ALANI YOK SAYILIYOR (derleme hata vermiyor, alan sessizce
+  //    düşüyor) ve targetSdk >= 28 olduğu için Android tüm http:// isteklerini blokluyor:
+  //    uygulama "Sunucuya ulaşılamadı" diyor. Tek çalışan yol expo-build-properties eklentisi.
+  const plugins = (config.plugins ?? []).filter(
+    (plugin) => !(Array.isArray(plugin) && plugin[0] === 'expo-build-properties'),
+  );
+  plugins.push([
+    'expo-build-properties',
+    { android: { usesCleartextTraffic: !production } },
+  ]);
+
   return {
     ...config,
     android: { ...config.android, usesCleartextTraffic: !production },
+    plugins,
   };
 };
