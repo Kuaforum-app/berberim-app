@@ -15,3 +15,7 @@ service-account*.json
 
 # Derlenmis paketler (78 MB; depoya girmez, EAS/Play uzerinden dagitilir)
 apk/
+
+# Firebase yonetici (service account) anahtari: GERCEK SIR, asla depoya girmez
+key/
+*firebase-adminsdk*.json

@@ -7,12 +7,16 @@ Windows'ta uzun yol (260 karakter) sorunu çözülmüş haldedir; aşağıdaki a
 
 | Servis | Adres | Nasıl başlatılır |
 |---|---|---|
-| Veritabanı (PostgreSQL 17, Docker) | `localhost:5432` | `cd D:\berber-randevu-sistemi-BACKEND && docker compose -f docker-compose.dev.yml up -d` |
+| Veritabanı (PostgreSQL 17) | `localhost:5432` | **Windows servisi, kendi açılır.** Kapalıysa: `net start postgresql-berberim`. Kurulu değilse: `tools\veritabani-servis-kur.bat` (yönetici) |
 | Backend (Spring Boot) | `http://localhost:8080` | `cd D:\berber-randevu-sistemi-BACKEND && mvnw.cmd -Dspring-boot.run.profiles=dev spring-boot:run` |
-| Metro (JS paketleyici) | `http://192.168.1.62:8081` | `cd D:\berberimapp && npx expo start --dev-client --host lan --port 8081` |
+| Metro (JS paketleyici) | `http://192.168.1.34:8081` | `cd D:\berberimapp && npx expo start --dev-client --host lan --port 8081` |
 
-Docker Desktop kapalıysa veritabanı da kapanır; backend "Connection to localhost:5432 refused"
-hatası verirse önce Docker Desktop'ı aç, sonra istek tekrar denenir (Hikari havuzu kendini toparlar).
+PostgreSQL 8 Kasım 2026'dan beri Windows servisi (`postgresql-berberim`, otomatik başlangıç).
+Öncesinde konsoldan başlatılıyordu ve pencereyi kapatmak ya da Ctrl+C sunucuyu öldürüyordu.
+Backend "Connection to localhost:5432 refused" derse `tools\durum.bat` ile servisin durumuna bak.
+
+En kolay yol: her şeyi birden ayağa kaldırmak için `D:\berber-randevu-sistemi-BACKEND\tools\dogrula.bat` —
+veritabanını kontrol eder, testleri koşar, backend ve PWA'yı açar.
 
 ## Örnek hesaplar (seed)
 
@@ -31,8 +35,8 @@ Uygulama sunucu adresini şu sırayla bulur (`src/core/config.ts`):
 bu adres ikisinde de geçerlidir:
 
 ```bash
-EXPO_PUBLIC_API_URL=http://192.168.1.62:8080 \
-EXPO_PUBLIC_WEB_URL=http://192.168.1.62:5173 \
+EXPO_PUBLIC_API_URL=http://192.168.1.34:8080 \
+EXPO_PUBLIC_WEB_URL=http://192.168.1.34:5173 \
 npx expo start --dev-client --host lan --port 8081
 ```
 
@@ -50,7 +54,7 @@ adb install -r -t D:\berberimapp\android\app\build\outputs\apk\debug\app-debug.a
 
 # Dev client'ı Metro'ya bağla
 adb shell am start -a android.intent.action.VIEW \
-  -d "berberim://expo-development-client/?url=http%3A%2F%2F192.168.1.62%3A8081"
+  -d "berberim://expo-development-client/?url=http%3A%2F%2F192.168.1.34%3A8081"
 ```
 
 Emülatör 16 GB RAM'li makinede arka planda ağır uygulamalar (oyun, Docker VM) açıkken
@@ -64,13 +68,13 @@ kendiliğinden kapanabilir. RAM 1 GB'ın altına düşerse emülatör çöker.
    ```bash
    adb -s <SERIAL> install -r -t D:\berberimapp\android\app\build\outputs\apk\debug\app-debug.apk
    ```
-4. Telefon ve bilgisayar **aynı Wi-Fi'de** olmalı (API adresi `192.168.1.62:8080`).
+4. Telefon ve bilgisayar **aynı Wi-Fi'de** olmalı (API adresi `192.168.1.34:8080`).
    USB üzerinden Metro'yu köprülemek istersen:
    ```bash
    adb -s <SERIAL> reverse tcp:8081 tcp:8081
    ```
 5. Uygulamayı aç; dev client açılış ekranında "Enter URL manually" ile
-   `http://192.168.1.62:8081` gir (ya da yukarıdaki `am start` komutunu cihaz seri numarasıyla çalıştır).
+   `http://192.168.1.34:8081` gir (ya da yukarıdaki `am start` komutunu cihaz seri numarasıyla çalıştır).
 
 APK'nın içinde hangi mimariler var kontrolü:
 
