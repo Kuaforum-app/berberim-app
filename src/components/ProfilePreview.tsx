@@ -61,7 +61,7 @@ export function ProfilePreview() {
           <View style={s.stats}>
             <Stat value={services.length} label="Hizmet" />
             <View style={s.statLine} />
-            <Stat value={staff.length} label="Berber" />
+            <Stat value={staff.length} label="Personel" />
             <View style={s.statLine} />
             <Stat value={mediaCount} label="Gönderi" />
           </View>

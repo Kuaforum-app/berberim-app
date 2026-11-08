@@ -78,7 +78,7 @@ export function CoverAvatarEditor({ vm }: { vm: ReturnType<typeof usePhotoSetup>
           <PhotoTile
             done={vm.hasCover}
             title="Kapak fotoğrafı"
-            text="Dükkânın içi ya da vitrini; yatay seç."
+            text="İşletmenin içi ya da vitrini; yatay seç."
             onPress={vm.pickCover}
             thumb={
               cover ? <Image source={{ uri: cover }} style={s.miniCover} resizeMode="cover" /> : (
@@ -103,7 +103,7 @@ export function WorksEditor({ vm, numbered = true }: { vm: ReturnType<typeof use
         <View style={s.card}>
           <StepHead n={numbered ? 3 : 0} done={vm.works.length + vm.videos.length > 0} title="Gönderiler" />
           <Text style={typography.caption}>
-            Yaptığın işlerden ve dükkânından paylaşmak istediğin fotoğraf ve kısa videolar (en az 3 öneririz). Müşteri işini görerek gelir. Bir seferde 10 dosyaya kadar seçebilirsin.
+            Yaptığın işlerden ve işletmenden paylaşmak istediğin fotoğraf ve kısa videolar (en az 3 öneririz). Müşteri işini görerek gelir. Bir seferde 10 dosyaya kadar seçebilirsin.
           </Text>
           <View style={s.grid}>
             <Pressable accessibilityRole="button" accessibilityLabel="Gönderi ekle" onPress={vm.addWorks} style={[s.tile, s.addTile]}>

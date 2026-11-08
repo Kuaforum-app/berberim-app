@@ -12,3 +12,6 @@ service-account*.json
 # expo prebuild ile üretilen yerel klasörler
 /android
 /ios
+
+# Derlenmis paketler (78 MB; depoya girmez, EAS/Play uzerinden dagitilir)
+apk/

@@ -8,7 +8,7 @@ import type { Appointment, StaffBrief } from '../models/types';
 import * as panel from '../services/panelService';
 import { useAction } from './useAction';
 
-/** Onay panelinde gösterilen berber seçeneği. */
+/** Onay panelinde gösterilen personel seçeneği. */
 export interface StaffOption {
   id: number;
   fullName: string;
@@ -17,8 +17,8 @@ export interface StaffOption {
 }
 
 /**
- * Bekleyen isteği onaylama (süreyi berber belirler) ve reddetme akışı.
- * Sahip ayrıca randevuyu hangi berberin alacağını seçer; müşteri "fark etmez" dediyse seçmek zorunludur.
+ * Bekleyen isteği onaylama (süreyi personel belirler) ve reddetme akışı.
+ * Sahip ayrıca randevuyu hangi personelin alacağını seçer; müşteri "fark etmez" dediyse seçmek zorunludur.
  * Bugün ve İstekler ekranları aynı akışı paylaşır.
  */
 export function useApprovalFlow() {
@@ -44,7 +44,7 @@ export function useApprovalFlow() {
     [isOwner, staff],
   );
 
-  // Sahip için: hizmetleri yapabilen berberler ve seçilen süre boyunca o saatte boş olup olmadıkları
+  // Sahip için: hizmetleri yapabilen personeller ve seçilen süre boyunca o saatte boş olup olmadıkları
   useEffect(() => {
     if (!approving || !isOwner || !staff) {
       setStaffOptions([]);
@@ -74,7 +74,7 @@ export function useApprovalFlow() {
   const confirmApprove = useCallback(async () => {
     if (!approving) return;
     if (approving.staffAssigned === false && staffId == null) {
-      notify('Berber seçin', 'Müşteri "fark etmez" dedi. Randevuyu hangi berberin alacağını seçin.');
+      notify('Personel seçin', 'Müşteri "fark etmez" dedi. Randevuyu hangi personelin alacağını seçin.');
       return;
     }
     const ok = await run(

@@ -17,7 +17,7 @@ export function BusinessInfoFields({ vm }: { vm: ReturnType<typeof useBusinessEd
   return (
     <>
       <Field label="İşletme adı" value={f.name} onChangeText={(v) => vm.set('name', v)} />
-      <PhoneField label="Telefon" value={f.phoneNumber} onChangeText={(v) => vm.set('phoneNumber', v)} landline hint="Cep ya da dükkân telefonu; müşteri buradan arar." />
+      <PhoneField label="Telefon" value={f.phoneNumber} onChangeText={(v) => vm.set('phoneNumber', v)} landline hint="Cep ya da işletme telefonu; müşteri buradan arar." />
       <Field label="Adres" value={f.address} onChangeText={(v) => vm.set('address', v)} multiline />
       <LocationBox vm={vm} />
       <Field label="Hakkında" value={f.bio} onChangeText={(v) => vm.set('bio', v)} multiline hint="Müşteriler seni tanısın: tecrüben, tarzın, özel hizmetlerin." />
@@ -40,7 +40,7 @@ export function BusinessInfoFields({ vm }: { vm: ReturnType<typeof useBusinessEd
   );
 }
 
-/** Dükkânın haritadaki yeri: müşteri sayfasında harita ve "Yol tarifi" bunu kullanır. */
+/** İşletmenin haritadaki yeri: müşteri sayfasında harita ve "Yol tarifi" bunu kullanır. */
 function LocationBox({ vm }: { vm: ReturnType<typeof useBusinessEditor> }) {
   const f = vm.form!;
   const has = f.latitude != null && f.longitude != null;
@@ -49,14 +49,14 @@ function LocationBox({ vm }: { vm: ReturnType<typeof useBusinessEditor> }) {
       <View style={s.locHead}>
         <Ionicons name={has ? 'location' : 'location-outline'} size={22} color={has ? colors.green : colors.muted} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={typography.subtitle}>{has ? 'Dükkânın konumu işaretli' : 'Dükkânın konumu'}</Text>
+          <Text style={typography.subtitle}>{has ? 'İşletmenin konumu işaretli' : 'İşletmenin konumu'}</Text>
           <Text style={typography.caption}>
-            {has ? 'Müşteri sayfasında haritada görünür, yol tarifi buraya götürür.' : 'Dükkândayken bas; müşterilerin haritada seni bulsun.'}
+            {has ? 'Müşteri sayfasında haritada görünür, yol tarifi buraya götürür.' : 'İşletmedeyken bas; müşterilerin haritada seni bulsun.'}
           </Text>
         </View>
       </View>
       <Button
-        label={has ? 'Konumu güncelle' : 'Şu an dükkândayım, konumumu kullan'}
+        label={has ? 'Konumu güncelle' : 'Şu an işletmedeyim, konumumu kullan'}
         icon="navigate-outline"
         variant={has ? 'ghost' : 'secondary'}
         small

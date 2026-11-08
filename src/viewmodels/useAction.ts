@@ -16,14 +16,14 @@ export function useAction() {
       return await fn();
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
-        // Kayıt bu arada değişti (ör. sahip randevuyu başka berbere aktardı, müşteri iptal etti):
+        // Kayıt bu arada değişti (ör. sahip randevuyu başka personele aktardı, müşteri iptal etti):
         // hata göstermek yerine ekranı güncelle.
         bump();
         const appointment = /randevu/i.test(e.message);
         notify(
           'Bu kayıt artık güncel değil',
           appointment
-            ? 'Bu randevu başka berbere aktarılmış ya da iptal edilmiş olabilir. Liste yenilendi.'
+            ? 'Bu randevu başka personele aktarılmış ya da iptal edilmiş olabilir. Liste yenilendi.'
             : `${errorMessage(e)} Ekran yenilendi.`,
         );
       } else {

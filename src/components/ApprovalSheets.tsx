@@ -36,7 +36,7 @@ export function ApprovalSheets({ flow }: { flow: ApprovalFlow }) {
             {flow.isOwner && flow.staffOptions.length > 0 ? (
               <>
                 <Text style={[typography.body, { fontWeight: '700' }]}>
-                  Berber{a.staffAssigned === false ? ' (müşteri "fark etmez" dedi, sen seç)' : ''}
+                  Personel{a.staffAssigned === false ? ' (müşteri "fark etmez" dedi, sen seç)' : ''}
                 </Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {flow.staffOptions.map((o) => (
@@ -50,7 +50,7 @@ export function ApprovalSheets({ flow }: { flow: ApprovalFlow }) {
                   ))}
                 </View>
                 {flow.staffOptions.every((o) => o.free === false) ? (
-                  <Text style={{ color: colors.danger }}>Bu saatte bu süre için boş berber yok. Süreyi kısaltın ya da isteği reddedin.</Text>
+                  <Text style={{ color: colors.danger }}>Bu saatte bu süre için boş personel yok. Süreyi kısaltın ya da isteği reddedin.</Text>
                 ) : null}
               </>
             ) : null}

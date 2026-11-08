@@ -25,7 +25,7 @@ const STEPS = [
   { key: 'info', title: 'İşletme bilgileri', short: 'Bilgiler', lead: 'Müşterinin seni tanıyacağı bilgiler: iletişim, adres ve çalışma saatleri.' },
   { key: 'photos', title: 'Profil ve kapak fotoğrafı', short: 'Fotoğraf', lead: 'Profil fotoğrafın (logo ya da kendi fotoğrafın) ve sayfanın en üstünde görünen geniş kapak fotoğrafı.' },
   { key: 'services', title: 'Hizmetler ve fiyatlar', short: 'Hizmetler', lead: 'Müşteri randevu isterken bu listeden seçer. En az bir hizmet ekle.' },
-  { key: 'media', title: 'Gönderilerini ekle', short: 'Gönderi', lead: 'Yaptığın işlerden ve dükkânından paylaşmak istediğin fotoğraf ve videolar. İşletme sayfanda müşterilerin görür.' },
+  { key: 'media', title: 'Gönderilerini ekle', short: 'Gönderi', lead: 'Yaptığın işlerden ve işletmenden paylaşmak istediğin fotoğraf ve videolar. İşletme sayfanda müşterilerin görür.' },
   { key: 'preview', title: 'İşletme profilin', short: 'Profil', lead: 'Girdiğin bilgilerin hepsi burada. Eksik ya da yanlış bir şey varsa Geri ile dönüp düzelt.' },
 ] as const;
 
@@ -91,7 +91,7 @@ export function SetupScreen() {
       const f = info.form;
       if (!f) return;
       if (!isValidPhoneValue(f.phoneNumber, { landline: true })) return notify('Telefon', 'Müşterilerin ulaşabileceği geçerli bir telefon numarası yaz (ör. 553 180 41 87).');
-      if (!f.address.trim()) return notify('Adres', 'Dükkânın adresini yaz; müşteri yol tarifini buradan alır.');
+      if (!f.address.trim()) return notify('Adres', 'İşletmenin adresini yaz; müşteri yol tarifini buradan alır.');
       if (await info.save()) goTo(step! + 1);
       return;
     }

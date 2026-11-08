@@ -60,7 +60,7 @@ export function QrScreen() {
       </Card>
       <View style={s.tip}>
         <Ionicons name="bulb-outline" size={18} color={colors.warning} />
-        <Text style={{ flex: 1, color: colors.warning }}>QR kodu ekranından görüntüleyip dükkana asmak için çıktı alabilir ya da ekran görüntüsü alıp matbaaya gönderebilirsin.</Text>
+        <Text style={{ flex: 1, color: colors.warning }}>QR kodu ekranından görüntüleyip işletmeye asmak için çıktı alabilir ya da ekran görüntüsü alıp matbaaya gönderebilirsin.</Text>
       </View>
     </Screen>
   );

@@ -55,7 +55,7 @@ export function useBusinessEditor() {
   const toggleDay = (d: number) => setForm((f) => (f ? { ...f, closedDays: f.closedDays.includes(d) ? f.closedDays.filter((x) => x !== d) : [...f.closedDays, d] } : f));
 
   const [locating, setLocating] = useState(false);
-  /** "Şu an dükkândayım": telefonun konumunu forma yazar (Kaydet ile kaydedilir). */
+  /** "Şu an işletmedeyim": telefonun konumunu forma yazar (Kaydet ile kaydedilir). */
   async function takeCurrentLocation() {
     setLocating(true);
     try {
@@ -66,7 +66,7 @@ export function useBusinessEditor() {
       }
       setForm((f) => (f ? { ...f, latitude: r.latitude, longitude: r.longitude } : f));
       const weak = r.accuracy != null && r.accuracy > 100;
-      toast(weak ? 'Konum alındı ama hassasiyeti düşük; dükkânın içinde tekrar dene' : 'Dükkânın konumu alındı, kaydetmeyi unutma');
+      toast(weak ? 'Konum alındı ama hassasiyeti düşük; işletmenin içinde tekrar dene' : 'İşletmenin konumu alındı, kaydetmeyi unutma');
     } finally {
       setLocating(false);
     }

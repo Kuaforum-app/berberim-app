@@ -33,7 +33,7 @@ export function StaffScreen() {
       }
     >
       <Text style={typography.caption}>
-        Yeni berberi “Davet et” ile ekle: ona bir kod gönderirsin, o da uygulamada kendi şifresiyle hesabını açar ve doğrudan işletmene bağlanır. Her çalışan yalnızca kendi takvimini görür.
+        Yeni personeli “Davet et” ile ekle: ona bir kod gönderirsin, o da uygulamada kendi şifresiyle hesabını açar ve doğrudan işletmene bağlanır. Her çalışan yalnızca kendi takvimini görür.
       </Text>
 
       {inv.pending.length > 0 ? (
@@ -82,7 +82,7 @@ export function StaffScreen() {
 
       <Sheet visible={vm.creating} title="Elle çalışan ekle" onClose={vm.closeCreate} footer={<Button label="Ekle" onPress={vm.create} loading={vm.busy} />}>
         <Field label="Ad soyad" value={vm.form.fullName} onChangeText={(v) => vm.patch({ fullName: v })} autoCapitalize="words" />
-        <Field label="Ünvan (isteğe bağlı)" value={vm.form.title} onChangeText={(v) => vm.patch({ title: v })} placeholder="Örn. Berber" />
+        <Field label="Ünvan (isteğe bağlı)" value={vm.form.title} onChangeText={(v) => vm.patch({ title: v })} placeholder="Örn. Kuaför" />
         <Field label="E-posta (giriş için)" value={vm.form.email} onChangeText={(v) => vm.patch({ email: v })} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
         <PasswordField label="Geçici şifre (çalışan sonra kendi değiştirir)" value={vm.form.password} onChangeText={(v) => vm.patch({ password: v })} />
         <PhoneField label="Telefon (isteğe bağlı)" value={vm.form.phoneNumber} onChangeText={(v) => vm.patch({ phoneNumber: v })} />
@@ -90,7 +90,7 @@ export function StaffScreen() {
 
       <Sheet
         visible={inv.open}
-        title={inv.created ? 'Davet hazır' : 'Berber davet et'}
+        title={inv.created ? 'Davet hazır' : 'Personel davet et'}
         onClose={inv.close}
         footer={
           inv.created ? (
@@ -106,7 +106,7 @@ export function StaffScreen() {
         {inv.created ? (
           <View style={{ gap: spacing.md, alignItems: 'center' }}>
             <Text style={[typography.caption, { textAlign: 'center' }]}>
-              {inv.created.fullName ? `${inv.created.fullName} bu kodla` : 'Berber bu kodla'} uygulamada “Davet koduyla katıl” diyerek hesabını açar.
+              {inv.created.fullName ? `${inv.created.fullName} bu kodla` : 'Personel bu kodla'} uygulamada “Davet koduyla katıl” diyerek hesabını açar.
             </Text>
             <View style={s.codeBig}>
               <Text style={s.codeBigText}>{inv.created.displayCode}</Text>
@@ -119,7 +119,7 @@ export function StaffScreen() {
         ) : (
           <>
             <Text style={typography.caption}>Kime gönderiyorsun? İsim yazarsan katılırken hazır gelir (isteğe bağlı).</Text>
-            <Field label="Berberin adı (isteğe bağlı)" value={inv.name} onChangeText={inv.setName} placeholder="Örn. Can Demir" autoCapitalize="words" />
+            <Field label="Personelin adı (isteğe bağlı)" value={inv.name} onChangeText={inv.setName} placeholder="Örn. Can Demir" autoCapitalize="words" />
           </>
         )}
       </Sheet>
