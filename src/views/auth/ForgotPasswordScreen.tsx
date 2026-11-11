@@ -1,15 +1,36 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PasswordField } from '../../components/PasswordField';
 import { Button, Field } from '../../components/ui';
-import { colors, radius, spacing, typography } from '../../core/theme';
+import { radius, spacing } from '../../core/theme';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
+import { type Palette } from '../../core/theme';
 import { useForgotPassword } from '../../viewmodels/useForgotPassword';
 
+function Note({ icon, text, danger, success }: { icon: React.ComponentProps<typeof Ionicons>['name']; text: string; danger?: boolean; success?: boolean }) {
+  const { colors } = useTheme();
+  const s = useNoteStyles();
+  const fg = danger ? colors.danger : success ? colors.greenDark : colors.ink;
+  const bg = danger ? colors.dangerSoft : success ? colors.soft : colors.surface;
+  return (
+    <View style={[s.note, { backgroundColor: bg }]}>
+      <Ionicons name={icon} size={18} color={fg} />
+      <Text style={{ color: fg, flex: 1 }}>{text}</Text>
+    </View>
+  );
+}
+
+const useNoteStyles = makeStyles((colors: Palette) => ({
+  note: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+}));
+
 export function ForgotPasswordScreen() {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const nav = useNavigation<any>();
   const route = useRoute<any>();
   const vm = useForgotPassword(route.params?.email ?? '');
@@ -52,18 +73,6 @@ export function ForgotPasswordScreen() {
   );
 }
 
-function Note({ icon, text, danger, success }: { icon: React.ComponentProps<typeof Ionicons>['name']; text: string; danger?: boolean; success?: boolean }) {
-  const fg = danger ? colors.danger : success ? colors.greenDark : colors.ink;
-  const bg = danger ? colors.dangerSoft : success ? colors.soft : colors.white;
-  return (
-    <View style={[s.note, { backgroundColor: bg }]}>
-      <Ionicons name={icon} size={18} color={fg} />
-      <Text style={{ color: fg, flex: 1 }}>{text}</Text>
-    </View>
-  );
-}
-
-const s = StyleSheet.create({
-  note: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+const useStyles = makeStyles((colors: Palette, { typography }) => ({
   code: { fontSize: 24, letterSpacing: 8, fontWeight: '700', textAlign: 'center' },
-});
+}));

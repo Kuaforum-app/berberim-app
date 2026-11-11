@@ -1,8 +1,8 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 
+import { makeStyles, useTheme } from '../context/ThemeContext';
 import { minutesText, money } from '../core/format';
-import { colors, typography } from '../core/theme';
 import type { useServices } from '../viewmodels/useServices';
 import { Button, Card, Chip, Empty, Field, Sheet, Switcher } from './ui';
 
@@ -11,6 +11,7 @@ const SUGGESTIONS = ['Saç kesimi', 'Sakal tıraşı', 'Saç + sakal', 'Çocuk t
 
 /** Hizmet listesi + ekleme/düzenleme penceresi. Menü → Hizmetler ve kurulum sihirbazı kullanır. */
 export function ServicesEditor({ vm, suggestions = false }: { vm: ReturnType<typeof useServices>; suggestions?: boolean }) {
+  const { colors, typography } = useTheme();
   const d = vm.draft;
   const existing = new Set(vm.services.map((s) => s.name.toLocaleLowerCase('tr')));
   const ideas = suggestions ? SUGGESTIONS.filter((n) => !existing.has(n.toLocaleLowerCase('tr'))) : [];

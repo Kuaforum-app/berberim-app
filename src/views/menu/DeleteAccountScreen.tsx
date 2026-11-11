@@ -1,14 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { PasswordField } from '../../components/PasswordField';
 import { Button, Field, Screen } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { confirm } from '../../core/dialog';
-import { colors, radius, spacing, typography } from '../../core/theme';
+import { radius, spacing } from '../../core/theme';
 import { toast } from '../../core/toast';
 import * as panel from '../../services/panelService';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
+
 
 const CONFIRM_WORD = 'SİL';
 
@@ -17,6 +19,8 @@ const CONFIRM_WORD = 'SİL';
  * Çalışan: kişisel bilgileri silinir, hesabı kapanır. Sahip: işletme bütünüyle silinir.
  */
 export function DeleteAccountScreen() {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const { session, isOwner, signOut } = useSession();
   const [password, setPassword] = useState('');
   const [word, setWord] = useState('');
@@ -94,7 +98,7 @@ export function DeleteAccountScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   warn: { flexDirection: 'row', gap: spacing.sm, backgroundColor: colors.dangerSoft, borderRadius: radius.lg, padding: spacing.lg, alignItems: 'flex-start' },
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-});
+}));

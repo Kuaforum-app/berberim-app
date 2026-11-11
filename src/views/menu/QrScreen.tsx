@@ -1,18 +1,21 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import React from 'react';
-import { Image, Share, StyleSheet, Text, View } from 'react-native';
+import { Image, Share, Text, View } from 'react-native';
 
 import { Button, Card, ErrorView, Loading, Screen } from '../../components/ui';
 import { API_BASE_URL } from '../../core/config';
 import { authHeader } from '../../core/api/client';
 import { notify } from '../../core/dialog';
 import { qrSharedKey, setFlag } from '../../core/storage/prefs';
-import { colors, radius, spacing, typography } from '../../core/theme';
+import { radius, spacing } from '../../core/theme';
 import { useSession } from '../../context/SessionContext';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { useQr } from '../../viewmodels/useQr';
 
 export function QrScreen() {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const { url, loading, error, reload, name } = useQr();
   const { session } = useSession();
   // Kurulum listesindeki "QR kodunu paylaş" adımı: kopyalayınca veya paylaşınca tamamlanır
@@ -32,7 +35,7 @@ export function QrScreen() {
       ) : null}
       <Card style={s.qrCard}>
         <Text style={typography.heading}>{name}</Text>
-        <Image source={{ uri: `${API_BASE_URL}/api/panel/qr?size=720`, headers: authHeader() }} style={s.qr} resizeMode="contain" />
+        <Image source={{ uri: `${API_BASE_URL}/api/panel/qr?size=720&u=${encodeURIComponent(url)}`, headers: authHeader() }} style={s.qr} resizeMode="contain" />
         <Text style={[typography.caption, { textAlign: 'center' }]}>Müşteri bu kodu telefonla okutunca profilini görür ve randevu isteği gönderir.</Text>
       </Card>
       <Card style={{ gap: spacing.sm }}>
@@ -66,8 +69,8 @@ export function QrScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   qrCard: { alignItems: 'center', gap: spacing.md },
-  qr: { width: 260, height: 260, backgroundColor: colors.white },
+  qr: { width: 260, height: 260, backgroundColor: colors.surface },
   tip: { flexDirection: 'row', gap: 8, backgroundColor: colors.warningSoft, padding: spacing.md, borderRadius: radius.md },
-});
+}));

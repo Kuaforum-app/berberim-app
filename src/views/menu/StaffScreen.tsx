@@ -1,19 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Avatar, Button, Card, ErrorView, Field, Loading, Screen, SectionTitle, Sheet } from '../../components/ui';
 import { PasswordField } from '../../components/PasswordField';
 import { PhoneField } from '../../components/PhoneField';
-import { colors, radius, spacing, typography } from '../../core/theme';
+import { radius, spacing } from '../../core/theme';
 import { useInvites } from '../../viewmodels/useInvites';
 import { useStaffAdmin } from '../../viewmodels/useStaffAdmin';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
 
 function daysLeft(iso: string): number {
   return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000));
 }
 
 export function StaffScreen() {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const vm = useStaffAdmin();
   const inv = useInvites();
   if (vm.loading && !vm.data) return <Loading />;
@@ -131,10 +134,10 @@ export function StaffScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   codeBox: { backgroundColor: colors.soft, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   codeSmall: { color: colors.green, fontWeight: '800', fontSize: 16, letterSpacing: 2 },
   codeBig: { backgroundColor: colors.soft, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.green, borderStyle: 'dashed', paddingVertical: spacing.xl, paddingHorizontal: spacing.xxl },
   codeBigText: { color: colors.green, fontWeight: '800', fontSize: 38, letterSpacing: 6 },
   note: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-});
+}));

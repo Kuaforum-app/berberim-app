@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Modal, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { makeStyles, useTheme } from '../context/ThemeContext';
 import { COUNTRIES, composePhone, formatNational, parsePhone, type Country } from '../core/phone';
-import { colors, radius, spacing, typography } from '../core/theme';
+import { radius, spacing } from '../core/theme';
 
 /**
  * Telefon alanı: solda ülke kodu seçici (varsayılan 🇹🇷 +90), sağda yazarken biçimlenen numara (553 180 41 87).
@@ -26,6 +27,8 @@ export function PhoneField({
   /** Sabit hat da kabul edilir mi (işletme telefonu: 216 123 45 67) */
   landline?: boolean;
 }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const parsed = useMemo(() => parsePhone(value), [value]);
   const [country, setCountry] = useState<Country>(parsed.country);
   const [open, setOpen] = useState(false);
@@ -63,7 +66,7 @@ export function PhoneField({
           value={formatNational(country, digits)}
           onChangeText={change}
           placeholder={placeholder}
-          placeholderTextColor="#9AA19D"
+          placeholderTextColor={colors.placeholder}
           keyboardType="phone-pad"
           textContentType="telephoneNumber"
           autoComplete="tel"
@@ -87,6 +90,8 @@ export function PhoneField({
 }
 
 function CountryPicker({ visible, selected, onPick, onClose }: { visible: boolean; selected: Country; onPick: (c: Country) => void; onClose: () => void }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const insets = useSafeAreaInsets();
   const [q, setQ] = useState('');
   const list = COUNTRIES.filter((c) => !q.trim() || c.name.toLocaleLowerCase('tr').includes(q.trim().toLocaleLowerCase('tr')) || c.code.includes(q.replace(/\D/g, '') || '§'));
@@ -100,7 +105,7 @@ function CountryPicker({ visible, selected, onPick, onClose }: { visible: boolea
             <Ionicons name="close" size={24} color={colors.ink} />
           </Pressable>
         </View>
-        <TextInput style={s.search} value={q} onChangeText={setQ} placeholder="Ülke ya da kod ara" placeholderTextColor="#9AA19D" />
+        <TextInput style={s.search} value={q} onChangeText={setQ} placeholder="Ülke ya da kod ara" placeholderTextColor={colors.placeholder} />
         <FlatList
           data={list}
           keyExtractor={(c) => c.iso}
@@ -118,16 +123,16 @@ function CountryPicker({ visible, selected, onPick, onClose }: { visible: boolea
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   label: { fontSize: 13, fontWeight: '700', color: colors.ink },
-  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, overflow: 'hidden' },
   cc: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: spacing.md, paddingVertical: 12, borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: colors.cream },
   ccText: { fontSize: 16, fontWeight: '700', color: colors.ink },
   input: { flex: 1, paddingHorizontal: spacing.md, paddingVertical: 12, fontSize: 16, color: colors.ink, letterSpacing: 0.5 },
   error: { color: colors.danger, fontSize: 13 },
-  backdrop: { flex: 1, backgroundColor: 'rgba(10,20,15,0.45)' },
+  backdrop: { flex: 1, backgroundColor: colors.overlay },
   sheet: { backgroundColor: colors.cream, borderTopLeftRadius: 22, borderTopRightRadius: 22, maxHeight: '75%', padding: spacing.lg, gap: spacing.md },
   sheetHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  search: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: 10, fontSize: 16, color: colors.ink },
+  search: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: 10, fontSize: 16, color: colors.ink },
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 12, paddingHorizontal: spacing.sm, borderRadius: radius.md },
-});
+}));

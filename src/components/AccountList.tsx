@@ -1,15 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { useSession } from '../context/SessionContext';
-import { colors, radius, spacing, typography } from '../core/theme';
+import { makeStyles, useTheme } from '../context/ThemeContext';
+import { radius, spacing } from '../core/theme';
 import { toast } from '../core/toast';
 import type { Session } from '../models/types';
 import { Avatar, Button, Sheet } from './ui';
 
 /** Bu telefondaki hesaplar; dokununca şifresiz geçiş. */
 export function AccountList({ onSwitched }: { onSwitched?: () => void }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const { accounts, session, switchAccount } = useSession();
   const [busy, setBusy] = useState<number | null>(null);
 
@@ -54,6 +57,7 @@ export function AccountList({ onSwitched }: { onSwitched?: () => void }) {
 
 /** Menüden açılan "Hesap değiştir" penceresi. */
 export function AccountSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const { typography } = useTheme();
   const { addAccount } = useSession();
   return (
     <Sheet
@@ -78,16 +82,16 @@ export function AccountSheet({ visible, onClose }: { visible: boolean; onClose: 
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1.5,
     borderColor: colors.border,
     padding: spacing.md,
   },
   rowOn: { borderColor: colors.green, backgroundColor: colors.soft },
-});
+}));

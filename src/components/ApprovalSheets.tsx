@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
+import { makeStyles, useTheme } from '../context/ThemeContext';
 import { hm, minutesText, money, shiftTime, relativeDay } from '../core/format';
-import { colors, typography } from '../core/theme';
 import type { ApprovalFlow } from '../viewmodels/useApprovalFlow';
 import { Button, Chip, DurationStepper, Field, Sheet } from './ui';
 
@@ -10,6 +10,7 @@ const REASONS = ['Bu saat dolu', 'O gün kapalıyız', 'Bu hizmeti vermiyoruz', 
 
 /** Onayla (süre seç) ve Reddet (neden seç) alt panelleri. */
 export function ApprovalSheets({ flow }: { flow: ApprovalFlow }) {
+  const { colors, typography } = useTheme();
   const a = flow.approving;
   const [reason, setReason] = useState('');
   useEffect(() => {

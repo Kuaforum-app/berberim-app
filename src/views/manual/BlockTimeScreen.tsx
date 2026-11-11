@@ -3,8 +3,8 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { Button, Chip, Field, Screen } from '../../components/ui';
+import { useTheme } from '../../context/ThemeContext';
 import { dayNumber, dayShort } from '../../core/format';
-import { typography } from '../../core/theme';
 import { useBlockTime } from '../../viewmodels/useBlockTime';
 
 const HOURS = Array.from({ length: 29 }, (_, i) => {
@@ -14,6 +14,7 @@ const HOURS = Array.from({ length: 29 }, (_, i) => {
 
 /** İzin / yemek molası gibi saatleri randevuya kapatır. */
 export function BlockTimeScreen() {
+  const { typography } = useTheme();
   const nav = useNavigation<any>();
   const route = useRoute<any>();
   const vm = useBlockTime(route.params?.date, () => nav.goBack());

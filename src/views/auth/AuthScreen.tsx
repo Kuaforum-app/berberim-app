@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import React from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccountList } from '../../components/AccountList';
@@ -10,10 +10,14 @@ import { PhoneField } from '../../components/PhoneField';
 import { Button, Field } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { PRIVACY_URL, TERMS_URL } from '../../core/config';
-import { colors, radius, spacing, typography } from '../../core/theme';
+import { radius, spacing } from '../../core/theme';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
+import { type Palette } from '../../core/theme';
 import { useAuthForm } from '../../viewmodels/useAuthForm';
 
 export function AuthScreen() {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const vm = useAuthForm();
   const nav = useNavigation<any>();
   const insets = useSafeAreaInsets();
@@ -25,7 +29,7 @@ export function AuthScreen() {
       <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingTop: insets.top + spacing.xxl, paddingBottom: insets.bottom + spacing.xxl, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
         <View style={s.brand}>
           <View style={s.logo}>
-            <Ionicons name="cut" size={26} color={colors.white} />
+            <Ionicons name="cut" size={26} color={colors.onBrand} />
           </View>
           <Text style={typography.display}>Berberim</Text>
           <Text style={[typography.body, { color: colors.muted }]}>
@@ -107,14 +111,14 @@ export function AuthScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  invite: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, padding: spacing.lg, marginTop: spacing.sm },
+const useStyles = makeStyles((colors: Palette) => ({
+  invite: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, padding: spacing.lg, marginTop: spacing.sm },
   brand: { gap: spacing.sm, marginBottom: spacing.sm },
   logo: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
   tabs: { flexDirection: 'row', backgroundColor: colors.neutralSoft, borderRadius: radius.md, padding: 4 },
   tab: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: radius.sm },
-  tabOn: { backgroundColor: colors.white },
+  tabOn: { backgroundColor: colors.surface },
   tabText: { fontWeight: '700', color: colors.muted, fontSize: 13 },
   link: { color: colors.green, fontWeight: '700' },
   errorBox: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: colors.dangerSoft, padding: spacing.md, borderRadius: radius.md },
-});
+}));

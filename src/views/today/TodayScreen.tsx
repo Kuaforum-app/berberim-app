@@ -1,20 +1,24 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useCallback } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { ApprovalSheets } from '../../components/ApprovalSheets';
+import { Gradient } from '../../components/Gradient';
 import { AppointmentCard } from '../../components/AppointmentCard';
 import { MenuButton } from '../../components/MenuDrawer';
 import { SetupCard } from '../../components/SetupCard';
 import { Avatar, Button, Card, Empty, ErrorView, ListScreen, Loading, SectionTitle } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { dayLong, money, todayIso } from '../../core/format';
-import { colors, radius, spacing, typography } from '../../core/theme';
+import { fonts, radius, spacing } from '../../core/theme';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { useApprovalFlow } from '../../viewmodels/useApprovalFlow';
 import { useToday } from '../../viewmodels/useToday';
 
 export function TodayScreen() {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const nav = useNavigation<any>();
   const { session, isOwner } = useSession();
   const { data, loading, error, reload, refresh, refreshing, silentReload } = useToday();
@@ -49,13 +53,20 @@ export function TodayScreen() {
         </>
       }
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <View style={{ flex: 1 }}>
-          <Text style={typography.caption}>{dayLong(todayIso())}</Text>
-          <Text style={typography.title}>Merhaba {hello} 👋</Text>
+      {/* Üst kısım: markanın mor → turuncu geçişi, selam ve günün iki ana sayısı */}
+      <Gradient style={s.hero}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.heroDate}>{dayLong(todayIso())}</Text>
+            <Text style={s.heroTitle}>Merhaba {hello} 👋</Text>
+          </View>
+          <MenuButton color={colors.white} />
         </View>
-        <MenuButton />
-      </View>
+        <View style={s.stats}>
+          <HeroStat label="Bugün" value={String(data.todayCount)} sub={`${data.remainingToday} kaldı`} />
+          <HeroStat label="Beklenen kazanç" value={money(data.expectedTodayRevenue)} sub={`Kasa ${money(data.todayRevenue)}`} />
+        </View>
+      </Gradient>
 
       <SetupCard />
 
@@ -86,10 +97,6 @@ export function TodayScreen() {
         </Card>
       ) : null}
 
-      <View style={s.stats}>
-        <Stat label="Bugün" value={String(data.todayCount)} sub={`${data.remainingToday} kaldı`} />
-        <Stat label="Beklenen kazanç" value={money(data.expectedTodayRevenue)} sub={`Kasa ${money(data.todayRevenue)}`} />
-      </View>
       <View style={s.stats}>
         <Stat label="Bu hafta" value={money(data.weekRevenue)} sub={data.weekChangePercent == null ? `${data.weekCompletedCount} işlem` : `${data.weekChangePercent >= 0 ? '+' : ''}${Math.round(data.weekChangePercent)}% geçen haftaya göre`} />
         <Stat label="Doluluk" value={`%${Math.round(data.occupancyPercent)}`} sub={`${data.freeSlotsToday} boş yarım saat`} />
@@ -141,7 +148,23 @@ export function TodayScreen() {
   );
 }
 
+function HeroStat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  const { colors } = useTheme();
+  const s = useStyles();
+  return (
+    <View style={s.heroStat}>
+      <Text style={s.heroStatLabel}>{label.toLocaleUpperCase('tr-TR')}</Text>
+      <Text style={s.heroStatValue} numberOfLines={1} adjustsFontSizeToFit>
+        {value}
+      </Text>
+      {sub ? <Text style={s.heroStatSub}>{sub}</Text> : null}
+    </View>
+  );
+}
+
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  const { typography } = useTheme();
+  const s = useStyles();
   return (
     <Card style={{ flex: 1, padding: spacing.md, gap: 2 }}>
       <Text style={typography.eyebrow}>{label.toLocaleUpperCase('tr-TR')}</Text>
@@ -153,12 +176,19 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors, { typography }) => ({
   banner: { flexDirection: 'row', gap: 8, alignItems: 'center', padding: spacing.md, borderRadius: radius.md },
   stats: { flexDirection: 'row', gap: spacing.md },
-  statValue: { fontSize: 22, fontWeight: '800', color: colors.ink },
+  statValue: { fontSize: 22, fontFamily: fonts.display, color: colors.ink },
+  hero: { borderRadius: radius.xl, padding: spacing.xl, gap: spacing.lg, overflow: 'hidden' },
+  heroDate: { color: 'rgba(255,255,255,0.82)', fontSize: 13, fontWeight: '600' },
+  heroTitle: { color: colors.white, fontSize: 28, fontFamily: fonts.display, letterSpacing: -0.5, marginTop: 2 },
+  heroStat: { flex: 1, backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: radius.md, padding: spacing.md, gap: 2 },
+  heroStatLabel: { color: 'rgba(255,255,255,0.8)', fontSize: 11, fontWeight: '700', letterSpacing: 1.2 },
+  heroStatValue: { color: colors.white, fontSize: 26, fontFamily: fonts.display },
+  heroStatSub: { color: colors.accent, fontSize: 13 },
   pendingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   pendingIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.warning, alignItems: 'center', justifyContent: 'center' },
-  pendingCount: { color: colors.white, fontWeight: '800', fontSize: 18 },
+  pendingCount: { color: colors.onBrand, fontWeight: '800', fontSize: 18 },
   staffRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-});
+}));

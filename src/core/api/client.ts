@@ -66,6 +66,17 @@ export function setTokensRefreshedHandler(
   tokensRefreshedHandler = handler;
 }
 
+/**
+ * Sunucudan jeton cifti donen bir islem sonrasi (ornegin sifre degistirme) yeni jetonlari uygular:
+ * bellege yazar ve oturum sahibine haber verir, boylece cihaza da kaydedilir.
+ * Yenileme akisiyla ayni yolu kullanir.
+ */
+export function applyNewTokens(accessToken: string, newRefreshToken?: string | null): void {
+  setAuthToken(accessToken);
+  if (newRefreshToken) setRefreshToken(newRefreshToken);
+  tokensRefreshedHandler?.(accessToken, newRefreshToken ?? refreshToken);
+}
+
 export function authHeader(): Record<string, string> {
   return authToken ? { Authorization: `Bearer ${authToken}` } : {};
 }

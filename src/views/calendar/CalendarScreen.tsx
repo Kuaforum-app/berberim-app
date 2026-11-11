@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import React, { useCallback } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { AppointmentCard } from '../../components/AppointmentCard';
 import { Button, Card, Chip, Empty, ErrorView, ListScreen, Loading, Sheet } from '../../components/ui';
@@ -9,13 +9,16 @@ import { useSession } from '../../context/SessionContext';
 import { useBadge } from '../../context/BadgeContext';
 import { confirm } from '../../core/dialog';
 import { dayLong, dayNumber, dayShort, hm, relativeDay, todayIso } from '../../core/format';
-import { colors, radius, spacing, typography } from '../../core/theme';
+import { radius, spacing } from '../../core/theme';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
 import * as panel from '../../services/panelService';
 import { useAppointmentActions } from '../../viewmodels/useAppointmentActions';
 import { useCalendar } from '../../viewmodels/useCalendar';
 import { useResource } from '../../viewmodels/useResource';
 
 export function CalendarScreen() {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const nav = useNavigation<any>();
   const { isOwner } = useSession();
   const { bump } = useBadge();
@@ -160,12 +163,12 @@ export function CalendarScreen() {
   );
 }
 
-const s = StyleSheet.create({
-  stripWrap: { backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.border },
+const useStyles = makeStyles((colors) => ({
+  stripWrap: { backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border },
   strip: { paddingHorizontal: spacing.md, paddingVertical: spacing.md, gap: 6 },
   day: { width: 52, alignItems: 'center', paddingVertical: 8, borderRadius: radius.md, gap: 2 },
   dayOn: { backgroundColor: colors.ink },
   dayName: { fontSize: 12, fontWeight: '700', color: colors.muted },
   dayNum: { fontSize: 20, fontWeight: '800', color: colors.ink },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.green },
-});
+}));

@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { makeStyles, useTheme } from '../context/ThemeContext';
 import { checkPassword } from '../core/password';
-import { colors, radius, spacing, typography } from '../core/theme';
+import { radius, spacing } from '../core/theme';
 
 /**
  * Yeni şifre alanı: göster/gizle, güç göstergesi ve kurallar (yazdıkça ✓). Kurallar sunucuyla aynı.
@@ -24,6 +25,8 @@ export function PasswordField({
   strength?: boolean;
   onSubmitEditing?: () => void;
 }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const [show, setShow] = useState(false);
   const c = checkPassword(value);
   const barColor = [colors.border, colors.danger, colors.warning, colors.green, colors.greenDark][c.score];
@@ -39,7 +42,7 @@ export function PasswordField({
           autoCapitalize="none"
           autoCorrect={false}
           textContentType={strength ? 'newPassword' : 'password'}
-          placeholderTextColor="#9AA19D"
+          placeholderTextColor={colors.placeholder}
           onSubmitEditing={onSubmitEditing}
         />
         <Pressable onPress={() => setShow((v) => !v)} hitSlop={8} style={s.eye} accessibilityLabel={show ? 'Şifreyi gizle' : 'Şifreyi göster'}>
@@ -67,9 +70,9 @@ export function PasswordField({
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   label: { fontSize: 13, fontWeight: '700', color: colors.ink },
-  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
+  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
   input: { flex: 1, paddingHorizontal: spacing.lg, paddingVertical: 12, fontSize: 16, color: colors.ink },
   eye: { paddingHorizontal: spacing.md },
   error: { color: colors.danger, fontSize: 13 },
@@ -77,4 +80,4 @@ const s = StyleSheet.create({
   bar: { flex: 1, height: 5, borderRadius: 3 },
   strength: { fontSize: 12, fontWeight: '800', marginLeft: spacing.sm, minWidth: 64, textAlign: 'right' },
   rule: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-});
+}));

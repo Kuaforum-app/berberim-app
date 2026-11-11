@@ -9,6 +9,7 @@ import { toast } from '../core/toast';
 import { pickMedia } from '../services/mediaPicker';
 import * as auth from '../services/authService';
 import * as panel from '../services/panelService';
+import { getPublicBusiness } from '../services/publicService';
 import { useAction } from './useAction';
 import { useResource } from './useResource';
 
@@ -33,6 +34,28 @@ export function useMyProfile() {
   const services = useResource(() => panel.getServices(), [], 'profile');
   const [form, setForm] = useState<Form | null>(null);
   const [serviceIds, setServiceIds] = useState<number[]>([]);
+  /** İşletmenin açılış–kapanış saati: saat seçicisi bununla sınırlanır. */
+  const [businessHours, setBusinessHours] = useState<{ open?: string | null; close?: string | null }>({});
+
+  // Saatler sunucudan profille birlikte gelirse onu kullan; gelmiyorsa vitrin ucundan oku.
+  // İkisi de yoksa sınır uygulanmaz: seçici tam listeyi gösterir, sunucu yine de denetler.
+  const b = me.data?.business;
+  useEffect(() => {
+    if (!b) return;
+    if (b.workStartTime || b.workEndTime) {
+      setBusinessHours({ open: b.workStartTime, close: b.workEndTime });
+      return;
+    }
+    let alive = true;
+    getPublicBusiness(b.slug)
+      .then((x) => alive && setBusinessHours({ open: x.workStartTime, close: x.workEndTime }))
+      .catch(() => {
+        /* yayında değilse ya da ulaşılamazsa sınırsız liste */
+      });
+    return () => {
+      alive = false;
+    };
+  }, [b]);
 
   useEffect(() => {
     const p = me.data;
@@ -127,13 +150,19 @@ export function useMyProfile() {
       notify('Şifre', pw.problem ?? 'Şifre yeterince güvenli değil.');
       return false;
     }
-    const ok = await run(async () => {
-      await auth.changePassword(oldPw, newPw);
-      return true;
-    }, 'Şifre değiştirilemedi');
-    if (ok) notify('Şifre değişti', 'Yeni şifren kaydedildi.');
-    return !!ok;
+    // Sunucu yeni şifreyle birlikte diğer cihazların oturumunu kapatır ve bu cihaza yeni jeton verir.
+    // Jeton gelmeyen (eski) sunucuda oturumlar kapanmaz; mesaj buna göre seçilir.
+    const res = await run(async () => ({ othersSignedOut: await auth.changePassword(oldPw, newPw) }), 'Şifre değiştirilemedi');
+    if (res) {
+      notify(
+        'Şifre değişti',
+        res.othersSignedOut
+          ? 'Yeni şifren kaydedildi. Diğer cihazlardaki oturumlar kapatıldı; oralarda yeni şifrenle tekrar giriş yapman gerekir.'
+          : 'Yeni şifren kaydedildi.',
+      );
+    }
+    return !!res;
   }
 
-  return { ...me, profile: me.data, services: (services.data ?? []).filter((s) => s.active), serviceIds, toggleService, form, set, toggleOff, busy, save, changeAvatar, addWork, removeWork, changePassword };
+  return { ...me, businessHours, profile: me.data, services: (services.data ?? []).filter((s) => s.active), serviceIds, toggleService, form, set, toggleOff, busy, save, changeAvatar, addWork, removeWork, changePassword };
 }

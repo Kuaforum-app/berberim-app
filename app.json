@@ -6,8 +6,8 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "backgroundColor": "#FFF8F2",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F7F6FD",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.berberim.isletme",

@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -6,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastHost } from './src/components/Toast';
 import { BadgeProvider } from './src/context/BadgeContext';
 import { SessionProvider } from './src/context/SessionContext';
+import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 import { API_BASE_URL, CONFIG_ERROR } from './src/core/config';
 import { colors, typography } from './src/core/theme';
 import { RootNavigator } from './src/navigation/RootNavigator';
@@ -27,7 +29,19 @@ function ConfigErrorScreen({ message }: { message: string }) {
   );
 }
 
+/** Durum çubuğu yazıları: açık modda koyu, koyu modda açık. */
+function ThemedStatusBar() {
+  const { scheme } = useTheme();
+  return <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />;
+}
+
 export default function App() {
+  // Başlık yazı tipi. Yüklenmesi beklenmez: yüklenene kadar sistem yazısı görünür, sonra yenisine geçer.
+  useFonts({
+    SpaceGrotesk_700Bold: require('./assets/fonts/SpaceGrotesk_700Bold.ttf'),
+    SpaceGrotesk_600SemiBold: require('./assets/fonts/SpaceGrotesk_600SemiBold.ttf'),
+  });
+
   if (CONFIG_ERROR) {
     return (
       <SafeAreaProvider>
@@ -39,13 +53,15 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <SessionProvider>
-        <BadgeProvider>
-          <RootNavigator />
-          <ToastHost />
-          <StatusBar style="dark" />
-        </BadgeProvider>
-      </SessionProvider>
+      <ThemeProvider>
+        <SessionProvider>
+          <BadgeProvider>
+            <RootNavigator />
+            <ToastHost />
+            <ThemedStatusBar />
+          </BadgeProvider>
+        </SessionProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

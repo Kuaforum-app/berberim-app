@@ -1,4 +1,4 @@
-import { request } from '../core/api/client';
+import { applyNewTokens, request } from '../core/api/client';
 import type { AuthResponse, InvitePreview, JoinPayload, RegisterBusinessPayload } from '../models/types';
 
 export function login(email: string, password: string): Promise<AuthResponse> {
@@ -28,8 +28,19 @@ export function resendVerification(): Promise<void> {
   return request('POST', '/api/auth/resend-verification');
 }
 
-export function changePassword(oldPassword: string, newPassword: string): Promise<void> {
-  return request('POST', '/api/auth/change-password', { body: { oldPassword, newPassword } });
+/**
+ * Sifreyi degistirir. Sunucu sifre degisince diger cihazlardaki oturumlari kapatir ve bu cihaz icin
+ * yeni jeton cifti doner; jetonlar hemen uygulanir, yoksa bu cihazin oturumu da dusserdi.
+ * Eski sunucu govdesiz 204 doner: o durumda yapacak bir sey yok, cagri yine basarili sayilir.
+ * Doner: diger cihazlarin oturumu gercekten kapatildiysa (sunucu yeni jeton gonderdiyse) true.
+ */
+export async function changePassword(oldPassword: string, newPassword: string): Promise<boolean> {
+  const r = await request<Partial<AuthResponse> | null>('POST', '/api/auth/change-password', {
+    body: { oldPassword, newPassword },
+  });
+  if (!r?.accessToken) return false;
+  applyNewTokens(r.accessToken, r.refreshToken);
+  return true;
 }
 
 /** Davet kodunu kontrol eder (giriş gerekmez). Geçersizse 404. */

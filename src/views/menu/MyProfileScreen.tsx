@@ -9,11 +9,15 @@ import { PasswordField } from '../../components/PasswordField';
 import { PhoneField } from '../../components/PhoneField';
 import { mediaUrl } from '../../core/api/client';
 import { WEEKDAYS } from '../../core/format';
-import { colors, radius, spacing, typography } from '../../core/theme';
+import { timeLabel } from '../../core/hours';
+import { radius, spacing } from '../../core/theme';
 import { useSession } from '../../context/SessionContext';
 import { useMyProfile } from '../../viewmodels/useMyProfile';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
 
 export function MyProfileScreen() {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const vm = useMyProfile();
   const nav = useNavigation<any>();
   // Hoş geldin / kurulumdan açıldıysa buton metni "devam et" olur
@@ -52,6 +56,12 @@ export function MyProfileScreen() {
       <Switcher label="İşletme saatlerini kullan" value={f.useBusinessHours} onChange={(v) => vm.set('useBusinessHours', v)} hint="Kapalıysa kendi saatlerini seçersin." />
       {!f.useBusinessHours ? (
         <>
+          {vm.businessHours.open && vm.businessHours.close ? (
+            <Text style={typography.caption}>
+              İşletme {timeLabel(vm.businessHours.open)}–{timeLabel(vm.businessHours.close)} açık; saatlerin bu aralığın
+              dışına çıkamaz.
+            </Text>
+          ) : null}
           <HoursPicker
             start={f.workStartTime}
             end={f.workEndTime}
@@ -59,6 +69,8 @@ export function MyProfileScreen() {
             onEnd={(v) => vm.set('workEndTime', v)}
             startLabel="Başlangıç"
             endLabel="Bitiş"
+            businessOpen={vm.businessHours.open}
+            businessClose={vm.businessHours.close}
           />
         </>
       ) : null}
@@ -115,9 +127,9 @@ export function MyProfileScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tile: { width: '31.5%', aspectRatio: 1, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.neutralSoft },
   remove: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' },
-});
+}));

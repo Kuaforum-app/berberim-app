@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { mediaUrl } from '../core/api/client';
 import { hm, money, WEEKDAYS } from '../core/format';
 import { displayPhone } from '../core/phone';
-import { colors, radius, spacing, typography } from '../core/theme';
+import { radius, spacing } from '../core/theme';
 import * as owner from '../services/ownerService';
 import { useResource } from '../viewmodels/useResource';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 import { FadeIn } from './FadeIn';
 import { Avatar, ErrorView, Loading } from './ui';
 
@@ -15,7 +16,10 @@ import { Avatar, ErrorView, Loading } from './ui';
  * İşletmenin kendi profili: kapak, profil fotoğrafı, iletişim, çalışma saatleri, hizmetler, ekip ve galeri.
  * Profil sekmesi ve kurulum sihirbazının son adımı kullanır (veriyi kendisi yükler).
  */
-export function ProfilePreview() {
+/** onEdit verilirse ilgili bölüm başlığında "Düzenle" çıkar (kurulum sihirbazı vermez). */
+export function ProfilePreview({ onEdit }: { onEdit?: { services?: () => void; staff?: () => void } } = {}) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const res = useResource(async () => {
     const [b, services, staff] = await Promise.all([owner.getBusiness(), owner.getAllServices(), owner.getAllStaff()]);
     return { b, services: services.filter((s) => s.active), staff: staff.filter((s) => s.active) };
@@ -81,7 +85,7 @@ export function ProfilePreview() {
 
       {/* Hizmetler */}
       <FadeIn delay={120}>
-        <Section title={`Hizmetler (${services.length})`}>
+        <Section title={`Hizmetler (${services.length})`} onEdit={onEdit?.services}>
           {services.length === 0 ? (
             <Text style={[typography.caption, { color: colors.danger }]}>Henüz hizmet yok.</Text>
           ) : (
@@ -101,7 +105,7 @@ export function ProfilePreview() {
       {/* Ekip */}
       {staff.length > 0 ? (
         <FadeIn delay={180}>
-          <Section title={`Ekip (${staff.length})`}>
+          <Section title={`Ekip (${staff.length})`} onEdit={onEdit?.staff}>
             <View style={s.team}>
               {staff.map((st) => (
                 <View key={st.id} style={s.member}>
@@ -144,16 +148,28 @@ export function ProfilePreview() {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, children, onEdit }: { title: string; children: React.ReactNode; onEdit?: () => void }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   return (
     <View style={[s.card, s.section]}>
-      <Text style={typography.subtitle}>{title}</Text>
+      <View style={s.sectionHead}>
+        <Text style={[typography.subtitle, { flex: 1 }]}>{title}</Text>
+        {onEdit ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={`${title} düzenle`} onPress={onEdit} hitSlop={12} style={({ pressed }) => [s.editLink, pressed && { opacity: 0.6 }]}>
+            <Ionicons name="create-outline" size={16} color={colors.green} />
+            <Text style={{ color: colors.green, fontWeight: '700' }}>Düzenle</Text>
+          </Pressable>
+        ) : null}
+      </View>
       {children}
     </View>
   );
 }
 
 function Row({ icon, text, empty }: { icon: keyof typeof Ionicons.glyphMap; text: string | null | undefined; empty?: string }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const has = !!text?.trim();
   return (
     <View style={s.row}>
@@ -164,6 +180,8 @@ function Row({ icon, text, empty }: { icon: keyof typeof Ionicons.glyphMap; text
 }
 
 function Stat({ value, label }: { value: number; label: string }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   return (
     <View style={s.stat}>
       <Text style={{ fontSize: 18, fontWeight: '800', color: colors.ink }}>{value}</Text>
@@ -173,6 +191,7 @@ function Stat({ value, label }: { value: number; label: string }) {
 }
 
 function Missing({ icon, text, light }: { icon: keyof typeof Ionicons.glyphMap; text: string; light?: boolean }) {
+  const { colors } = useTheme();
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
       <Ionicons name={icon} size={22} color={light ? colors.accent : colors.muted} />
@@ -181,11 +200,11 @@ function Missing({ icon, text, light }: { icon: keyof typeof Ionicons.glyphMap; 
   );
 }
 
-const s = StyleSheet.create({
-  card: { backgroundColor: colors.white, borderRadius: radius.xl, borderWidth: 1.5, borderColor: colors.border, overflow: 'hidden' },
+const useStyles = makeStyles((colors) => ({
+  card: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1.5, borderColor: colors.border, overflow: 'hidden' },
   cover: { height: 140 },
   head: { alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, marginTop: -44 },
-  logoWrap: { padding: 4, backgroundColor: colors.white, borderRadius: 48 },
+  logoWrap: { padding: 4, backgroundColor: colors.surface, borderRadius: 48 },
   logo: { width: 84, height: 84, borderRadius: 42 },
   logoEmpty: { backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
   center: { textAlign: 'center' },
@@ -193,6 +212,8 @@ const s = StyleSheet.create({
   stat: { flex: 1, alignItems: 'center', gap: 2 },
   statLine: { width: 1, height: 28, backgroundColor: colors.border },
   section: { padding: spacing.lg, gap: spacing.md },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  editLink: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   service: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   divider: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.md },
@@ -201,4 +222,4 @@ const s = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   tile: { width: '32%', aspectRatio: 1, borderRadius: 10, backgroundColor: colors.border },
   video: { backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-});
+}));

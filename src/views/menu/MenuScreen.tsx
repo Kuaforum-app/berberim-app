@@ -1,14 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { AccountSheet } from '../../components/AccountList';
+import { ThemePicker } from '../../components/ThemePicker';
 import { Avatar, Card } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { PRIVACY_URL, TERMS_URL } from '../../core/config';
 import { confirm } from '../../core/dialog';
-import { colors, radius, spacing, typography } from '../../core/theme';
+import { radius, spacing } from '../../core/theme';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
 
 type Icon = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -17,6 +19,8 @@ type Icon = React.ComponentProps<typeof Ionicons>['name'];
  * onNavigate: bir öğeye dokununca önce çekmece kapanır, sonra ekran açılır.
  */
 export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () => void; bottomInset?: number }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const nav = useNavigation<any>();
   const go = (to: string, params?: object) => {
     onNavigate();
@@ -80,6 +84,7 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
             </Card>
           </Pressable>
         ))}
+      <ThemePicker />
       <View style={s.legal}>
         <Text style={s.legalLink} onPress={() => Linking.openURL(PRIVACY_URL)}>
           Gizlilik ve KVKK
@@ -106,7 +111,7 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   legal: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.sm },
   legalLink: { color: colors.muted, fontSize: 13, textDecorationLine: 'underline' },
@@ -114,4 +119,4 @@ const s = StyleSheet.create({
   accountBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.soft, borderRadius: radius.md, paddingVertical: 11 },
   accountBtnText: { color: colors.green, fontWeight: '700', fontSize: 14 },
   icon: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
-});
+}));

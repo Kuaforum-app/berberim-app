@@ -1,13 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, StatusBar, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FadeIn } from '../../components/FadeIn';
+import { Gradient } from '../../components/Gradient';
 import { useSession } from '../../context/SessionContext';
 import { setFlag, welcomeKey } from '../../core/storage/prefs';
-import { colors, radius, spacing } from '../../core/theme';
+import { fonts, lightColors, radius, spacing } from '../../core/theme';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
+import { type Palette } from '../../core/theme';
 
 type Icon = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -15,6 +18,8 @@ type Icon = React.ComponentProps<typeof Ionicons>['name'];
  * İlk girişte bir kez gösterilir. Sahibi işletme kurulumuna, çalışanı kendi profiline yönlendirir.
  */
 export function WelcomeScreen() {
+  const { colors } = useTheme();
+  const s = useStyles();
   const nav = useNavigation<any>();
   const { session, isOwner } = useSession();
   const first = session?.fullName.split(' ')[0] ?? '';
@@ -54,7 +59,7 @@ export function WelcomeScreen() {
   };
 
   return (
-    <View style={s.root}>
+    <Gradient style={s.root}>
       <StatusBar barStyle="light-content" />
       <SafeAreaView style={{ flex: 1 }}>
         <View style={s.body}>
@@ -70,7 +75,7 @@ export function WelcomeScreen() {
               },
             ]}
           >
-            <Ionicons name="cut" size={44} color={colors.green} />
+            <Ionicons name="cut" size={44} color={lightColors.green} />
           </Animated.View>
 
           <FadeIn delay={180}>
@@ -101,19 +106,19 @@ export function WelcomeScreen() {
         <FadeIn delay={880} style={s.foot}>
           <Pressable accessibilityRole="button" style={({ pressed }) => [s.primary, pressed && { transform: [{ scale: 0.98 }] }]} onPress={() => finish(true)}>
             <Text style={s.primaryText}>{isOwner ? 'İşletmemi hazırlayalım' : 'Profilimi tamamlayalım'}</Text>
-            <Ionicons name="arrow-forward" size={20} color={colors.green} />
+            <Ionicons name="arrow-forward" size={20} color={lightColors.green} />
           </Pressable>
           <Pressable accessibilityRole="button" style={s.skip} onPress={() => finish(false)}>
             <Text style={s.skipText}>Şimdilik geç</Text>
           </Pressable>
         </FadeIn>
       </SafeAreaView>
-    </View>
+    </Gradient>
   );
 }
 
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.green },
+const useStyles = makeStyles((colors: Palette) => ({
+  root: { flex: 1 },
   body: { flex: 1, justifyContent: 'center', paddingHorizontal: spacing.xxl, gap: spacing.lg },
   logo: {
     width: 88,
@@ -124,7 +129,7 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: spacing.sm,
   },
-  hello: { color: colors.white, fontSize: 32, fontWeight: '800', letterSpacing: -0.5 },
+  hello: { color: colors.white, fontSize: 34, fontFamily: fonts.display, letterSpacing: -0.8 },
   lead: { color: colors.accent, fontSize: 17, lineHeight: 24 },
   points: { gap: spacing.md, marginTop: spacing.lg },
   point: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -147,7 +152,8 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.sm,
   },
-  primaryText: { color: colors.green, fontSize: 17, fontWeight: '800' },
+  // Buton her iki modda da beyaz; uzerindeki mor sabit (koyu modun acik moru beyazda 3,45:1).
+  primaryText: { color: lightColors.green, fontSize: 17, fontWeight: '800' },
   skip: { alignItems: 'center', paddingVertical: spacing.md },
   skipText: { color: colors.accent, fontSize: 15, fontWeight: '700' },
-});
+}));

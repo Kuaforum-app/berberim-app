@@ -19,7 +19,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, radius, shadow, spacing, typography } from '../core/theme';
+import { makeStyles, useTheme } from '../context/ThemeContext';
+import { fonts, lightColors, radius, spacing, type Palette } from '../core/theme';
 import { mediaUrl } from '../core/api/client';
 import type { AppointmentStatus } from '../models/types';
 
@@ -37,6 +38,8 @@ interface ScreenProps {
 }
 
 export function Screen({ children, refreshing, onRefresh, footer, padded = true }: ScreenProps) {
+  const { colors } = useTheme();
+  const s = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -69,6 +72,8 @@ interface ListScreenProps<T> extends ScreenProps {
  * alt kısmı `footer` ile ListFooterComponent'e gider.
  */
 export function ListScreen<T>({ data, renderItem, keyExtractor, children, refreshing, onRefresh, footer, padded = true }: ListScreenProps<T>) {
+  const { colors } = useTheme();
+  const s = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -88,6 +93,7 @@ export function ListScreen<T>({ data, renderItem, keyExtractor, children, refres
 }
 
 export function Card({ children, style, onPress }: { children: React.ReactNode; style?: ViewStyle; onPress?: () => void }) {
+  const s = useStyles();
   const body = <View style={[s.card, style]}>{children}</View>;
   if (!onPress) return body;
   return (
@@ -98,6 +104,8 @@ export function Card({ children, style, onPress }: { children: React.ReactNode; 
 }
 
 export function SectionTitle({ title, action }: { title: string; action?: { label: string; onPress: () => void } }) {
+  const { typography } = useTheme();
+  const s = useStyles();
   return (
     <View style={s.sectionRow}>
       <Text style={typography.heading}>{title}</Text>
@@ -124,8 +132,10 @@ interface ButtonProps {
 }
 
 export function Button({ label, onPress, variant = 'primary', icon, loading, disabled, small, style }: ButtonProps) {
+  const { colors } = useTheme();
+  const s = useStyles();
   const palette = {
-    primary: { bg: colors.green, fg: colors.white, border: colors.green },
+    primary: { bg: colors.green, fg: colors.onBrand, border: colors.green },
     secondary: { bg: colors.soft, fg: colors.greenDark, border: colors.soft },
     danger: { bg: colors.dangerSoft, fg: colors.danger, border: colors.dangerSoft },
     ghost: { bg: 'transparent', fg: colors.ink, border: colors.border },
@@ -157,10 +167,12 @@ export function Button({ label, onPress, variant = 'primary', icon, loading, dis
   );
 }
 
-export function IconButton({ icon, onPress, color = colors.ink, label }: { icon: IconName; onPress: () => void; color?: string; label: string }) {
+export function IconButton({ icon, onPress, color, label }: { icon: IconName; onPress: () => void; color?: string; label: string }) {
+  const { colors } = useTheme();
+  const s = useStyles();
   return (
     <Pressable accessibilityLabel={label} accessibilityRole="button" onPress={onPress} hitSlop={8} style={({ pressed }) => [s.iconBtn, pressed && { opacity: 0.6 }]}>
-      <Ionicons name={icon} size={22} color={color} />
+      <Ionicons name={icon} size={22} color={color ?? colors.ink} />
     </Pressable>
   );
 }
@@ -174,11 +186,13 @@ interface FieldProps extends TextInputProps {
 }
 
 export function Field({ label, error, hint, style, ...props }: FieldProps) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   return (
     <View style={{ gap: 6 }}>
       <Text style={s.label}>{label}</Text>
       <TextInput
-        placeholderTextColor="#9AA19D"
+        placeholderTextColor={colors.placeholder}
         {...props}
         style={[s.input, props.multiline && { minHeight: 88, textAlignVertical: 'top' }, error ? { borderColor: colors.danger } : null, style]}
       />
@@ -201,6 +215,8 @@ export function Chip({
   disabled?: boolean;
   muted?: boolean;
 }) {
+  const { colors } = useTheme();
+  const s = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -214,12 +230,14 @@ export function Chip({
         pressed && !selected && { backgroundColor: colors.soft },
       ]}
     >
-      <Text style={[s.chipText, selected && { color: colors.white }]}>{label}</Text>
+      <Text style={[s.chipText, selected && { color: colors.onBrand }]}>{label}</Text>
     </Pressable>
   );
 }
 
 export function Switcher({ label, value, onChange, hint }: { label: string; value: boolean; onChange: (v: boolean) => void; hint?: string }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   return (
     <Pressable
       accessibilityRole="switch"
@@ -242,6 +260,8 @@ export function Switcher({ label, value, onChange, hint }: { label: string; valu
 
 /** − / + ile 5 dk adımlı süre seçici. min 30 dk. */
 export function DurationStepper({ value, onChange, min = 30, step = 15 }: { value: number; onChange: (v: number) => void; min?: number; step?: number }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   return (
     <View style={s.stepper}>
       <Pressable accessibilityRole="button" accessibilityState={{ disabled: value <= min }} style={s.stepBtn} onPress={() => onChange(Math.max(min, value - step))} disabled={value <= min} accessibilityLabel="Süreyi azalt">
@@ -260,21 +280,23 @@ export function DurationStepper({ value, onChange, min = 30, step = 15 }: { valu
 
 /* ---------- Durum göstergeleri ---------- */
 
-const STATUS: Record<AppointmentStatus, { label: string; bg: string; fg: string }> = {
+const STATUS = (colors: Palette): Record<AppointmentStatus, { label: string; bg: string; fg: string }> => ({
   PENDING: { label: 'Onay bekliyor', bg: colors.warningSoft, fg: colors.warning },
   CONFIRMED: { label: 'Onaylandı', bg: colors.soft, fg: colors.greenDark },
   COMPLETED: { label: 'Tamamlandı', bg: colors.neutralSoft, fg: colors.muted },
   CANCELED: { label: 'İptal', bg: colors.dangerSoft, fg: colors.danger },
   REJECTED: { label: 'Reddedildi', bg: colors.dangerSoft, fg: colors.danger },
   NO_SHOW: { label: 'Gelmedi', bg: colors.dangerSoft, fg: colors.danger },
-};
+});
 
 export function statusLabel(status: AppointmentStatus): string {
-  return STATUS[status].label;
+  return STATUS(lightColors)[status].label;
 }
 
 export function StatusBadge({ status }: { status: AppointmentStatus }) {
-  const p = STATUS[status];
+  const { colors } = useTheme();
+  const s = useStyles();
+  const p = STATUS(colors)[status];
   return (
     <View style={[s.badge, { backgroundColor: p.bg }]}>
       <Text style={[s.badgeText, { color: p.fg }]}>{p.label}</Text>
@@ -283,6 +305,8 @@ export function StatusBadge({ status }: { status: AppointmentStatus }) {
 }
 
 export function Loading({ label }: { label?: string }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   return (
     <View style={s.center}>
       <ActivityIndicator size="large" color={colors.green} />
@@ -292,6 +316,8 @@ export function Loading({ label }: { label?: string }) {
 }
 
 export function ErrorView({ message, onRetry }: { message: string; onRetry: () => void }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   return (
     <View style={s.center}>
       <Ionicons name="cloud-offline-outline" size={40} color={colors.muted} />
@@ -302,6 +328,8 @@ export function ErrorView({ message, onRetry }: { message: string; onRetry: () =
 }
 
 export function Empty({ icon = 'calendar-outline', title, text }: { icon?: IconName; title: string; text?: string }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   return (
     <View style={s.empty}>
       <View style={s.emptyIcon}>
@@ -314,6 +342,7 @@ export function Empty({ icon = 'calendar-outline', title, text }: { icon?: IconN
 }
 
 export function Avatar({ name, url, size = 44 }: { name: string; url?: string | null; size?: number }) {
+  const { colors } = useTheme();
   const initials = name
     .split(' ')
     .filter(Boolean)
@@ -333,6 +362,8 @@ export function Avatar({ name, url, size = 44 }: { name: string; url?: string | 
 /* ---------- Alt panel (modal sheet) ---------- */
 
 export function Sheet({ visible, title, onClose, children, footer }: { visible: boolean; title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode }) {
+  const { typography } = useTheme();
+  const s = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -353,10 +384,10 @@ export function Sheet({ visible, title, onClose, children, footer }: { visible: 
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors, { shadow }) => ({
   flex: { flex: 1 },
-  card: { backgroundColor: colors.white, borderRadius: radius.lg, padding: spacing.lg, borderWidth: 1, borderColor: colors.border, ...shadow },
-  footer: { padding: spacing.lg, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.sm },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, borderWidth: 1, borderColor: colors.border, ...shadow },
+  footer: { padding: spacing.lg, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.sm },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.sm },
   link: { color: colors.green, fontWeight: '700', fontSize: 14 },
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, paddingHorizontal: spacing.xl, borderRadius: radius.md, borderWidth: 1 },
@@ -364,22 +395,22 @@ const s = StyleSheet.create({
   buttonText: { fontSize: 16, fontWeight: '700' },
   iconBtn: { padding: 10 },
   label: { fontSize: 13, fontWeight: '700', color: colors.ink },
-  input: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: 12, fontSize: 16, color: colors.ink },
+  input: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: 12, fontSize: 16, color: colors.ink },
   errorText: { color: colors.danger, fontSize: 13 },
-  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.white },
+  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   chipText: { fontSize: 14, fontWeight: '600', color: colors.ink },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, minHeight: 48 },
   track: { width: 48, height: 28, borderRadius: 14, backgroundColor: colors.border, padding: 3, justifyContent: 'center' },
   thumb: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.white, alignSelf: 'flex-start' },
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xl },
   stepBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
-  stepValue: { fontSize: 34, fontWeight: '800', color: colors.ink },
+  stepValue: { fontSize: 34, fontFamily: fonts.display, color: colors.ink },
   badge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
   badgeText: { fontSize: 12, fontWeight: '700' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xxl, minHeight: 240 },
   empty: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxxl, paddingHorizontal: spacing.xl },
   emptyIcon: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
-  backdrop: { flex: 1, backgroundColor: 'rgba(24,35,31,0.45)' },
+  backdrop: { flex: 1, backgroundColor: colors.overlay },
   sheet: { backgroundColor: colors.cream, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: spacing.lg, maxHeight: '90%' },
   sheetHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.md },
-});
+}));

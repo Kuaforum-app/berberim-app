@@ -5,10 +5,12 @@ import { ScrollView, Text, View } from 'react-native';
 import { Button, Card, Chip, DurationStepper, Field, Screen } from '../../components/ui';
 import { PhoneField } from '../../components/PhoneField';
 import { dayNumber, dayShort, hm, money, phoneText } from '../../core/format';
-import { colors, spacing, typography } from '../../core/theme';
+import { spacing } from '../../core/theme';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { useManualAppointment } from '../../viewmodels/useManualAppointment';
 
 export function ManualAppointmentScreen() {
+  const { colors, typography } = useTheme();
   const nav = useNavigation<any>();
   const route = useRoute<any>();
   const vm = useManualAppointment(route.params?.date, () => nav.goBack());
@@ -118,6 +120,7 @@ export function ManualAppointmentScreen() {
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  const { typography } = useTheme();
   return (
     <View style={{ gap: spacing.sm }}>
       <Text style={typography.heading}>{title}</Text>

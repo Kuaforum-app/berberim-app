@@ -26,7 +26,7 @@ export function PreviewScreen({ view = true }: { view?: boolean }) {
         </View>
       }
     >
-      {view ? <ProfilePreview /> : null}
+      {view ? <ProfilePreview onEdit={{ services: () => nav.navigate('Services'), staff: () => nav.navigate('Staff') }} /> : null}
     </Screen>
   );
 }

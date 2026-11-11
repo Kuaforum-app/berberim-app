@@ -1,12 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
+import { makeStyles, useTheme } from '../context/ThemeContext';
+import { radius, spacing } from '../core/theme';
 import { useSession } from '../context/SessionContext';
-import { colors, radius, spacing, typography } from '../core/theme';
 import { useSetup, useSetupHidden } from '../viewmodels/useSetup';
 import { FadeIn, ProgressBar } from './FadeIn';
+import { Gradient } from './Gradient';
 
 /** "Bugün" ekranında: kurulum bitene kadar sahibe kalan adımları hatırlatır. */
 export function SetupCard() {
@@ -17,12 +19,15 @@ export function SetupCard() {
 }
 
 function SetupCardInner({ onHide }: { onHide: () => void }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const nav = useNavigation<any>();
   const vm = useSetup();
   if (!vm.data || vm.complete) return null;
   return (
     <FadeIn>
-      <Pressable accessibilityRole="button" onPress={() => nav.navigate('Setup')} style={({ pressed }) => [s.card, pressed && { opacity: 0.92 }]}>
+      <Pressable accessibilityRole="button" onPress={() => nav.navigate('Setup')} style={({ pressed }) => pressed && { opacity: 0.92 }}>
+        <Gradient style={s.card}>
         <View style={s.row}>
           <View style={s.icon}>
             <Ionicons name="rocket-outline" size={22} color={colors.white} />
@@ -41,15 +46,16 @@ function SetupCardInner({ onHide }: { onHide: () => void }) {
         <Pressable accessibilityRole="button" onPress={onHide} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
           <Text style={s.hide}>Gizle</Text>
         </Pressable>
+        </Gradient>
       </Pressable>
     </FadeIn>
   );
 }
 
-const s = StyleSheet.create({
-  card: { backgroundColor: colors.green, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md },
+const useStyles = makeStyles((colors) => ({
+  card: { borderRadius: radius.lg, overflow: 'hidden', padding: spacing.lg, gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   icon: { width: 42, height: 42, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
   count: { color: colors.white, fontSize: 18, fontWeight: '800' },
   hide: { color: colors.accent, fontSize: 12, fontWeight: '700' },
-});
+}));

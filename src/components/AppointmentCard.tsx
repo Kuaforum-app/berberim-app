@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useRef, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 
+import { makeStyles, useTheme } from '../context/ThemeContext';
 import { hm, minutesText, money, phoneText, relativeDay } from '../core/format';
-import { colors, spacing, typography } from '../core/theme';
+import { spacing } from '../core/theme';
 import type { Appointment } from '../models/types';
 import { Button, Card, StatusBadge } from './ui';
 
@@ -24,6 +25,8 @@ const MAX_FONT = 1.3;
 
 /** Randevu özeti. Bekleyen isteklerde "Onayla / Reddet" kısayolları gösterir. */
 export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, onReject }: Props) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const pending = item.status === 'PENDING';
   const timeText = pending ? `${hm(item.startTime)} civarı` : `${hm(item.startTime)} – ${hm(item.endTime)}`;
 
@@ -140,7 +143,7 @@ export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, 
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   row: { flexDirection: 'row', gap: spacing.md },
   // Sabit genişlik büyük yazıda saat metnini kırpıyordu: en az 62, içerik kadar büyür.
   time: { minWidth: 62, alignItems: 'flex-start' },
@@ -151,4 +154,4 @@ const s = StyleSheet.create({
   actions: { marginTop: spacing.md, gap: spacing.sm },
   actionsRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   rejectAsk: { color: colors.danger, fontWeight: '700' },
-});
+}));

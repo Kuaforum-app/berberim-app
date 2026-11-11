@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, BackHandler, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, BackHandler, Easing, Text, View } from 'react-native';
 
 import { BusinessInfoFields } from '../../components/BusinessInfoFields';
 import { ProgressBar } from '../../components/FadeIn';
@@ -10,10 +10,11 @@ import { ProfilePreview } from '../../components/ProfilePreview';
 import { ServicesEditor } from '../../components/ServicesEditor';
 import { Button, ErrorView, Loading, Screen } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { confirm, notify } from '../../core/dialog';
 import { setFlag, setupDoneKey } from '../../core/storage/prefs';
 import { isValidPhoneValue } from '../../core/phone';
-import { colors, spacing, typography } from '../../core/theme';
+import { spacing } from '../../core/theme';
 import { toast } from '../../core/toast';
 import { useBusinessEditor } from '../../viewmodels/useBusinessEditor';
 import { usePhotoSetup } from '../../viewmodels/usePhotoSetup';
@@ -35,6 +36,8 @@ const STEPS = [
  * İlk açılışta ilk eksik adımdan başlar.
  */
 export function SetupScreen() {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const nav = useNavigation<any>();
   const { session } = useSession();
   const setup = useSetup();
@@ -160,7 +163,7 @@ export function SetupScreen() {
           {STEPS.map((x, i) => (
             <View key={x.key} style={s.dotItem}>
               <View style={[s.dot, i < step && s.dotDone, i === step && s.dotNow]}>
-                {i < step ? <Ionicons name="checkmark" size={14} color={colors.white} /> : <Text style={[s.dotText, i === step && { color: colors.white }]}>{i + 1}</Text>}
+                {i < step ? <Ionicons name="checkmark" size={14} color={colors.onBrand} /> : <Text style={[s.dotText, i === step && { color: colors.onBrand }]}>{i + 1}</Text>}
               </View>
               <Text style={[s.dotLabel, i === step && { color: colors.ink, fontWeight: '800' }]}>{x.short}</Text>
             </View>
@@ -217,7 +220,7 @@ function StepPane({ dir, children }: { dir: 1 | -1; children: React.ReactNode })
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   foot: { flexDirection: 'row', gap: spacing.sm },
   dots: { flexDirection: 'row', justifyContent: 'space-between' },
   dotItem: { alignItems: 'center', gap: 4, flex: 1 },
@@ -226,4 +229,4 @@ const s = StyleSheet.create({
   dotNow: { backgroundColor: colors.green, transform: [{ scale: 1.1 }] },
   dotText: { color: colors.muted, fontWeight: '800', fontSize: 13 },
   dotLabel: { fontSize: 12, color: colors.muted, fontWeight: '600' },
-});
+}));

@@ -1,13 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text } from 'react-native';
+import { Animated, Easing, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { onToast, type ToastMessage } from '../core/toast';
-import { colors, radius, spacing } from '../core/theme';
+import { makeStyles, useTheme } from '../context/ThemeContext';
+import { radius, spacing } from '../core/theme';
 
 /** Uygulamanın en üstünde durur; toast() çağrılınca üstten kayarak çıkar, 2,2 sn sonra kaybolur (butonların üstüne binmez). */
 export function ToastHost() {
+  const { colors } = useTheme();
+  const s = useStyles();
   const insets = useSafeAreaInsets();
   const [msg, setMsg] = useState<ToastMessage | null>(null);
   const v = useRef(new Animated.Value(0)).current;
@@ -48,7 +51,7 @@ export function ToastHost() {
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   toast: {
     position: 'absolute',
     left: spacing.xl,
@@ -66,5 +69,5 @@ const s = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
     elevation: 6,
   },
-  text: { color: colors.white, fontSize: 15, fontWeight: '700', flex: 1 },
-});
+  text: { color: colors.onBrand, fontSize: 15, fontWeight: '700', flex: 1 },
+}));

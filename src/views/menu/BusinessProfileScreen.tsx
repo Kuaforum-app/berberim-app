@@ -1,20 +1,26 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 
 import { BusinessInfoFields } from '../../components/BusinessInfoFields';
 import { CoverAvatarEditor, WorksEditor } from '../../components/PhotoEditor';
+import { ServicesEditor } from '../../components/ServicesEditor';
 import { Button, ErrorView, Loading, Screen, SectionTitle } from '../../components/ui';
 import { openableWebUrl } from '../../core/config';
-import { colors, radius, spacing, typography } from '../../core/theme';
+import { radius, spacing } from '../../core/theme';
 import { useBusinessEditor } from '../../viewmodels/useBusinessEditor';
 import { usePhotoSetup } from '../../viewmodels/usePhotoSetup';
+import { useServices } from '../../viewmodels/useServices';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
 
 
 export function BusinessProfileScreen() {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const vm = useBusinessEditor();
   const photos = usePhotoSetup();
+  const services = useServices();
   const nav = useNavigation<any>();
   // Kurulumdan açıldıysa buton metni "devam et" olur
   const fromSetup = !!useRoute<any>().params?.setup;
@@ -47,11 +53,26 @@ export function BusinessProfileScreen() {
       {photos.business ? <CoverAvatarEditor vm={photos} /> : <Loading />}
 
       {photos.business ? <WorksEditor vm={photos} numbered={false} /> : null}
+
+      {/* Hizmetler kendi alt sayfasında anında kaydedilir; alttaki buton yalnız işletme bilgilerini kaydeder */}
+      <SectionTitle title="Hizmetler ve fiyatlar" />
+      <Text style={typography.caption}>Hizmete dokunup fiyatını değiştirebilirsin. Bu değişiklikler anında kaydedilir.</Text>
+      {services.loading && !services.data ? <Loading /> : <ServicesEditor vm={services} />}
+      <Button label="Hizmet ekle" icon="add" variant="secondary" onPress={services.openNew} />
+
+      <Pressable accessibilityRole="button" onPress={() => nav.navigate('Staff')} style={({ pressed }) => [s.previewLink, pressed && { opacity: 0.85 }]}>
+        <Ionicons name="people-outline" size={20} color={colors.green} />
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.green, fontWeight: '700' }}>Ekibi yönet</Text>
+          <Text style={typography.caption}>Çalışan ekle, davet et ya da düzenle.</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.green} />
+      </Pressable>
     </Screen>
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   previewLink: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -60,4 +81,4 @@ const s = StyleSheet.create({
     borderRadius: radius.lg,
     padding: spacing.lg,
   },
-});
+}));

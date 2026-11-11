@@ -1,17 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
-import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as Linking from 'expo-linking';
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Gradient } from '../components/Gradient';
 import { MenuButton, MenuDrawerProvider } from '../components/MenuDrawer';
 import { Loading } from '../components/ui';
 import { useBadge } from '../context/BadgeContext';
 import { useSession } from '../context/SessionContext';
 import { getFlag, welcomeKey } from '../core/storage/prefs';
-import { colors, shadow } from '../core/theme';
+import { makeStyles, useTheme } from '../context/ThemeContext';
+import { fonts, type Palette } from '../core/theme';
 import { usePushNotifications } from '../viewmodels/usePushNotifications';
 import { navigationRef } from './navigationRef';
 import { AuthScreen } from '../views/auth/AuthScreen';
@@ -41,8 +43,11 @@ const inviteLinking = {
 };
 const Stack = createNativeStackNavigator();
 
-const theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.cream, primary: colors.green, card: colors.white, text: colors.ink, border: colors.border } };
-const header = { headerStyle: { backgroundColor: colors.cream }, headerShadowVisible: false, headerTitleStyle: { fontWeight: '800' as const, color: colors.ink }, headerTintColor: colors.green, headerBackTitle: 'Geri' };
+const navTheme = (colors: Palette, dark: boolean) => {
+  const base = dark ? DarkTheme : DefaultTheme;
+  return { ...base, colors: { ...base.colors, background: colors.cream, primary: colors.green, card: colors.surface, text: colors.ink, border: colors.border } };
+};
+const makeHeader = (colors: Palette) => ({ headerStyle: { backgroundColor: colors.cream }, headerShadowVisible: false, headerTitleStyle: { fontFamily: fonts.display, fontSize: 18, color: colors.ink }, headerTintColor: colors.green, headerBackTitle: 'Geri' });
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 const ICONS: Record<string, [IconName, IconName]> = {
@@ -62,33 +67,37 @@ function ProfileTab() {
 /** Ortadaki yuvarlak, öne çıkan QR düğmesi (sahip ve çalışan: müşteriye hemen okutmak için). */
 function QrTabButton({ onPress, accessibilityState }: { onPress?: (e: any) => void; accessibilityState?: { selected?: boolean } }) {
   const selected = !!accessibilityState?.selected;
+  const { colors } = useTheme();
+  const qr = useQrStyles();
   return (
     <Pressable onPress={onPress} style={qr.wrap} accessibilityRole="button" accessibilityLabel="Hızlı QR kod">
-      <View style={[qr.circle, selected && { backgroundColor: colors.greenDark }]}>
-        <Ionicons name="qr-code" size={26} color={colors.white} />
+      <View style={[qr.ring, selected && { transform: [{ scale: 0.95 }] }]}>
+        <Gradient style={qr.circle}>
+          <Ionicons name="qr-code" size={26} color={colors.white} />
+        </Gradient>
       </View>
     </Pressable>
   );
 }
 
-const qr = StyleSheet.create({
+const useQrStyles = makeStyles((colors, { shadow }) => ({
   wrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  circle: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: colors.green,
-    alignItems: 'center',
-    justifyContent: 'center',
+  ring: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    padding: 4,
     marginTop: -22,
-    borderWidth: 4,
-    borderColor: colors.white,
+    backgroundColor: colors.surface,
     ...shadow,
   },
-});
+  circle: { flex: 1, borderRadius: 27, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+}));
 
 function Tabs() {
   const { pending } = useBadge();
+  const { colors } = useTheme();
+  const header = makeHeader(colors);
   return (
     <MenuDrawerProvider>
     <Tab.Navigator
@@ -107,7 +116,7 @@ function Tabs() {
       })}
     >
       <Tab.Screen name="Today" component={TodayScreen} options={{ title: 'Bugün', headerShown: false }} />
-      <Tab.Screen name="Requests" component={RequestsScreen} options={{ title: 'İstekler', tabBarBadge: pending > 0 ? pending : undefined, tabBarBadgeStyle: { backgroundColor: colors.warning } }} />
+      <Tab.Screen name="Requests" component={RequestsScreen} options={{ title: 'İstekler', tabBarBadge: pending > 0 ? pending : undefined, tabBarBadgeStyle: { backgroundColor: colors.warning, color: colors.onBrand } }} />
       <Tab.Screen
         name="QuickQr"
         component={QrScreen}
@@ -139,12 +148,19 @@ export function RootNavigator() {
   const { loading, session } = useSession();
   usePushNotifications();
   const welcomeSeen = useWelcomeSeen(session?.staffId ?? null);
+  const { colors, scheme } = useTheme();
+  const header = makeHeader(colors);
   if (loading || (session && welcomeSeen === null)) return <Loading />;
+
+  // Karşılama ekranı: sahip için sunucudaki setupCompleted (cihaz değişse de kurulum bitmişse gösterilmez),
+  // çalışan için yalnız cihaz bayrağı. Alan gelmezse (eski sunucu) ikisi de cihaz bayrağına düşer.
+  const shouldSkipWelcome = welcomeSeen === true || (session?.role === 'OWNER' && session.setupCompleted === true);
+
   return (
-    <NavigationContainer ref={navigationRef} theme={theme} linking={inviteLinking}>
+    <NavigationContainer ref={navigationRef} theme={navTheme(colors, scheme === 'dark')} linking={inviteLinking}>
       {session ? (
         // key: hesap değişince tüm ekranlar sıfırdan kurulur (önceki hesabın verisi ekranda kalmaz)
-        <Stack.Navigator key={session.staffId} screenOptions={{ ...header, animation: 'slide_from_right' }} initialRouteName={welcomeSeen ? 'Tabs' : 'Welcome'}>
+        <Stack.Navigator key={session.staffId} screenOptions={{ ...header, animation: 'slide_from_right' }} initialRouteName={shouldSkipWelcome ? 'Tabs' : 'Welcome'}>
           <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false, animation: 'fade' }} />
           <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false, animation: 'fade' }} />
           <Stack.Screen name="Setup" component={SetupScreen} options={{ title: 'İşletmeni hazırla' }} />

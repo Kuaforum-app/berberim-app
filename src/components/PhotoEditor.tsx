@@ -3,7 +3,8 @@ import React from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { mediaUrl } from '../core/api/client';
-import { colors, radius, spacing, typography } from '../core/theme';
+import { radius, spacing } from '../core/theme';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 import type { usePhotoSetup } from '../viewmodels/usePhotoSetup';
 import { FadeIn } from './FadeIn';
 import { Button } from './ui';
@@ -23,6 +24,8 @@ export function PhotoEditor({ vm }: { vm: ReturnType<typeof usePhotoSetup> }) {
 
 /** Canlı önizleme + 1) profil fotoğrafı 2) kapak fotoğrafı. */
 export function CoverAvatarEditor({ vm }: { vm: ReturnType<typeof usePhotoSetup> }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const b = vm.business;
   if (!b) return null;
   const cover = mediaUrl(b.coverImageUrl);
@@ -96,6 +99,8 @@ export function CoverAvatarEditor({ vm }: { vm: ReturnType<typeof usePhotoSetup>
 
 /** Gönderiler: işletme sayfasında görünecek fotoğraf ve videolar. */
 export function WorksEditor({ vm, numbered = true }: { vm: ReturnType<typeof usePhotoSetup>; numbered?: boolean }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   if (!vm.business) return null;
   return (
     <>
@@ -138,11 +143,13 @@ export function WorksEditor({ vm, numbered = true }: { vm: ReturnType<typeof use
 }
 
 function StepHead({ n, done, title }: { n: number; done: boolean; title: string }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
       <View style={[s.num, done && s.numDone]}>
         {done ? (
-          <Ionicons name="checkmark" size={16} color={colors.white} />
+          <Ionicons name="checkmark" size={16} color={colors.onBrand} />
         ) : n > 0 ? (
           <Text style={s.numText}>{n}</Text>
         ) : (
@@ -156,13 +163,15 @@ function StepHead({ n, done, title }: { n: number; done: boolean; title: string 
 
 /** Yan yana duran küçük fotoğraf kartı (profil / kapak). */
 function PhotoTile({ done, title, text, onPress, thumb }: { done: boolean; title: string; text: string; onPress: () => void; thumb: React.ReactNode }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={[s.card, s.tileCard, done && { borderColor: colors.green }]}>
       <View style={s.thumbRow}>
         {thumb}
         {done ? (
           <View style={[s.num, s.numDone, s.check]}>
-            <Ionicons name="checkmark" size={14} color={colors.white} />
+            <Ionicons name="checkmark" size={14} color={colors.onBrand} />
           </View>
         ) : null}
       </View>
@@ -173,21 +182,21 @@ function PhotoTile({ done, title, text, onPress, thumb }: { done: boolean; title
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   pair: { flexDirection: 'row', gap: spacing.sm },
   tileCard: { flex: 1, alignItems: 'stretch', padding: spacing.md },
   thumbRow: { height: 64, alignItems: 'center', justifyContent: 'center' },
   miniAvatar: { width: 60, height: 60, borderRadius: 30 },
   miniCover: { width: '100%', height: 60, borderRadius: radius.md },
   check: { position: 'absolute', top: -4, right: -4 },
-  preview: { backgroundColor: colors.white, borderRadius: radius.xl, borderWidth: 1.5, borderColor: colors.border, overflow: 'hidden' },
+  preview: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1.5, borderColor: colors.border, overflow: 'hidden' },
   cover: { height: 130, alignItems: 'center', justifyContent: 'center' },
   coverEmpty: { alignItems: 'center', gap: 4 },
-  avatarRing: { alignSelf: 'center', marginTop: -40, padding: 4, backgroundColor: colors.white, borderRadius: 48 },
+  avatarRing: { alignSelf: 'center', marginTop: -40, padding: 4, backgroundColor: colors.surface, borderRadius: 48 },
   avatar: { width: 84, height: 84, borderRadius: 42 },
   avatarEmpty: { backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.green, borderStyle: 'dashed' },
   busy: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, justifyContent: 'center' },
-  card: { backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, padding: spacing.lg, gap: spacing.sm },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, padding: spacing.lg, gap: spacing.sm },
   num: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
   numDone: { backgroundColor: colors.green },
   numText: { color: colors.green, fontWeight: '800', fontSize: 13 },
@@ -196,4 +205,4 @@ const s = StyleSheet.create({
   addTile: { backgroundColor: colors.soft, borderWidth: 1.5, borderColor: colors.green, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
   video: { backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   remove: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
-});
+}));

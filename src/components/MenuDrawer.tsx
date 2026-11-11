@@ -3,7 +3,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { Animated, Dimensions, Easing, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, spacing, typography } from '../core/theme';
+import { makeStyles, useTheme } from '../context/ThemeContext';
+import { spacing } from '../core/theme';
 import { MenuContent } from '../views/menu/MenuScreen';
 
 interface DrawerValue {
@@ -20,11 +21,13 @@ export function useMenuDrawer(): DrawerValue {
 }
 
 /** Sağ üstteki ☰ düğmesi: menü çekmecesini açar. */
-export function MenuButton({ color = colors.ink }: { color?: string }) {
+export function MenuButton({ color }: { color?: string }) {
+  const { colors } = useTheme();
+  const s = useStyles();
   const { openMenu } = useMenuDrawer();
   return (
     <Pressable onPress={openMenu} hitSlop={10} style={s.menuBtn} accessibilityLabel="Menüyü aç">
-      <Ionicons name="menu" size={26} color={color} />
+      <Ionicons name="menu" size={26} color={color ?? colors.ink} />
     </Pressable>
   );
 }
@@ -34,6 +37,8 @@ export function MenuButton({ color = colors.ink }: { color?: string }) {
  * (Ek paket gerektirmez; Expo Go'da da çalışır.)
  */
 export function MenuDrawerProvider({ children }: { children: React.ReactNode }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const [visible, setVisible] = useState(false);
   const v = useRef(new Animated.Value(0)).current;
   const insets = useSafeAreaInsets();
@@ -76,9 +81,9 @@ export function MenuDrawerProvider({ children }: { children: React.ReactNode }) 
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   menuBtn: { padding: 4 },
-  backdrop: { backgroundColor: 'rgba(10, 20, 15, 0.45)' },
+  backdrop: { backgroundColor: colors.overlay },
   panel: {
     position: 'absolute',
     top: 0,
@@ -93,4 +98,4 @@ const s = StyleSheet.create({
     elevation: 12,
   },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingTop: spacing.lg },
-});
+}));

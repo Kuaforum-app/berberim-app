@@ -1,17 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 
+import { makeStyles, useTheme } from '../context/ThemeContext';
 import { WEEKDAYS } from '../core/format';
 import { mapsLink } from '../core/location';
-import { colors, radius, spacing, typography } from '../core/theme';
+import { radius, spacing } from '../core/theme';
 import type { useBusinessEditor } from '../viewmodels/useBusinessEditor';
-import { Button, Chip, Field, SectionTitle } from './ui';
 import { HoursPicker } from './HoursPicker';
 import { PhoneField } from './PhoneField';
+import { Button, Chip, Field, SectionTitle } from './ui';
 
 /** İşletme bilgileri ve çalışma saatleri formu. İşletme profili düzenleme ve kurulum sihirbazı kullanır. */
 export function BusinessInfoFields({ vm }: { vm: ReturnType<typeof useBusinessEditor> }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const f = vm.form;
   if (!f) return null;
   return (
@@ -42,6 +45,8 @@ export function BusinessInfoFields({ vm }: { vm: ReturnType<typeof useBusinessEd
 
 /** İşletmenin haritadaki yeri: müşteri sayfasında harita ve "Yol tarifi" bunu kullanır. */
 function LocationBox({ vm }: { vm: ReturnType<typeof useBusinessEditor> }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const f = vm.form!;
   const has = f.latitude != null && f.longitude != null;
   return (
@@ -76,10 +81,10 @@ function LocationBox({ vm }: { vm: ReturnType<typeof useBusinessEditor> }) {
   );
 }
 
-const s = StyleSheet.create({
-  loc: { backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, padding: spacing.md, gap: spacing.sm },
+const useStyles = makeStyles((colors) => ({
+  loc: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, padding: spacing.md, gap: spacing.sm },
   locOn: { borderColor: colors.green },
   locHead: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
   locLink: { color: colors.green, fontWeight: '700', textAlign: 'center', paddingVertical: 6 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-});
+}));

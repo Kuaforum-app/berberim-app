@@ -49,6 +49,7 @@ function toSession(r: AuthResponse): Session {
     trial: r.trial,
     emailVerified: r.emailVerified,
     businessPublished: r.businessPublished ?? true,
+    setupCompleted: r.setupCompleted ?? null,
   };
 }
 
@@ -113,7 +114,13 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
           const stored = JSON.parse(raw) as Session;
           if (stored?.token) {
             // Eski sürümden kalan oturumda bu alanlar yok: doğrulanmış say (sunucu yine de denetler)
-            const s: Session = { ...stored, emailVerified: stored.emailVerified ?? true, businessPublished: stored.businessPublished ?? true, refreshToken: stored.refreshToken ?? '' };
+            const s: Session = { 
+              ...stored, 
+              emailVerified: stored.emailVerified ?? true, 
+              businessPublished: stored.businessPublished ?? true, 
+              refreshToken: stored.refreshToken ?? '',
+              setupCompleted: stored.setupCompleted ?? null,
+            };
             current.current = s;
             setAuthToken(s.token);
             setRefreshToken(s.refreshToken);

@@ -1,13 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { colors, radius, spacing, typography } from '../core/theme';
+import { makeStyles, useTheme } from '../context/ThemeContext';
+import { radius, spacing } from '../core/theme';
 import { useEmailVerification } from '../viewmodels/useEmailVerification';
 import { Button, Card, Field } from './ui';
 
 /** E-posta doğrulanmadıysa: "Sayfan henüz müşterilere kapalı" + kod girişi. */
 export function VerifyEmailCard() {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const vm = useEmailVerification();
   if (!vm.needed) return null;
   return (
@@ -32,8 +35,8 @@ export function VerifyEmailCard() {
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   head: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },
   icon: { width: 42, height: 42, borderRadius: radius.md, backgroundColor: colors.warningSoft, alignItems: 'center', justifyContent: 'center' },
   code: { fontSize: 22, letterSpacing: 8, fontWeight: '700', textAlign: 'center' },
-});
+}));

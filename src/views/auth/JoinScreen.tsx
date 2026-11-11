@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FadeIn } from '../../components/FadeIn';
@@ -9,11 +9,15 @@ import { PasswordField } from '../../components/PasswordField';
 import { PhoneField } from '../../components/PhoneField';
 import { Button, Field } from '../../components/ui';
 import { mediaUrl } from '../../core/api/client';
-import { colors, radius, spacing, typography } from '../../core/theme';
+import { radius, spacing } from '../../core/theme';
+import { makeStyles, useTheme } from '../../context/ThemeContext';
+import { type Palette } from '../../core/theme';
 import { useJoin } from '../../viewmodels/useJoin';
 
 /** Berber: işletmeden aldığı davet koduyla hesabını açar ve ekibe katılır. */
 export function JoinScreen() {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
   const nav = useNavigation<any>();
   const route = useRoute<any>();
   const insets = useSafeAreaInsets();
@@ -35,7 +39,7 @@ export function JoinScreen() {
           <FadeIn key="code" style={{ gap: spacing.lg }}>
             <View style={{ gap: spacing.sm }}>
               <View style={s.icon}>
-                <Ionicons name="ticket-outline" size={26} color={colors.white} />
+                <Ionicons name="ticket-outline" size={26} color={colors.onBrand} />
               </View>
               <Text style={typography.title}>Davet koduyla katıl</Text>
               <Text style={[typography.body, { color: colors.muted }]}>
@@ -87,11 +91,11 @@ export function JoinScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const useStyles = makeStyles((colors: Palette) => ({
   back: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
   icon: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
   codeInput: { fontSize: 26, fontWeight: '800', letterSpacing: 6, textAlign: 'center' },
-  business: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.green, padding: spacing.md },
+  business: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.green, padding: spacing.md },
   logo: { width: 52, height: 52, borderRadius: 16 },
   logoEmpty: { backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
-});
+}));

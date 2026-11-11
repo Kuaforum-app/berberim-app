@@ -22,6 +22,8 @@ export interface AuthResponse {
   emailVerified: boolean;
   /** İşletme sayfası müşterilere açık mı. */
   businessPublished: boolean | null;
+  /** Kurulum sihirbazı tamamlandı mı (sunucuda tutulur; eski sunucu bu alanı göndermez). */
+  setupCompleted?: boolean | null;
 }
 
 /** Cihazda saklanan oturum (sadece OWNER ve STAFF mobil uygulamayı kullanır). */
@@ -39,6 +41,8 @@ export interface Session {
   trial: boolean;
   emailVerified: boolean;
   businessPublished: boolean;
+  /** Kurulum sihirbazı tamamlandı mı. null: sunucu bildirmedi. */
+  setupCompleted: boolean | null;
 }
 
 export interface ServiceBrief {
@@ -145,6 +149,10 @@ export interface StaffProfile {
     publicUrl: string;
     subscriptionEndsAt: string | null;
     subscriptionActive: boolean;
+    /** İşletmenin açılış–kapanış saati: personelin saat seçicisi bununla sınırlanır.
+     *  Eski sunucu göndermez; o zaman vitrin ucundan okunur, o da yoksa sınır uygulanmaz. */
+    workStartTime?: string | null;
+    workEndTime?: string | null;
   };
 }
 

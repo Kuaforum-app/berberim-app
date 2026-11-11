@@ -6,11 +6,12 @@ import { ApprovalSheets } from '../../components/ApprovalSheets';
 import { AppointmentCard } from '../../components/AppointmentCard';
 import { Empty, ErrorView, ListScreen, Loading } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
-import { typography } from '../../core/theme';
+import { useTheme } from '../../context/ThemeContext';
 import { useApprovalFlow } from '../../viewmodels/useApprovalFlow';
 import { useRequests } from '../../viewmodels/useRequests';
 
 export function RequestsScreen() {
+  const { typography } = useTheme();
   const { isOwner } = useSession();
   const { data, loading, error, reload, refresh, refreshing, silentReload } = useRequests();
   // Sekmeye her dönüşte güncel istekleri çek

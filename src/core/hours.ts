@@ -21,3 +21,19 @@ export function withCurrent(list: string[], current: string | undefined): string
   if (!current || list.includes(current)) return list;
   return [...list, current].sort();
 }
+
+/**
+ * Seçenekleri işletmenin açılış–kapanış aralığına daraltır. `edge` hangi listeyi daralttığını söyler:
+ * açılış listesine işletmenin açılış saati, kapanış listesine kapanış saati eklenir (listede yoksa,
+ * ör. işletme 09:30 açılıyorsa). Sınır bilinmiyorsa liste olduğu gibi döner.
+ */
+export function withinBusiness(list: string[], open: string | null | undefined, close: string | null | undefined, edge: 'open' | 'close'): string[] {
+  const lo = open?.slice(0, 5);
+  const hi = close?.slice(0, 5);
+  let out = list;
+  if (lo) out = out.filter((t) => t >= lo);
+  if (hi) out = out.filter((t) => t <= hi);
+  const own = edge === 'open' ? lo : hi;
+  if (own && !out.includes(own)) out = [...out, own];
+  return [...out].sort();
+}
