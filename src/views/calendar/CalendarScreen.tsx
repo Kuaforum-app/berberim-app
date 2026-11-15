@@ -131,7 +131,11 @@ export function CalendarScreen() {
                     <Button label="Gelmedi" variant="ghost" icon="person-remove-outline" onPress={() => act.setStatus(act.selected!, 'NO_SHOW')} disabled={act.busy} />
                   </>
                 ) : null}
-                <Button label="Başka saate taşı" variant="secondary" icon="swap-horizontal" onPress={() => act.startMove(act.selected!)} disabled={act.busy} />
+                {act.selected.staffAssigned === false ? (
+                  <Text style={typography.caption}>Müşteri personel seçmedi; taşımak için önce istekler ekranında onaylarken personel seç.</Text>
+                ) : (
+                  <Button label="Başka saate taşı" variant="secondary" icon="swap-horizontal" onPress={() => act.startMove(act.selected!)} disabled={act.busy} />
+                )}
                 <Button label="Randevuyu iptal et" variant="danger" icon="close" onPress={() => act.setStatus(act.selected!, 'CANCELED')} disabled={act.busy} />
               </>
             ) : (
