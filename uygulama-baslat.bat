@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-rem Berberim isletme uygulamasi: Expo gelistirme sunucusunu baslatir.
+rem HadiBakima isletme uygulamasi: Expo gelistirme sunucusunu baslatir.
 rem Telefonda uygulamayi ac (ayni Wi-Fi), emulatorde "a" tusuna bas.
 cd /d "%~dp0"
 if not exist node_modules (

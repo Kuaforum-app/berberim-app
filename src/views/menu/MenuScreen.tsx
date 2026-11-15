@@ -36,12 +36,11 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
   };
 
   const items: { icon: Icon; title: string; sub: string; to: string; params?: object; owner?: boolean }[] = [
-    { icon: 'qr-code-outline', title: 'QR kod ve link', sub: 'Müşterilerine paylaş', to: 'Qr' },
+    { icon: 'person-circle-outline', title: 'Profilim', sub: 'Bilgilerim, çalışma düzenim, işlerim', to: 'MyProfile' },
     { icon: 'storefront-outline', title: 'İşletme profili', sub: 'Profilin: bilgiler, fotoğraflar, hizmetler, ekip', to: 'Preview', params: { mode: 'view' }, owner: true },
     { icon: 'cut-outline', title: 'Hizmetler ve fiyatlar', sub: 'Müşterilerin seçtiği liste', to: 'Services', owner: true },
     { icon: 'people-outline', title: 'Çalışanlar', sub: 'Ekle, pasife al, şifre sıfırla', to: 'Staff', owner: true },
-    { icon: 'person-circle-outline', title: 'Profilim', sub: 'Bilgilerim, çalışma düzenim, işlerim', to: 'MyProfile' },
-    { icon: 'lock-closed-outline', title: 'Saat blokla', sub: 'İzin, yemek molası', to: 'BlockTime' },
+    { icon: 'stats-chart-outline', title: 'İstatistikler', sub: 'Geçmiş randevular, ciro, gelmeyenler', to: 'Stats' },
   ];
 
   return (

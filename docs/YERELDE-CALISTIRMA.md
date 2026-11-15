@@ -1,6 +1,6 @@
 # Yerelde Çalıştırma (Emülatör + Fiziksel Telefon)
 
-Bu dosya, Berberim işletme uygulamasını kendi bilgisayarında ayağa kaldırma adımlarını içerir.
+Bu dosya, HadiBakıma işletme uygulamasını kendi bilgisayarında ayağa kaldırma adımlarını içerir.
 Windows'ta uzun yol (260 karakter) sorunu çözülmüş haldedir; aşağıdaki ayarlar silinmemeli.
 
 ## Gereken üç servis

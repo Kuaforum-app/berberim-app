@@ -19,7 +19,7 @@ export async function getCurrentLocation(): Promise<LocationResult> {
       return {
         ok: false,
         reason: 'denied',
-        message: 'Konum izni verilmedi. Telefonun Ayarlar > Uygulamalar > Berberim > İzinler kısmından konuma izin verebilirsin.',
+        message: 'Konum izni verilmedi. Telefonun Ayarlar > Uygulamalar > HadiBakıma > İzinler kısmından konuma izin verebilirsin.',
       };
     }
     const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });

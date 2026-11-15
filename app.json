@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Berberim",
-    "slug": "berberim",
-    "scheme": "berberim",
+    "name": "HadiBakıma",
+    "slug": "hadibakima",
+    "scheme": "hadibakima",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -10,7 +10,7 @@
     "backgroundColor": "#F7F6FD",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.berberim.isletme",
+      "bundleIdentifier": "app.hadibakima.isletme",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "İşletme profiline fotoğraf ve video yükleyebilmek için galerinize erişim gerekir.",
         "NSAppTransportSecurity": {
@@ -24,7 +24,7 @@
       }
     },
     "android": {
-      "package": "app.berberim.isletme",
+      "package": "app.hadibakima.isletme",
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#E8553D",
@@ -49,6 +49,7 @@
     },
     "plugins": [
       "expo-secure-store",
+      "expo-splash-screen",
       [
         "expo-image-picker",
         {

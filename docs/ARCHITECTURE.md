@@ -1,4 +1,4 @@
-# Mimari Dokümantasyonu — Berberim (React Native)
+# Mimari Dokümantasyonu — HadiBakıma (React Native)
 
 Bu belge, uygulamanın nasıl katmanlandığını ve kodun neden bu şekilde
 organize edildiğini açıklar. Amaç: yeni bir geliştiricinin (veya gelecekteki

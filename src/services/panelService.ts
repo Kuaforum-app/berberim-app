@@ -61,10 +61,16 @@ export function getBlocks(from: string, to: string, staffId?: number | null): Pr
   return request('GET', `/api/panel/blocks?${q}`);
 }
 
-export const createBlock = (p: { staffId: number | null; startTime: string; endTime: string; reason: string | null }): Promise<TimeBlock> =>
+export const createBlock = (p: { staffId: number | null; startTime: string; endTime: string; reason: string | null; force?: boolean }): Promise<TimeBlock> =>
   request('POST', '/api/panel/blocks', { body: p });
 
-export const deleteBlock = (id: number): Promise<void> => request('DELETE', `/api/panel/blocks/${id}`);
+/** Yalnız gönderilen alanlar değişir; `reason: ""` açıklamayı siler. Randevu çakışmasında 400, `force` ile geçer. */
+export const updateBlock = (
+  id: number,
+  p: { startTime?: string; endTime?: string; reason?: string; force?: boolean },
+): Promise<TimeBlock> => request('PATCH', `/api/panel/blocks/${id}`, { body: p });
+
+export const deleteBlock =(id: number): Promise<void> => request('DELETE', `/api/panel/blocks/${id}`);
 
 export const getMyProfile = (): Promise<StaffProfile> => request('GET', '/api/panel/me');
 export const updateMyProfile = (p: UpdateMyProfilePayload): Promise<StaffProfile> => request('PUT', '/api/panel/me', { body: p });
@@ -86,3 +92,4 @@ export const getStaff = (): Promise<StaffBrief[]> => request('GET', '/api/panel/
 /** Hesabı sil (şifreyle onay). Sahipse işletme bütünüyle silinir. */
 export const deleteAccount = (password: string): Promise<void> =>
   request('POST', '/api/panel/me/delete-account', { body: { password } });
+

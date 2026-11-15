@@ -20,8 +20,8 @@ export function useInvites() {
   const [created, setCreated] = useState<Invite | null>(null);
 
   const message = (i: Invite) =>
-    `${session?.businessName ?? 'İşletmemiz'} seni Berberim’de ekibine davet ediyor.\n\n` +
-    `1) Berberim uygulamasını aç\n2) “Davet koduyla katıl”a dokun\n3) Kodu gir: ${i.displayCode}\n\n` +
+    `${session?.businessName ?? 'İşletmemiz'} seni HadiBakıma’da ekibine davet ediyor.\n\n` +
+    `1) HadiBakıma uygulamasını aç\n2) “Davet koduyla katıl”a dokun\n3) Kodu gir: ${i.displayCode}\n\n` +
     `ya da bu linke dokun: ${i.link}\n\nKod 7 gün geçerli ve tek kullanımlık.`;
 
   async function create() {

@@ -136,8 +136,16 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void) 
   /** null: bilinmiyor (yükleniyor) */
   const isDayAvailable = (d: string): boolean | null => (availableByDate.has(d) ? availableByDate.get(d)! : null);
 
+  const reasonByDate = useMemo(() => {
+    const m = new Map<string, DayAvailability['reason']>();
+    (dayInfo ?? []).forEach((d) => m.set(d.date, d.reason));
+    return m;
+  }, [dayInfo]);
+  /** Gün listesindeki kaydın reason alanı; kayıt yoksa undefined. */
+  const dayReason = (d: string): DayAvailability['reason'] | undefined => (reasonByDate.has(d) ? reasonByDate.get(d) : undefined);
+
   const customValid = /^([01]?\d|2[0-3])[:.]([0-5]\d)$/.test(customTime.trim());
-  const chosenTime = customOpen ? (customValid ? normalizeTime(customTime) : null) : slot;
+  const chosenTime = customOpen ? (customValid ? normalizeTime(customTime) : null) : slot ? timePart(slot) : null;
 
   async function submit() {
     if (staffId == null) return notify('Çalışan seçin', 'Randevunun hangi çalışana yazılacağını seçin.');
@@ -184,6 +192,7 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void) 
       setDateState(d);
     },
     isDayAvailable,
+    dayReason,
     slotsError,
     retrySlots: () => setSlotsReload((n) => n + 1),
     customOpen,
@@ -214,6 +223,15 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void) 
 }
 
 /** "9:5" gibi değil; "9.30" / "09:30" → "09:30" */
+/**
+ * Sunucudan gelen saat "09:00:00" (bazen tam tarih) biçiminde; startTime kurulurken yalnız "HH:mm"
+ * kısmı kullanılmalı. Ham değer kullanılınca "...T09:00:00:00" çıkıyor ve sunucu "İstek biçimi
+ * hatalı" diyordu. 23:59 olduğu gibi kalır (hm() onu 24:00 yapar, burada kullanılamaz).
+ */
+function timePart(value: string): string {
+  return (value.includes('T') ? value.split('T')[1] : value).slice(0, 5);
+}
+
 function normalizeTime(raw: string): string {
   const [h, m] = raw.trim().split(/[:.]/);
   return `${h.padStart(2, '0')}:${m}`;

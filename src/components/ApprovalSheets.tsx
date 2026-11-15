@@ -6,7 +6,7 @@ import { hm, minutesText, money, shiftTime, relativeDay } from '../core/format';
 import type { ApprovalFlow } from '../viewmodels/useApprovalFlow';
 import { Button, Chip, DurationStepper, Field, Sheet } from './ui';
 
-const REASONS = ['Bu saat dolu', 'O gün kapalıyız', 'Bu hizmeti vermiyoruz', 'Ulaşılamadı'];
+const REASONS = ['Bu saat dolu', 'O gün kapalıyız', 'Bu hizmeti vermiyoruz', 'Başka saat daha uygun'];
 
 /** Onayla (süre seç) ve Reddet (neden seç) alt panelleri. */
 export function ApprovalSheets({ flow }: { flow: ApprovalFlow }) {
@@ -66,11 +66,11 @@ export function ApprovalSheets({ flow }: { flow: ApprovalFlow }) {
 
       <Sheet
         visible={!!flow.rejecting}
-        title="İsteği reddet"
+        title="Başka saat iste"
         onClose={flow.cancelReject}
-        footer={<Button label="Reddet" variant="danger" onPress={() => flow.confirmReject(reason)} loading={flow.busy} />}
+        footer={<Button label="Gönder" onPress={() => flow.confirmReject(reason)} loading={flow.busy} />}
       >
-        <Text style={typography.caption}>Müşteri randevu sayfasında nedenini görür. İstersen boş bırakabilirsin.</Text>
+        <Text style={typography.caption}>Müşteriye başka bir saat seçmesi için link gönderilir. Neden yazarsan müşteri de görür, istersen boş bırak.</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {REASONS.map((r) => (
             <Chip key={r} label={r} selected={reason === r} onPress={() => setReason(reason === r ? '' : r)} />

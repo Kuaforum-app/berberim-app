@@ -20,12 +20,12 @@ import { AuthScreen } from '../views/auth/AuthScreen';
 import { ForgotPasswordScreen } from '../views/auth/ForgotPasswordScreen';
 import { JoinScreen } from '../views/auth/JoinScreen';
 import { CalendarScreen } from '../views/calendar/CalendarScreen';
-import { BlockTimeScreen } from '../views/manual/BlockTimeScreen';
 import { ManualAppointmentScreen } from '../views/manual/ManualAppointmentScreen';
 import { BusinessProfileScreen } from '../views/menu/BusinessProfileScreen';
 import { DeleteAccountScreen } from '../views/menu/DeleteAccountScreen';
 import { MyProfileScreen } from '../views/menu/MyProfileScreen';
 import { QrScreen } from '../views/menu/QrScreen';
+import { StatsScreen } from '../views/menu/StatsScreen';
 import { ServicesScreen } from '../views/menu/ServicesScreen';
 import { StaffScreen } from '../views/menu/StaffScreen';
 import { PreviewScreen } from '../views/onboarding/PreviewScreen';
@@ -36,9 +36,9 @@ import { TodayScreen } from '../views/today/TodayScreen';
 
 const Tab = createBottomTabNavigator();
 
-/** Davet linki uygulamada açılırsa (berberim://davet/K7M-42P) giriş yapılmamışken katılım ekranı kod hazır açılır. */
+/** Davet linki uygulamada açılırsa (hadibakima://davet/K7M-42P) giriş yapılmamışken katılım ekranı kod hazır açılır. */
 const inviteLinking = {
-  prefixes: [Linking.createURL('/'), 'berberim://'],
+  prefixes: [Linking.createURL('/'), 'hadibakima://', 'berberim://'],
   config: { screens: { Auth: '', Join: 'davet/:code' } },
 };
 const Stack = createNativeStackNavigator();
@@ -71,7 +71,7 @@ function QrTabButton({ onPress, accessibilityState }: { onPress?: (e: any) => vo
   const qr = useQrStyles();
   return (
     <Pressable onPress={onPress} style={qr.wrap} accessibilityRole="button" accessibilityLabel="Hızlı QR kod">
-      <View style={[qr.ring, selected && { transform: [{ scale: 0.95 }] }]}>
+      <View style={[qr.ring, selected && { transform: [{ scale: 0.95 }] }]}> 
         <Gradient style={qr.circle}>
           <Ionicons name="qr-code" size={26} color={colors.white} />
         </Gradient>
@@ -166,8 +166,8 @@ export function RootNavigator() {
           <Stack.Screen name="Setup" component={SetupScreen} options={{ title: 'İşletmeni hazırla' }} />
           <Stack.Screen name="Preview" component={PreviewScreen} options={{ title: 'İşletme profili' }} />
           <Stack.Screen name="ManualAppointment" component={ManualAppointmentScreen} options={{ title: 'Elle randevu ekle' }} />
-          <Stack.Screen name="BlockTime" component={BlockTimeScreen} options={{ title: 'Saat blokla' }} />
           <Stack.Screen name="Qr" component={QrScreen} options={{ title: 'QR kod ve link' }} />
+          <Stack.Screen name="Stats" component={StatsScreen} options={{ title: 'İstatistikler' }} />
           <Stack.Screen name="BusinessProfile" component={BusinessProfileScreen} options={{ title: 'İşletme profili' }} />
           <Stack.Screen name="Services" component={ServicesScreen} options={{ title: 'Hizmetler' }} />
           <Stack.Screen name="Staff" component={StaffScreen} options={{ title: 'Çalışanlar' }} />

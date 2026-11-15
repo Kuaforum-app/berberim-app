@@ -293,6 +293,7 @@ export interface DayAvailability {
   date: string;
   available: boolean;
   freeSlotCount: number;
+  reason?: 'FULL' | 'CLOSED' | 'ENDED' | 'UNAVAILABLE' | null;
 }
 
 /** Sahibin oluşturduğu çalışan daveti. */

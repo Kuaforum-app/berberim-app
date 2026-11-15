@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { AppointmentCard } from '../../components/AppointmentCard';
+import { BlockEditSheet } from '../../components/BlockEditSheet';
+import { BlockTimeSheet } from '../../views/manual/BlockTimeScreen';
 import { Button, Card, Chip, Empty, ErrorView, ListScreen, Loading, Sheet } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { useBadge } from '../../context/BadgeContext';
-import { confirm } from '../../core/dialog';
 import { dayLong, dayNumber, dayShort, hm, relativeDay, todayIso } from '../../core/format';
 import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
@@ -15,6 +16,7 @@ import * as panel from '../../services/panelService';
 import { useAppointmentActions } from '../../viewmodels/useAppointmentActions';
 import { useCalendar } from '../../viewmodels/useCalendar';
 import { useResource } from '../../viewmodels/useResource';
+import type { TimeBlock } from '../../models/types';
 
 export function CalendarScreen() {
   const { colors, typography } = useTheme();
@@ -29,12 +31,12 @@ export function CalendarScreen() {
   const act = useAppointmentActions();
   const staff = useResource(() => (isOwner ? panel.getStaff() : Promise.resolve([])), [isOwner]);
 
-  async function removeBlock(id: number) {
-    if (await confirm('Blok kaldırılsın mı?', 'Bu saatler tekrar randevuya açılır.', 'Kaldır', true)) {
-      await panel.deleteBlock(id);
-      bump();
-    }
-  }
+  const [editing, setEditing] = useState<TimeBlock | null>(null);
+  const [blockOpen, setBlockOpen] = useState(false);
+  const onBlockChanged = useCallback(() => {
+    void cal.reload();
+    bump();
+  }, [cal.reload, bump]);
 
   const renderItem = ({ item }: { item: typeof cal.items[0] }) => {
     if (item.kind === 'appointment' && item.appointment) {
@@ -43,18 +45,21 @@ export function CalendarScreen() {
       );
     }
     if (item.block) {
+      const block = item.block;
       return (
-        <Card key={`b${item.block.id}`} style={{ backgroundColor: colors.neutralSoft, flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+        <Card
+          key={`b${block.id}`}
+          onPress={() => setEditing(block)}
+          style={{ backgroundColor: colors.neutralSoft, flexDirection: 'row', alignItems: 'center', gap: spacing.md }}
+        >
           <Ionicons name="lock-closed" size={18} color={colors.muted} />
           <View style={{ flex: 1 }}>
             <Text style={typography.subtitle}>
-              {hm(item.block.startTime)} – {hm(item.block.endTime)} kapalı
+              {hm(block.startTime)} – {hm(block.endTime)} kapalı
             </Text>
-            <Text style={typography.caption}>{[item.block.reason, isOwner ? item.block.staffName : null].filter(Boolean).join(' · ')}</Text>
+            <Text style={typography.caption}>{[block.reason, isOwner ? block.staffName : null].filter(Boolean).join(' · ')}</Text>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Kapatılan saati kaldır" hitSlop={12} onPress={() => removeBlock(item.block!.id)}>
-            <Ionicons name="trash-outline" size={20} color={colors.danger} />
-          </Pressable>
+          <Ionicons name="chevron-forward" size={20} color={colors.muted} />
         </Card>
       );
     }
@@ -69,9 +74,9 @@ export function CalendarScreen() {
             const on = d === cal.date;
             return (
               <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} key={d} onPress={() => cal.setDate(d)} style={[s.day, on && s.dayOn]}>
-                <Text style={[s.dayName, on && { color: colors.accent }]}>{dayShort(d)}</Text>
-                <Text style={[s.dayNum, on && { color: colors.white }]}>{dayNumber(d)}</Text>
-                {d === todayIso() ? <View style={[s.dot, on && { backgroundColor: colors.accent }]} /> : <View style={{ height: 6 }} />}
+                <Text style={[s.dayName, on && { color: colors.onBrand }]}>{dayShort(d)}</Text>
+                <Text style={[s.dayNum, on && { color: colors.onBrand }]}>{dayNumber(d)}</Text>
+                {d === todayIso() ? <View style={[s.dot, on && { backgroundColor: colors.onBrand }]} /> : <View style={{ height: 6 }} />}
               </Pressable>
             );
           })}
@@ -100,7 +105,7 @@ export function CalendarScreen() {
           footer={
             <View style={{ flexDirection: 'row', gap: spacing.sm }}>
               <Button label="Randevu ekle" icon="add" onPress={() => nav.navigate('ManualAppointment', { date: cal.date })} style={{ flex: 1 }} />
-              <Button label="Saat blokla" icon="lock-closed-outline" variant="secondary" onPress={() => nav.navigate('BlockTime', { date: cal.date })} style={{ flex: 1 }} />
+              <Button label="Saat blokla" icon="lock-closed-outline" variant="secondary" onPress={() => setBlockOpen(true)} style={{ flex: 1 }} />
             </View>
           }
         >
@@ -159,6 +164,17 @@ export function CalendarScreen() {
           </View>
         )}
       </Sheet>
+
+      <BlockEditSheet block={editing} onClose={() => setEditing(null)} onChanged={onBlockChanged} />
+
+      {blockOpen ? (
+        <BlockTimeSheet
+          visible
+          date={cal.date}
+          onClose={() => setBlockOpen(false)}
+          onDone={onBlockChanged}
+        />
+      ) : null}
     </View>
   );
 }
@@ -167,7 +183,7 @@ const useStyles = makeStyles((colors) => ({
   stripWrap: { backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border },
   strip: { paddingHorizontal: spacing.md, paddingVertical: spacing.md, gap: 6 },
   day: { width: 52, alignItems: 'center', paddingVertical: 8, borderRadius: radius.md, gap: 2 },
-  dayOn: { backgroundColor: colors.ink },
+  dayOn: { backgroundColor: colors.green },
   dayName: { fontSize: 12, fontWeight: '700', color: colors.muted },
   dayNum: { fontSize: 20, fontWeight: '800', color: colors.ink },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.green },

@@ -1,4 +1,4 @@
-# Berberim — İşletme Uygulaması (Expo / React Native)
+# HadiBakıma — İşletme Uygulaması (Expo / React Native)
 
 Berber ve kişisel bakım işletmeleri için mobil uygulama. İşletme kaydolur (14 gün deneme), profilini ve fotoğraf/videolarını yönetir,
 müşterilerin QR/link ile gönderdiği **randevu isteklerini** onaylar (süreyi berber belirler), takvimini ve çalışanlarını yönetir.
@@ -13,7 +13,7 @@ Müşteri tarafı ayrı PWA'dır (`D:\berberim-web`).
 4. Tarayıcıda hızlı bakış: `npx expo start --web`.
 
 ## Development build (Expo Go yerine uygulamanın kendi test sürümü)
-Expo Go'da uzaktan bildirim ve `berberim://` linkleri çalışmaz. Gerçek cihaz/emülatör testi için bir kez development build kurulur
+Expo Go'da uzaktan bildirim ve `hadibakima://` linkleri çalışmaz. Gerçek cihaz/emülatör testi için bir kez development build kurulur
 (`eas.json` hazır: `development` = test APK'sı, `preview` = test edenlere dağıtılacak APK, `production` = Google Play).
 
 **1. Aşama — uygulamanın kendi sürümü** (D:\berberimapp klasöründe terminal):
@@ -23,7 +23,7 @@ Expo Go'da uzaktan bildirim ve `berberim://` linkleri çalışmaz. Gerçek cihaz
 4. `npx expo start --dev-client` → `a` ile emülatörde açılır. Kod değişiklikleri yine anında gelir; yeni yerel paket eklenmedikçe tekrar build gerekmez.
 
 **2. Aşama — bildirimler (Firebase / FCM)**:
-1. Firebase'de proje aç → Android uygulaması ekle, paket adı `app.berberim.isletme` → `google-services.json` indir, bu klasöre koy.
+1. Firebase'de proje aç → Android uygulaması ekle, paket adı `app.hadibakima.isletme` → `google-services.json` indir, bu klasöre koy.
 2. app.json'da `"android": { "googleServicesFile": "./google-services.json", ... }`.
 3. Firebase > Proje ayarları > Hizmet hesapları > "Yeni özel anahtar oluştur" (JSON). `eas credentials` → Android → development → Google Service Account → FCM V1 → bu JSON'u yükle. **Bu anahtarı kimseyle paylaşma, git'e koyma** (.gitignore'da).
 4. Tekrar `eas build --profile development --platform android` (google-services eklendiği için bir kez daha build gerekir).

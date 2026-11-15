@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { mediaUrl } from '../core/api/client';
@@ -133,7 +133,7 @@ export function ProfilePreview({ onEdit }: { onEdit?: { services?: () => void; s
           ) : (
             <View style={s.grid}>
               {b.galleryImages.map((u) => (
-                <Image key={u} source={{ uri: mediaUrl(u) }} style={s.tile} />
+                <GalleryTile key={u} uri={mediaUrl(u)} />
               ))}
               {b.videos.map((u) => (
                 <View key={u} style={[s.tile, s.video]}>
@@ -146,6 +146,25 @@ export function ProfilePreview({ onEdit }: { onEdit?: { services?: () => void; s
       </FadeIn>
     </>
   );
+}
+
+/**
+ * Galeri karesi. Fotograf yuklenemezse (telefon internete cikamiyor, adres olu, dosya silinmis)
+ * bos bir kutu birakmak yerine kirik gorsel simgesi gosterir: kullanici "uygulama bozuk" sanmasin.
+ */
+function GalleryTile({ uri }: { uri?: string }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
+  const [failed, setFailed] = useState(!uri);
+  if (failed) {
+    return (
+      <View style={[s.tile, s.tileBroken]} accessibilityRole="image" accessibilityLabel="Fotoğraf yüklenemedi">
+        <Ionicons name="image-outline" size={20} color={colors.muted} />
+        <Text style={[typography.caption, { fontSize: 10, textAlign: 'center', marginTop: 2 }]}>Yüklenemedi</Text>
+      </View>
+    );
+  }
+  return <Image source={{ uri }} style={s.tile} onError={() => setFailed(true)} accessibilityIgnoresInvertColors />;
 }
 
 function Section({ title, children, onEdit }: { title: string; children: React.ReactNode; onEdit?: () => void }) {
@@ -222,4 +241,5 @@ const useStyles = makeStyles((colors) => ({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   tile: { width: '32%', aspectRatio: 1, borderRadius: 10, backgroundColor: colors.border },
   video: { backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  tileBroken: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.soft },
 }));

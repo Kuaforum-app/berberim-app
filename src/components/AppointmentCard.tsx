@@ -109,12 +109,11 @@ export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, 
       {pending && (onApprove || onReject) ? (
         rejectArmed ? (
           <View style={s.actions}>
-            <Text style={[typography.caption, s.rejectAsk]} maxFontSizeMultiplier={MAX_FONT}>Bu istek reddedilsin mi? Müşteriye haber verilir.</Text>
+            <Text style={[typography.caption, s.rejectAsk]} maxFontSizeMultiplier={MAX_FONT}>Müşteriye “başka bir saat seç” mesajı gönderilsin mi?</Text>
             <View style={s.actionsRow}>
               <Button label="Vazgeç" variant="secondary" small onPress={() => setRejectArmed(false)} style={{ flex: 1 }} />
               <Button
-                label="Evet, reddet"
-                variant="danger"
+                label="Evet, gönder"
                 small
                 onPress={() => {
                   setRejectArmed(false);
@@ -128,7 +127,7 @@ export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, 
           <View style={s.actionsRow}>
             {onReject ? (
               <Button
-                label="Reddet"
+                label="Başka saat iste"
                 variant="secondary"
                 small
                 onPress={() => setRejectArmed(true)}
@@ -153,5 +152,5 @@ const useStyles = makeStyles((colors) => ({
   phone: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 28 },
   actions: { marginTop: spacing.md, gap: spacing.sm },
   actionsRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
-  rejectAsk: { color: colors.danger, fontWeight: '700' },
+  rejectAsk: { color: colors.ink, fontWeight: '700' },
 }));

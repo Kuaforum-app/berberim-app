@@ -1,16 +1,26 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Button, Card, Chip, DurationStepper, Field, Screen } from '../../components/ui';
 import { PhoneField } from '../../components/PhoneField';
-import { dayNumber, dayShort, hm, money, phoneText } from '../../core/format';
-import { spacing } from '../../core/theme';
+import { dayNumber, dayShort, hm, money, phoneText, relativeDay } from '../../core/format';
+import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { useManualAppointment } from '../../viewmodels/useManualAppointment';
 
+/** Sunucudan gelen gun durumu kodlarinin ekranda gorunen karsiliklari. */
+const GUN_DURUMU: Record<'FULL' | 'CLOSED' | 'ENDED' | 'UNAVAILABLE', string> = {
+  FULL: 'Dolu',
+  CLOSED: 'Kapalı',
+  ENDED: 'Mesai bitti',
+  UNAVAILABLE: 'Kapalı',
+};
+
+
 export function ManualAppointmentScreen() {
   const { colors, typography } = useTheme();
+  const s = useStyles();
   const nav = useNavigation<any>();
   const route = useRoute<any>();
   const vm = useManualAppointment(route.params?.date, () => nav.goBack());
@@ -61,18 +71,37 @@ export function ManualAppointmentScreen() {
         <DurationStepper value={vm.duration} onChange={vm.setDuration} />
       </Section>
 
-      <Section title="Gün ve saat">
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-          {vm.days.map((d) => (
-            <Chip
-              key={d}
-              label={`${dayShort(d)} ${dayNumber(d)}`}
-              selected={d === vm.date}
-              muted={vm.isDayAvailable(d) === false}
-              onPress={() => vm.setDate(d)}
-            />
-          ))}
+      {/* Gün: takvim ekranındaki şeridin aynısı. Saat listesiyle karışmasın diye çip değil. */}
+      <Section title="Gün">
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.strip} style={s.stripWrap}>
+          {vm.days.map((d) => {
+            const on = d === vm.date;
+            const kapali = vm.isDayAvailable(d) === false;
+            const reason = vm.dayReason(d);
+            const reasonText = reason ? GUN_DURUMU[reason] : null;
+            return (
+              <Pressable
+                key={d}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={`${dayShort(d)} ${dayNumber(d)}${reasonText ? `, ${reasonText.toLocaleLowerCase('tr-TR')}` : kapali ? ', kapalı ya da dolu' : ''}`}
+                onPress={() => vm.setDate(d)}
+                style={[s.day, on && s.dayOn, kapali && !on && { opacity: 0.45 }]}
+              >
+                <Text style={[s.dayName, on && { color: colors.onBrand }]}>{dayShort(d)}</Text>
+                <Text style={[s.dayNum, on && { color: colors.onBrand }]}>{dayNumber(d)}</Text>
+                {reasonText ? (
+                  <Text style={[s.dayReason, on && { color: colors.onBrand }]} numberOfLines={1}>{reasonText}</Text>
+                ) : (
+                  <View style={{ height: 12 }} />
+                )}
+              </Pressable>
+            );
+          })}
         </ScrollView>
+      </Section>
+
+      <Section title={`Saat · ${relativeDay(vm.date)}`}>
         {vm.customOpen ? null : vm.staffId == null ? (
           <Text style={typography.caption}>Boş saatleri görmek için çalışan seçin.</Text>
         ) : vm.slots === null ? (
@@ -128,3 +157,14 @@ function Section({ title, children }: { title: string; children: React.ReactNode
     </View>
   );
 }
+
+const useStyles = makeStyles((colors) => ({
+  // Gun secimi: kendi zemini ve cercevesi olan bir serit. Saatler duz cip; ikisi karismasin.
+  stripWrap: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
+  strip: { gap: 6, padding: spacing.sm },
+  day: { width: 52, alignItems: 'center', paddingVertical: 8, borderRadius: radius.md, gap: 2, borderWidth: 1, borderColor: colors.border },
+  dayOn: { backgroundColor: colors.green, borderColor: colors.green },
+  dayName: { fontSize: 12, fontWeight: '700', color: colors.muted },
+  dayNum: { fontSize: 20, fontWeight: '800', color: colors.ink },
+  dayReason: { fontSize: 10, fontWeight: '700', color: colors.muted },
+}));

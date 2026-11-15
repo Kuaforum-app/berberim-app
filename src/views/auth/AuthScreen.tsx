@@ -31,7 +31,7 @@ export function AuthScreen() {
           <View style={s.logo}>
             <Ionicons name="cut" size={26} color={colors.onBrand} />
           </View>
-          <Text style={typography.display}>Berberim</Text>
+          <Text style={typography.display}>HadiBakıma</Text>
           <Text style={[typography.body, { color: colors.muted }]}>
             {register ? 'İşletmeni kaydet, 14 gün ücretsiz dene. Müşterilerin QR ile randevu isteği göndersin.' : 'İşletme hesabınla giriş yap, randevularını yönet.'}
           </Text>

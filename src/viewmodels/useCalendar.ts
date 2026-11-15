@@ -33,7 +33,7 @@ export function useCalendar(initialDate?: string) {
   );
 
   const strip = useMemo(() => {
-    const start = addDays(todayIso(), -1);
+    const start = todayIso();
     return Array.from({ length: 15 }, (_, i) => addDays(start, i));
   }, []);
 
