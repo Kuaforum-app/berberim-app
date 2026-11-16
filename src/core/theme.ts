@@ -1,7 +1,7 @@
 /**
  * Tema — renk, boşluk, köşe yarıçapı ve tipografi değerleri.
  * "Canlı ve modern" tema (10 Kasım 2026): mor ana renk, turuncu ikinci renk, Space Grotesk başlıklar.
- * Müşteri PWA'sı (berberim-web/src/index.css) ile aynı değerler.
+ * Müşteri PWA'sı (hadibakima-web/src/index.css) ile aynı değerler.
  *
  * AÇIK / KOYU MOD
  * Ekranlar renkleri `useTheme()` ile alır (context/ThemeContext). Stil dosyaları `makeStyles((c) => ({...}))`

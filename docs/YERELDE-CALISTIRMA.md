@@ -9,7 +9,7 @@ Windows'ta uzun yol (260 karakter) sorunu çözülmüş haldedir; aşağıdaki a
 |---|---|---|
 | Veritabanı (PostgreSQL 17) | `localhost:5432` | **Windows servisi, kendi açılır.** Kapalıysa: `net start postgresql-berberim`. Kurulu değilse: `tools\veritabani-servis-kur.bat` (yönetici) |
 | Backend (Spring Boot) | `http://localhost:8080` | `cd D:\berber-randevu-sistemi-BACKEND && mvnw.cmd -Dspring-boot.run.profiles=dev spring-boot:run` |
-| Metro (JS paketleyici) | `http://192.168.1.34:8081` | `cd D:\berberimapp && npx expo start --dev-client --host lan --port 8081` |
+| Metro (JS paketleyici) | `http://192.168.1.34:8081` | `cd D:\hadibakima-app && npx expo start --dev-client --host lan --port 8081` |
 
 PostgreSQL 8 Kasım 2026'dan beri Windows servisi (`postgresql-berberim`, otomatik başlangıç).
 Öncesinde konsoldan başlatılıyordu ve pencereyi kapatmak ya da Ctrl+C sunucuyu öldürüyordu.
@@ -50,7 +50,7 @@ Sadece emülatör kullanılacaksa `http://10.0.2.2:8080` de olur ama telefonda �
 D:\android\emulator\emulator.exe -avd Medium_Phone_API_36.1 -no-snapshot -gpu auto
 
 # APK'yı kur (arm64 + x86_64 birlikte derlenmiş APK)
-adb install -r -t D:\berberimapp\android\app\build\outputs\apk\debug\app-debug.apk
+adb install -r -t D:\hadibakima-app\android\app\build\outputs\apk\debug\app-debug.apk
 
 # Dev client'ı Metro'ya bağla
 adb shell am start -a android.intent.action.VIEW \
@@ -66,7 +66,7 @@ kendiliğinden kapanabilir. RAM 1 GB'ın altına düşerse emülatör çöker.
 2. Telefonu USB ile bağla, `adb devices` cihazı görmeli (ilk bağlantıda telefondaki izin penceresini onayla).
 3. APK'yı kur:
    ```bash
-   adb -s <SERIAL> install -r -t D:\berberimapp\android\app\build\outputs\apk\debug\app-debug.apk
+   adb -s <SERIAL> install -r -t D:\hadibakima-app\android\app\build\outputs\apk\debug\app-debug.apk
    ```
 4. Telefon ve bilgisayar **aynı Wi-Fi'de** olmalı (API adresi `192.168.1.34:8080`).
    USB üzerinden Metro'yu köprülemek istersen:
@@ -79,13 +79,13 @@ kendiliğinden kapanabilir. RAM 1 GB'ın altına düşerse emülatör çöker.
 APK'nın içinde hangi mimariler var kontrolü:
 
 ```bash
-unzip -l D:\berberimapp\android\app\build\outputs\apk\debug\app-debug.apk | grep -oE "lib/[a-z0-9_-]+/" | sort -u
+unzip -l D:\hadibakima-app\android\app\build\outputs\apk\debug\app-debug.apk | grep -oE "lib/[a-z0-9_-]+/" | sort -u
 ```
 
 `lib/arm64-v8a/` yoksa APK telefonda kurulmaz/çalışmaz — şu komutla derle:
 
 ```bash
-cd D:\berberimapp\android
+cd D:\hadibakima-app\android
 ./gradlew app:assembleDebug -x lint -x test -PreactNativeArchitectures=arm64-v8a,x86_64
 ```
 
