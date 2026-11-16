@@ -19,3 +19,6 @@ apk/
 # Firebase yonetici (service account) anahtari: GERCEK SIR, asla depoya girmez
 key/
 *firebase-adminsdk*.json
+
+# IDE ayarlari (Android Studio / IntelliJ) kisisel, depoya girmez
+.idea/

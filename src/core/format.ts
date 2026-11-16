@@ -33,15 +33,6 @@ export function parseDate(iso: string): Date {
   return new Date(y, m - 1, d);
 }
 
-/** "2026-11-05T14:30:00" -> Date (yerel) */
-export function parseDateTime(iso: string): Date {
-  const [datePart, timePart = '00:00'] = iso.split('T');
-  const d = parseDate(datePart);
-  const [hh, mm] = timePart.split(':').map(Number);
-  d.setHours(hh, mm, 0, 0);
-  return d;
-}
-
 export function addDays(iso: string, n: number): string {
   const d = parseDate(iso);
   d.setDate(d.getDate() + n);
@@ -76,22 +67,12 @@ export function dayLong(iso: string): string {
   return `${d.getDate()} ${MONTH_LONG[d.getMonth()]} ${DAY_LONG[d.getDay()]}`;
 }
 
-export function monthYear(iso: string): string {
-  const d = parseDate(iso);
-  return `${MONTH_LONG[d.getMonth()]} ${d.getFullYear()}`;
-}
-
 /** Bugün / Yarın / "5 Kasım Perşembe" */
 export function relativeDay(iso: string): string {
   const today = todayIso();
   if (iso === today) return 'Bugün';
   if (iso === addDays(today, 1)) return 'Yarın';
   return dayLong(iso);
-}
-
-/** "14:30 – 15:30" */
-export function timeRange(start: string, end: string): string {
-  return `${hm(start)} – ${hm(end)}`;
 }
 
 /** 300 -> "300 ₺"; 1250.5 -> "1.250,50 ₺" */

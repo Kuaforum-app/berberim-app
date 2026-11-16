@@ -20,7 +20,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { makeStyles, useTheme } from '../context/ThemeContext';
-import { fonts, lightColors, radius, spacing, type Palette } from '../core/theme';
+import { fonts, radius, spacing, type Palette } from '../core/theme';
 import { mediaUrl } from '../core/api/client';
 import type { AppointmentStatus } from '../models/types';
 
@@ -288,10 +288,6 @@ const STATUS = (colors: Palette): Record<AppointmentStatus, { label: string; bg:
   REJECTED: { label: 'Reddedildi', bg: colors.dangerSoft, fg: colors.danger },
   NO_SHOW: { label: 'Gelmedi', bg: colors.dangerSoft, fg: colors.danger },
 });
-
-export function statusLabel(status: AppointmentStatus): string {
-  return STATUS(lightColors)[status].label;
-}
 
 export function StatusBadge({ status }: { status: AppointmentStatus }) {
   const { colors } = useTheme();

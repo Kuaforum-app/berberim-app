@@ -77,4 +77,3 @@ export function useAppointmentActions() {
     confirmMove,
   };
 }
-export type AppointmentActions = ReturnType<typeof useAppointmentActions>;

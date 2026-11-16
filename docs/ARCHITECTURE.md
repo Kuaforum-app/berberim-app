@@ -1,141 +1,73 @@
-# Mimari Dokümantasyonu — HadiBakıma (React Native)
+# Mimari — HadiBakıma İşletme Uygulaması (Expo / React Native)
 
-Bu belge, uygulamanın nasıl katmanlandığını ve kodun neden bu şekilde
-organize edildiğini açıklar. Amaç: yeni bir geliştiricinin (veya gelecekteki
-senin) projeye hızlı uyum sağlaması.
+İşletme sahibi ve personelin telefon uygulaması. Müşteri tarafı ayrı bir web sitesidir
+(`hadibakima-web`); sunucu `berber-randevu-sistemi-BACKEND` (Spring Boot). API sözleşmesi
+backend deposundaki `API.md`'dedir.
 
-## Kullanılan mimari: MVVM
-
-Uygulama **MVVM** (Model–View–ViewModel) desenine göre katmanlara ayrılmıştır.
-Amaç tek bir şeydir: **görünüm (UI) ile veri/iş mantığını birbirinden ayırmak.**
+## Katmanlar: MVVM
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│  VIEW (src/views, src/components)                            │
-│  Yalnızca render eder. Kullanıcı etkileşimini ViewModel'e    │
-│  iletir. Servise / depoya / fetch'e DOĞRUDAN erişmez.        │
-├─────────────────────────────────────────────────────────────┤
-│  VIEWMODEL (src/viewmodels)                                  │
-│  Ekranın durumunu (loading/error/data) tutar, eylemleri      │
-│  (login, book, cancel) yönetir. Servisleri çağırır.          │
-├─────────────────────────────────────────────────────────────┤
-│  MODEL (src/models, src/services)                            │
-│  - models   : veri şekilleri (TypeScript tipleri)            │
-│  - services : API çağrıları (veri erişimi)                   │
-└─────────────────────────────────────────────────────────────┘
+VIEW        src/views, src/components   Yalnız çizer; kullanıcı eylemini ViewModel'e iletir.
+VIEWMODEL   src/viewmodels (use... hook) Ekran durumu (yükleniyor/hata/veri) ve eylemler.
+MODEL       src/services, src/models     API çağrıları ve veri tipleri. İş kuralı taşımaz.
+ALTYAPI     src/core, src/context        HTTP istemcisi, depolama, tema, oturum, bildirim.
 ```
 
 Kurallar:
 
-1. **View, servisi import etmez.** Ekranlar yalnızca kendi ViewModel hook'unu
-   (`use...ViewModel`) çağırır.
-2. **ViewModel, UI bileşeni render etmez.** Durum ve eylem üretir; JSX yazmaz.
-3. **Servis, iş mantığı taşımaz.** Yalnızca HTTP isteğini yapar, JSON'u döndürür.
-4. Tüm API erişimi `src/core/api/client.ts` üzerinden akar (tek geçiş noktası).
+1. **Ekran servis ya da `request` çağırmaz;** kendi `use...` hook'unu kullanır.
+   Bilinen istisnalar (ViewModel'e taşınacak): `CalendarScreen`, `DeleteAccountScreen`, `StatsScreen`.
+   `mediaUrl` / `authHeader` gibi saf yardımcılar ekrandan kullanılabilir.
+2. **ViewModel JSX yazmaz.** Durum ve eylem döner.
+3. **Tüm HTTP `src/core/api/client.ts` üzerinden geçer:** jeton ekleme, süresi dolunca
+   yenileme, hata → `ApiError` dönüşümü tek yerde.
+4. **Renkler ve ölçüler `src/core/theme.ts`'den gelir;** bileşene sabit renk yazılmaz.
+   Ekranlar `useTheme()` / `makeStyles()` ile açık-koyu moda uyar.
 
-## Klasör yapısı
-
-```
-mobile-app-rn/
-├── App.tsx                      # Kök bileşen (SafeAreaProvider + StatusBar)
-├── src/
-│   ├── core/                    # Altyapı (ekranlardan bağımsız)
-│   │   ├── api/
-│   │   │   ├── config.ts        #   API temel adresi (değiştirilebilir sabit)
-│   │   │   └── client.ts        #   fetch sarmalayıcı + ApiError + JWT başlığı
-│   │   ├── storage/
-│   │   │   └── tokenStorage.ts  #   JWT token (AsyncStorage)
-│   │   ├── jwt.ts               #   JWT payload çözme + rol tespiti
-│   │   ├── error.ts             #   Hata -> okunabilir mesaj yardımcısı
-│   │   └── theme.ts             #   Renk / boşluk / tipografi
-│   ├── models/
-│   │   └── types.ts             # Backend DTO'larının TS karşılıkları + yardımcılar
-│   ├── services/                # Veri erişimi (Model katmanı)
-│   │   ├── authService.ts
-│   │   ├── hairdresserService.ts
-│   │   ├── saloonService.ts
-│   │   └── appointmentService.ts
-│   ├── viewmodels/              # ViewModel katmanı (custom hooks)
-│   │   ├── useAuthViewModel.ts
-│   │   ├── useExploreViewModel.ts
-│   │   ├── useBarberViewModel.ts
-│   │   ├── useAppointmentsViewModel.ts
-│   │   ├── useFavoritesViewModel.ts
-│   │   ├── useHairdresserAppointmentsViewModel.ts
-│   │   ├── useStatsViewModel.ts
-│   │   ├── useProfileViewModel.ts
-│   │   └── useMapViewModel.ts
-│   ├── views/                   # View katmanı (ekranlar)
-│   │   ├── auth/AuthScreen.tsx
-│   │   ├── explore/ExploreScreen.tsx
-│   │   ├── explore/BarberScreen.tsx
-│   │   ├── appointments/AppointmentsScreen.tsx
-│   │   ├── appointments/HairdresserAppointmentsScreen.tsx
-│   │   ├── favorites/FavoritesScreen.tsx
-│   │   ├── stats/StatsScreen.tsx
-│   │   ├── profile/ProfileScreen.tsx
-│   │   └── map/MapScreen.tsx
-│   ├── components/              # Yeniden kullanılabilir UI
-│   │   ├── ui/                  #   Button, TextField, FeedbackViews
-│   │   ├── BarberCard.tsx
-│   │   ├── ServiceCard.tsx
-│   │   └── AppointmentCard.tsx
-│   └── navigation/
-│       ├── types.ts             # Ekran parametre tipleri
-│       └── RootNavigator.tsx    # Auth kapısı + rol bazlı sekmeler + stack
-└── docs/ARCHITECTURE.md         # Bu belge
-```
-
-## Veri akışı (örnek: randevu alma)
+## Klasörler
 
 ```
-BarberScreen (View)
-  └─ "Randevu al" butonu
-       └─ vm.book(serviceName, dateTime)          # useBarberViewModel
-            └─ createAppointment(payload)         # appointmentService
-                 └─ request('POST', ...)          # core/api/client
-                      └─ fetch(base + path)       # HTTP
+App.tsx                 Kök: tema, oturum, gezinme sağlayıcıları; yapılandırma hatası ekranı
+src/
+  core/
+    api/client.ts       fetch sarmalayıcı, ApiError, jeton yenileme
+    storage/            oturum, kayıtlı hesaplar, tercihler (SecureStore)
+    config.ts           sunucu ve web adresi (EXPO_PUBLIC_* ortam değişkenleri)
+    theme.ts            renk paleti (logo renkleri), boşluk, tipografi
+    socialAuth.ts       Google / Apple ile giriş (yerel modüller yoksa düğme gizlenir)
+    push.ts, live.ts    bildirim kaydı, canlı güncelleme (WebSocket)
+    format.ts, hours.ts tarih / saat / para biçimleri
+    phone.ts, password.ts  web'deki kopyalarıyla AYNI tutulur; backend kuralıyla uyumlu olmalı
+  context/              SessionContext (oturum, çoklu hesap), ThemeContext, BadgeContext
+  models/types.ts       backend cevaplarının TypeScript karşılıkları
+  services/             authService, panelService, ownerService, publicService, deviceService, upload
+  viewmodels/           ekran başına bir hook (useAuthForm, useCalendar, useManualAppointment, ...)
+  views/
+    auth/               giriş / kayıt, şifremi unuttum, davetle katıl
+    onboarding/         hoş geldin, kurulum, müşteri sayfası önizleme
+    today/              Bugün ekranı
+    requests/           bekleyen istekler
+    calendar/           takvim
+    manual/             elle randevu, saat bloklama
+    menu/               işletme profili, hizmetler, personel, istatistik, QR, profil, hesap silme
+  components/           ortak parçalar (ui.tsx: Button, Field, StatusBadge ...)
+  navigation/           RootNavigator (oturum kapısı + sekmeler), navigationRef
+docs/                   bu belge, YERELDE-CALISTIRMA.md
 ```
 
-## ViewModel sözleşmesi
+## Veri akışı (örnek: isteği onaylama)
 
-Her ViewModel hook'u şu kalıbı izler ve aynı alan adlarını kullanır:
+```
+RequestsScreen (View)
+  └─ onay düğmesi → useApprovalFlow (ViewModel)
+       └─ panelService (Model)
+            └─ request(...)            core/api/client → sunucu
+```
 
-- `loading`  : ilk yükleme sürerken `true`
-- `refreshing`: pull-to-refresh sürerken `true`
-- `error`    : yükleme hatası (mesaj metni) veya `null`
-- `load` / `refresh`: veriyi yeniden çekmek için eylemler
-- Eylem fonksiyonları (ör. `book`, `cancel`) başarısız olursa hatayı **fırlatır**;
-  ekran `try/catch` ile yakalayıp `Alert` ile gösterir.
+## Yeni ekran eklerken
 
-## Backend API eşlemesi
-
-| Amaç | Metot & Uç | Rol |
-| --- | --- | --- |
-| Giriş | `POST /api/auth/login` | herkese açık |
-| Müşteri kaydı | `POST /api/auth/register/customer` | herkese açık |
-| Şifre değiştir | `POST /api/auth/change-password` | girişli |
-| Berberler | `GET /api/v1/hairdressers` | herkese açık |
-| Berber detayı | `GET /api/v1/hairdressers/{id}` | herkese açık |
-| Berberin hizmetleri | `GET /api/v1/saloon-services/{id}` | CUSTOMER / HAIRDRESSER |
-| Müsait saatler | `GET /api/v1/appointments/available-slots` | herkese açık |
-| Randevu oluştur | `POST /api/v1/appointments/create-appointment` | CUSTOMER |
-| Randevularım | `GET /api/v1/appointments/customer` | CUSTOMER |
-| Randevu iptal | `DELETE /api/v1/appointments/customer/appointment/{id}` | CUSTOMER |
-| Berber randevuları | `GET /api/v1/appointments/hairdresser` | HAIRDRESSER |
-| Durum güncelle | `POST /api/v1/appointments/hairdresser/appointment/{id}` | HAIRDRESSER |
-| İstatistikler | `GET /api/v1/appointments/hairdresser/stats` | HAIRDRESSER |
-| Favoriler | `GET/POST/DELETE /api/v1/favorites...` | CUSTOMER |
-| Kendi profili | `GET /api/v1/hairdressers/me` | HAIRDRESSER |
-| Profil güncelle | `PUT /api/v1/hairdressers/profile` | HAIRDRESSER |
-
-Kimlik doğrulama: girişte alınan JWT, `Authorization: Bearer <token>` başlığıyla
-gönderilir (client.ts otomatik ekler).
-
-## Yeni bir ekran eklerken
-
-1. Gerekli tipleri `src/models/types.ts` içine ekle.
-2. API çağrısını ilgili `src/services/*` dosyasına ekle.
-3. `src/viewmodels/useXViewModel.ts` hook'unu yaz (durum + eylemler).
-4. Ekranı `src/views/...` altına yaz; yalnızca hook'u kullan.
-5. Gerekirse rotayı `src/navigation/types.ts` ve `RootNavigator.tsx` içine kaydet.
+1. Tipleri `src/models/types.ts`'e, API çağrısını ilgili `src/services/*` dosyasına ekle.
+2. `src/viewmodels/useX.ts` hook'unu yaz.
+3. Ekranı `src/views/...` altına yaz; yalnız hook'u kullan.
+4. Rotayı `src/navigation/RootNavigator.tsx`'e ekle.
+5. `node node_modules/typescript/bin/tsc --noEmit` temiz olmalı.
