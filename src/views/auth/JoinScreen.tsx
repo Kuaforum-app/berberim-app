@@ -14,7 +14,7 @@ import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { type Palette } from '../../core/theme';
 import { useJoin } from '../../viewmodels/useJoin';
 
-/** Berber: işletmeden aldığı davet koduyla hesabını açar ve ekibe katılır. */
+/** Personel: işletmeden aldığı davet koduyla hesabını açar ve ekibe katılır. */
 export function JoinScreen() {
   const { colors, typography } = useTheme();
   const s = useStyles();

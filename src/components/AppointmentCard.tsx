@@ -80,7 +80,7 @@ export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, 
           {item.staffAssigned === false ? (
             <View style={s.manual}>
               <Ionicons name="people-outline" size={12} color={colors.warning} />
-              <Text style={[typography.caption, { color: colors.warning, fontWeight: '700' }]} maxFontSizeMultiplier={MAX_FONT}>Berber seçilmedi · onaylarken sen ata</Text>
+              <Text style={[typography.caption, { color: colors.warning, fontWeight: '700' }]} maxFontSizeMultiplier={MAX_FONT}>Personel seçilmedi · onaylarken sen ata</Text>
             </View>
           ) : null}
           {item.source === 'MANUAL' ? (

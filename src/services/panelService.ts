@@ -17,7 +17,7 @@ import type {
 } from '../models/types';
 import { buildForm } from './upload';
 
-/** Berber paneli uçları (/api/panel). STAFF kendi takvimini, OWNER tüm işletmeyi görür. */
+/** Personel paneli uçları (/api/panel). STAFF kendi takvimini, OWNER tüm işletmeyi görür. */
 
 export const getDashboard = (date?: string): Promise<Dashboard> => request('GET', `/api/panel/dashboard${date ? `?date=${date}` : ''}`);
 

@@ -70,7 +70,7 @@ export function AuthScreen() {
 
         {register ? (
           <>
-            <Field label="İşletme adı" value={vm.fields.businessName} onChangeText={vm.set('businessName')} error={vm.errors.businessName} placeholder="Örn. Usta Makas Berber" autoCapitalize="words" />
+            <Field label="İşletme adı" value={vm.fields.businessName} onChangeText={vm.set('businessName')} error={vm.errors.businessName} placeholder="Örn. Işıltı Güzellik Salonu" autoCapitalize="words" />
             <Field label="Ad soyad" value={vm.fields.fullName} onChangeText={vm.set('fullName')} error={vm.errors.fullName} placeholder="Örn. Ahmet Yılmaz" autoCapitalize="words" />
             <PhoneField label="Cep telefonu" value={vm.fields.phone} onChangeText={vm.set('phone')} error={vm.errors.phone} />
           </>
