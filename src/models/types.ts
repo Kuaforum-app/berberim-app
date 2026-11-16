@@ -201,6 +201,24 @@ export interface CustomerSummary {
 
 /* ---------- İstek gövdeleri ---------- */
 
+export type SocialProvider = 'GOOGLE' | 'APPLE';
+
+/** /api/auth/social cevabı: hesap varsa oturum, yoksa registrationRequired + sağlayıcıdan gelen e-posta/ad. */
+export interface SocialAuthResponse {
+  registrationRequired: boolean;
+  session: AuthResponse | null;
+  email: string | null;
+  fullName: string | null;
+}
+
+export interface SocialRegisterPayload {
+  provider: SocialProvider;
+  idToken: string;
+  businessName: string;
+  fullName: string;
+  phoneNumber: string;
+}
+
 export interface RegisterBusinessPayload {
   businessName: string;
   fullName: string;

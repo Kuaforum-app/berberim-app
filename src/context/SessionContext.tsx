@@ -15,6 +15,8 @@ interface SessionValue {
   isOwner: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   register: (payload: RegisterBusinessPayload) => Promise<void>;
+  /** Sunucunun verdiği oturumla giriş yapar (Google / Apple girişi). */
+  signInWith: (res: AuthResponse) => Promise<void>;
   /** Davet koduyla çalışan olarak katılır (hesap açılır ve giriş yapılır). */
   join: (payload: JoinPayload) => Promise<void>;
   /** Bu hesaptan çıkar ve hesabı telefondaki listeden siler. */
@@ -154,6 +156,13 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     [apply],
   );
 
+  const signInWith = useCallback(
+    async (res: AuthResponse) => {
+      await apply(toSession(res));
+    },
+    [apply],
+  );
+
   const join = useCallback(
     async (payload: JoinPayload) => {
       await apply(toSession(await authService.joinWithInvite(payload)));
@@ -196,8 +205,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   }, [refreshAccounts]);
 
   const value = useMemo<SessionValue>(
-    () => ({ loading, session, isOwner: session?.role === 'OWNER', signIn, register, join, signOut, accounts, switchAccount, addAccount, patchSession }),
-    [loading, session, signIn, register, join, signOut, accounts, switchAccount, addAccount, patchSession],
+    () => ({ loading, session, isOwner: session?.role === 'OWNER', signIn, register, signInWith, join, signOut, accounts, switchAccount, addAccount, patchSession }),
+    [loading, session, signIn, register, signInWith, join, signOut, accounts, switchAccount, addAccount, patchSession],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

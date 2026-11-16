@@ -28,6 +28,19 @@ Expo Go'da uzaktan bildirim ve `hadibakima://` linkleri çalışmaz. Gerçek cih
 3. Firebase > Proje ayarları > Hizmet hesapları > "Yeni özel anahtar oluştur" (JSON). `eas credentials` → Android → development → Google Service Account → FCM V1 → bu JSON'u yükle. **Bu anahtarı kimseyle paylaşma, git'e koyma** (.gitignore'da).
 4. Tekrar `eas build --profile development --platform android` (google-services eklendiği için bir kez daha build gerekir).
 
+## Google / Apple ile giriş
+
+Giriş ekranındaki düğmeler yalnız yeni derlemede (development build / EAS) çalışır, Expo Go'da yoktur.
+Kimlikler verilmezse düğmeler gizlenir, uygulama yine çalışır.
+
+- `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`: Google Cloud > OAuth istemcisi, türü **Web application**. Android'de jetonun alıcısı budur.
+- `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`: türü **iOS** (paket kimliği `app.hadibakima.isletme`). Verilirse iOS URL şeması `app.config.js` içinde eklenir.
+- Android için ayrıca türü **Android** olan istemci açılır (paket `app.hadibakima.isletme` + imza SHA-1'i; `eas credentials` gösterir). Bu kimlik uygulamaya yazılmaz.
+- Apple ile giriş yalnız iPhone'da görünür; Apple Developer'da uygulamaya "Sign In with Apple" yetkisi açık olmalı.
+- Sunucu: `GOOGLE_CLIENT_IDS` = web + iOS kimlikleri (virgülle), `APPLE_AUDIENCES` = `app.hadibakima.isletme`.
+
+Bu değerler `eas.json > build > profil > env` içine yazılır.
+
 ## Mimari (MVVM)
 `src/core` (tema, API istemcisi, depolama, biçimlendirme) · `src/models` (tipler) · `src/services` (sadece HTTP) ·
 `src/context` (oturum, rozet) · `src/viewmodels` (kancalar: durum + iş kuralı) · `src/views` + `src/components` (sadece görünüm) · `src/navigation`.

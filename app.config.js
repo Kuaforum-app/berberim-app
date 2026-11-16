@@ -46,8 +46,19 @@ module.exports = ({ config }) => {
     { android: { usesCleartextTraffic: !production } },
   ]);
 
+  // 4) Google / Apple ile giriş. Apple yetkisi (Sign in with Apple) iOS derlemesine her zaman eklenir.
+  //    Google'ın iOS eklentisi istemci kimliğinden türeyen URL şemasını ister; kimlik verilmemişse
+  //    eklenti hiç eklenmez (iPhone'da Google düğmesi de gizlenir). Android'de eklenti gerekmez.
+  plugins.push('expo-apple-authentication');
+  const googleIosClientId = (process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ?? '').trim();
+  if (googleIosClientId) {
+    const iosUrlScheme = `com.googleusercontent.apps.${googleIosClientId.replace(/\.apps\.googleusercontent\.com$/, '')}`;
+    plugins.push(['@react-native-google-signin/google-signin', { iosUrlScheme }]);
+  }
+
   return {
     ...config,
+    ios: { ...config.ios, usesAppleSignIn: true },
     android: { ...config.android, usesCleartextTraffic: !production },
     plugins,
   };

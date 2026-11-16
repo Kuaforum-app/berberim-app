@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,19 +10,28 @@ import { PhoneField } from '../../components/PhoneField';
 import { Button, Field } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { PRIVACY_URL, TERMS_URL } from '../../core/config';
+import { appleAvailable, appleButtonModule, googleAvailable } from '../../core/socialAuth';
 import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { type Palette } from '../../core/theme';
 import { useAuthForm } from '../../viewmodels/useAuthForm';
 
 export function AuthScreen() {
-  const { colors, typography } = useTheme();
+  const { colors, typography, scheme } = useTheme();
   const s = useStyles();
   const vm = useAuthForm();
   const nav = useNavigation<any>();
   const insets = useSafeAreaInsets();
-  const register = vm.mode === 'register';
+  const social = vm.social;
+  const register = vm.mode === 'register' || social !== null;
   const { accounts } = useSession();
+  const showGoogle = googleAvailable();
+  const [showApple, setShowApple] = useState(false);
+  useEffect(() => {
+    appleAvailable().then(setShowApple);
+  }, []);
+  const apple = showApple ? appleButtonModule() : null;
+  const socialOff = vm.busy || vm.socialBusy !== null;
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.cream }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -33,7 +42,9 @@ export function AuthScreen() {
           </View>
           <Text style={typography.display}>HadiBakıma</Text>
           <Text style={[typography.body, { color: colors.muted }]}>
-            {register ? 'İşletmeni kaydet, 14 gün ücretsiz dene. Müşterilerin QR ile randevu isteği göndersin.' : 'İşletme hesabınla giriş yap, randevularını yönet.'}
+            {social
+              ? `${social.provider === 'APPLE' ? 'Apple' : 'Google'} hesabınla${social.email ? ` (${social.email})` : ''} kaydoluyorsun. İşletme bilgilerini tamamla; şifre gerekmez.`
+              : register ? 'İşletmeni kaydet, 14 gün ücretsiz dene. Müşterilerin QR ile randevu isteği göndersin.' : 'İşletme hesabınla giriş yap, randevularını yönet.'}
           </Text>
         </View>
 
@@ -45,6 +56,7 @@ export function AuthScreen() {
           </View>
         ) : null}
 
+        {social ? null : (
         <View style={s.tabs}>
           {(['login', 'register'] as const).map((m) => (
             <Pressable accessibilityRole="tab" accessibilityState={{ selected: vm.mode === m }} key={m} style={[s.tab, vm.mode === m && s.tabOn]} onPress={() => vm.switchMode(m)}>
@@ -52,6 +64,7 @@ export function AuthScreen() {
             </Pressable>
           ))}
         </View>
+        )}
 
         {register ? (
           <>
@@ -60,6 +73,8 @@ export function AuthScreen() {
             <PhoneField label="Cep telefonu" value={vm.fields.phone} onChangeText={vm.set('phone')} error={vm.errors.phone} />
           </>
         ) : null}
+        {social ? null : (
+        <>
         <Field label="E-posta" value={vm.fields.email} onChangeText={vm.set('email')} error={vm.errors.email} placeholder="ornek@mail.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
         <PasswordField
           key={register ? 'new' : 'login'}
@@ -70,6 +85,8 @@ export function AuthScreen() {
           strength={register}
           onSubmitEditing={vm.submit}
         />
+        </>
+        )}
 
         {vm.formError ? (
           <View style={s.errorBox}>
@@ -78,13 +95,49 @@ export function AuthScreen() {
           </View>
         ) : null}
 
-        <Button label={register ? 'Hesabı oluştur' : 'Giriş yap'} onPress={vm.submit} loading={vm.busy} />
+        <Button label={register ? 'Hesabı oluştur' : 'Giriş yap'} onPress={vm.submit} loading={vm.busy} disabled={vm.socialBusy !== null} />
+        {social ? (
+          <Pressable accessibilityRole="button" onPress={vm.cancelSocial} hitSlop={8} style={{ alignSelf: 'center' }}>
+            <Text style={{ color: colors.muted, fontWeight: '700' }}>Vazgeç</Text>
+          </Pressable>
+        ) : null}
+        {!social && (showGoogle || apple) ? (
+          <View style={{ gap: spacing.sm }}>
+            <View style={s.orRow}>
+              <View style={s.orLine} />
+              <Text style={typography.caption}>ya da</Text>
+              <View style={s.orLine} />
+            </View>
+            {apple ? (
+              <View pointerEvents={socialOff ? 'none' : 'auto'} style={socialOff ? { opacity: 0.5 } : undefined}>
+                <apple.AppleAuthenticationButton
+                  buttonType={register ? apple.AppleAuthenticationButtonType.SIGN_UP : apple.AppleAuthenticationButtonType.SIGN_IN}
+                  buttonStyle={scheme === 'dark' ? apple.AppleAuthenticationButtonStyle.WHITE : apple.AppleAuthenticationButtonStyle.BLACK}
+                  cornerRadius={radius.md}
+                  style={{ height: 50 }}
+                  onPress={() => vm.startSocial('APPLE')}
+                />
+              </View>
+            ) : null}
+            {showGoogle ? (
+              <Button
+                variant="ghost"
+                icon="logo-google"
+                label={register ? 'Google ile kaydol' : 'Google ile giriş yap'}
+                onPress={() => vm.startSocial('GOOGLE')}
+                loading={vm.socialBusy === 'GOOGLE'}
+                disabled={socialOff}
+              />
+            ) : null}
+          </View>
+        ) : null}
         {!register ? (
           <Pressable accessibilityRole="button" onPress={() => nav.navigate('ForgotPassword', { email: vm.fields.email })} hitSlop={8} style={{ alignSelf: 'center' }}>
             <Text style={{ color: colors.green, fontWeight: '700' }}>Şifremi unuttum</Text>
           </Pressable>
         ) : null}
         {/* Çalışan: işletmeden aldığı kodla kendi hesabını açar */}
+        {social ? null : (
         <Pressable accessibilityRole="button" onPress={() => nav.navigate('Join')} style={({ pressed }) => [s.invite, pressed && { opacity: 0.85 }]}>
           <Ionicons name="ticket-outline" size={22} color={colors.green} />
           <View style={{ flex: 1 }}>
@@ -93,6 +146,7 @@ export function AuthScreen() {
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </Pressable>
+        )}
         {register ? (
           <Text style={[typography.caption, { textAlign: 'center' }]}>
             Kaydolarak{' '}
@@ -120,5 +174,7 @@ const useStyles = makeStyles((colors: Palette) => ({
   tabOn: { backgroundColor: colors.surface },
   tabText: { fontWeight: '700', color: colors.muted, fontSize: 13 },
   link: { color: colors.green, fontWeight: '700' },
+  orRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  orLine: { flex: 1, height: 1, backgroundColor: colors.border },
   errorBox: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: colors.dangerSoft, padding: spacing.md, borderRadius: radius.md },
 }));

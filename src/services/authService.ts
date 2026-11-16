@@ -1,5 +1,5 @@
 import { applyNewTokens, request } from '../core/api/client';
-import type { AuthResponse, InvitePreview, JoinPayload, RegisterBusinessPayload } from '../models/types';
+import type { AuthResponse, InvitePreview, JoinPayload, RegisterBusinessPayload, SocialAuthResponse, SocialProvider, SocialRegisterPayload } from '../models/types';
 
 export function login(email: string, password: string): Promise<AuthResponse> {
   return request('POST', '/api/auth/login', { auth: false, body: { email: email.trim(), password } });
@@ -8,6 +8,16 @@ export function login(email: string, password: string): Promise<AuthResponse> {
 /** "İşletme hesabıyla kaydol": işletme + sahip hesabı açılır, 14 günlük deneme başlar, giriş yapılmış döner. */
 export function registerBusiness(payload: RegisterBusinessPayload): Promise<AuthResponse> {
   return request('POST', '/api/auth/register-business', { auth: false, body: { ...payload, email: payload.email.trim() } });
+}
+
+/** Google / Apple kimlik jetonuyla giriş. Hesap yoksa registrationRequired döner (hesap açılmaz). */
+export function socialLogin(provider: SocialProvider, idToken: string): Promise<SocialAuthResponse> {
+  return request('POST', '/api/auth/social', { auth: false, body: { provider, idToken } });
+}
+
+/** Google / Apple ile işletme hesabı açar (e-posta doğrulanmış sayılır, şifre sorulmaz); giriş yapılmış döner. */
+export function socialRegister(payload: SocialRegisterPayload): Promise<AuthResponse> {
+  return request('POST', '/api/auth/social/register', { auth: false, body: payload });
 }
 
 /** Şifremi unuttum: kayıtlıysa e-postaya 6 haneli kod gider (cevap her durumda aynıdır). */

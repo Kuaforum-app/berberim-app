@@ -4,7 +4,10 @@ import { errorMessage } from '../core/error';
 import { ApiError } from '../core/api/client';
 import { isValidPhone } from '../core/format';
 import { checkPassword } from '../core/password';
+import { SocialCancelled, appleSignIn, googleSignIn } from '../core/socialAuth';
 import { useSession } from '../context/SessionContext';
+import type { SocialProvider } from '../models/types';
+import * as authService from '../services/authService';
 
 export type AuthMode = 'login' | 'register';
 
@@ -16,14 +19,23 @@ export interface AuthFields {
   password: string;
 }
 
+/** Google / Apple ile gelen ama henüz hesabı olmayan kişi: kayıt için işletme adı ve telefon sorulur. */
+export interface PendingSocial {
+  provider: SocialProvider;
+  idToken: string;
+  email: string | null;
+}
+
 /** Giriş / "işletme hesabıyla kaydol" formunun durumu ve doğrulaması. */
 export function useAuthForm() {
-  const { signIn, register } = useSession();
+  const { signIn, register, signInWith } = useSession();
   const [mode, setMode] = useState<AuthMode>('login');
   const [fields, setFields] = useState<AuthFields>({ businessName: '', fullName: '', phone: '', email: '', password: '' });
   const [errors, setErrors] = useState<Partial<Record<keyof AuthFields, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [socialBusy, setSocialBusy] = useState<SocialProvider | null>(null);
+  const [social, setSocial] = useState<PendingSocial | null>(null);
 
   const set = (key: keyof AuthFields) => (value: string) => {
     setFields((f) => ({ ...f, [key]: value }));
@@ -38,12 +50,15 @@ export function useAuthForm() {
 
   function validate(): boolean {
     const e: Partial<Record<keyof AuthFields, string>> = {};
-    if (!/^\S+@\S+\.\S+$/.test(fields.email.trim())) e.email = 'Geçerli bir e-posta girin.';
-    if (mode === 'register') {
-      const pw = checkPassword(fields.password);
-      if (!pw.ok) e.password = pw.problem ?? 'Şifre yeterince güvenli değil.';
-    } else if (!fields.password) e.password = 'Şifrenizi girin.';
-    if (mode === 'register') {
+    const registering = social !== null || mode === 'register';
+    if (!social) {
+      if (!/^\S+@\S+\.\S+$/.test(fields.email.trim())) e.email = 'Geçerli bir e-posta girin.';
+      if (mode === 'register') {
+        const pw = checkPassword(fields.password);
+        if (!pw.ok) e.password = pw.problem ?? 'Şifre yeterince güvenli değil.';
+      } else if (!fields.password) e.password = 'Şifrenizi girin.';
+    }
+    if (registering) {
       if (fields.businessName.trim().length < 2) e.businessName = 'İşletme adını girin.';
       if (fields.fullName.trim().length < 2) e.fullName = 'Adınızı ve soyadınızı girin.';
       if (!isValidPhone(fields.phone)) e.phone = 'Geçerli bir cep telefonu gir (ör. 553 180 41 87).';
@@ -52,12 +67,32 @@ export function useAuthForm() {
     return Object.keys(e).length === 0;
   }
 
+  function showError(err: unknown) {
+    if (err instanceof ApiError && err.fieldErrors) {
+      const map: Record<string, keyof AuthFields> = { email: 'email', password: 'password', businessName: 'businessName', fullName: 'fullName', phoneNumber: 'phone' };
+      const next: Partial<Record<keyof AuthFields, string>> = {};
+      for (const [k, v] of Object.entries(err.fieldErrors)) if (map[k]) next[map[k]] = v;
+      setErrors(next);
+    }
+    setFormError(err instanceof ApiError && err.status === 401 && !social ? 'E-posta veya şifre hatalı.' : errorMessage(err));
+  }
+
   async function submit() {
     setFormError(null);
     if (!validate()) return;
     setBusy(true);
     try {
-      if (mode === 'login') {
+      if (social) {
+        await signInWith(
+          await authService.socialRegister({
+            provider: social.provider,
+            idToken: social.idToken,
+            businessName: fields.businessName.trim(),
+            fullName: fields.fullName.trim(),
+            phoneNumber: fields.phone.trim(),
+          }),
+        );
+      } else if (mode === 'login') {
         await signIn(fields.email, fields.password);
       } else {
         await register({
@@ -69,17 +104,42 @@ export function useAuthForm() {
         });
       }
     } catch (err) {
-      if (err instanceof ApiError && err.fieldErrors) {
-        const map: Record<string, keyof AuthFields> = { email: 'email', password: 'password', businessName: 'businessName', fullName: 'fullName', phoneNumber: 'phone' };
-        const next: Partial<Record<keyof AuthFields, string>> = {};
-        for (const [k, v] of Object.entries(err.fieldErrors)) if (map[k]) next[map[k]] = v;
-        setErrors(next);
-      }
-      setFormError(err instanceof ApiError && err.status === 401 ? 'E-posta veya şifre hatalı.' : errorMessage(err));
+      showError(err);
     } finally {
       setBusy(false);
     }
   }
 
-  return { mode, switchMode, fields, set, errors, formError, busy, submit };
+  /**
+   * Google / Apple düğmesi. Hesap varsa doğrudan girer; yoksa kayıt formuna geçer (yalnız işletme adı,
+   * ad soyad ve telefon sorulur). Aynı e-postayla şifreli hesap varsa sunucu ikisini bağlayıp girer.
+   */
+  async function startSocial(provider: SocialProvider) {
+    setFormError(null);
+    setErrors({});
+    setSocialBusy(provider);
+    try {
+      const token = provider === 'GOOGLE' ? await googleSignIn() : await appleSignIn();
+      const res = await authService.socialLogin(provider, token.idToken);
+      if (!res.registrationRequired && res.session) {
+        await signInWith(res.session);
+        return;
+      }
+      const name = (res.fullName || token.fullName || '').trim();
+      if (name) setFields((f) => ({ ...f, fullName: f.fullName.trim() ? f.fullName : name }));
+      setSocial({ provider, idToken: token.idToken, email: res.email });
+    } catch (err) {
+      if (!(err instanceof SocialCancelled)) showError(err);
+    } finally {
+      setSocialBusy(null);
+    }
+  }
+
+  function cancelSocial() {
+    setSocial(null);
+    setErrors({});
+    setFormError(null);
+  }
+
+  return { mode, switchMode, fields, set, errors, formError, busy, submit, social, socialBusy, startSocial, cancelSocial };
 }
