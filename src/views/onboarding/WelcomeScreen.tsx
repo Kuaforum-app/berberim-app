@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, StatusBar, Text, View } from 'react-native';
+import { Animated, Easing, Image, Pressable, StatusBar, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FadeIn } from '../../components/FadeIn';
@@ -75,7 +75,7 @@ export function WelcomeScreen() {
               },
             ]}
           >
-            <Ionicons name="cut" size={44} color={lightColors.green} />
+            <Image source={require('../../../assets/brand-mark.png')} style={{ width: 70, height: 70 }} accessibilityIgnoresInvertColors />
           </Animated.View>
 
           <FadeIn delay={180}>

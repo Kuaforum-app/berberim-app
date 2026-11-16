@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccountList } from '../../components/AccountList';
@@ -38,9 +38,11 @@ export function AuthScreen() {
       <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingTop: insets.top + spacing.xxl, paddingBottom: insets.bottom + spacing.xxl, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
         <View style={s.brand}>
           <View style={s.logo}>
-            <Ionicons name="cut" size={26} color={colors.onBrand} />
+            <Image source={require('../../../assets/brand-mark.png')} style={{ width: 46, height: 46 }} accessibilityIgnoresInvertColors />
           </View>
-          <Text style={typography.display}>HadiBakıma</Text>
+          <Text style={typography.display} accessibilityLabel="HadiBakıma">
+            <Text style={{ color: colors.brand2 }}>Hadi</Text>Bakıma
+          </Text>
           <Text style={[typography.body, { color: colors.muted }]}>
             {social
               ? `${social.provider === 'APPLE' ? 'Apple' : 'Google'} hesabınla${social.email ? ` (${social.email})` : ''} kaydoluyorsun. İşletme bilgilerini tamamla; şifre gerekmez.`
@@ -168,7 +170,8 @@ export function AuthScreen() {
 const useStyles = makeStyles((colors: Palette) => ({
   invite: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, padding: spacing.lg, marginTop: spacing.sm },
   brand: { gap: spacing.sm, marginBottom: spacing.sm },
-  logo: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
+  // Logo her iki modda beyaz kutuda: lacivert kısımları koyu zeminde kaybolur.
+  logo: { width: 60, height: 60, borderRadius: 18, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
   tabs: { flexDirection: 'row', backgroundColor: colors.neutralSoft, borderRadius: radius.md, padding: 4 },
   tab: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: radius.sm },
   tabOn: { backgroundColor: colors.surface },

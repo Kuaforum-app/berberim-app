@@ -1,6 +1,7 @@
 /**
  * Tema — renk, boşluk, köşe yarıçapı ve tipografi değerleri.
- * "Canlı ve modern" tema (10 Kasım 2026): mor ana renk, turuncu ikinci renk, Space Grotesk başlıklar.
+ * Logo teması (16 Kasım 2026): lacivert ana renk, mercan ikinci renk, turkuaz yumuşak zemin
+ * (renkler HadiBakıma logosundan alındı), Space Grotesk başlıklar.
  * Müşteri PWA'sı (hadibakima-web/src/index.css) ile aynı değerler.
  *
  * AÇIK / KOYU MOD
@@ -9,7 +10,7 @@
  * dönüştürülmemiş dosyalar için duruyor ve hep açık modu verir. Yeni kodda kullanmayın.
  *
  * Renk anahtarlarının anlamı (iki modda da aynı):
- *  - green / greenDark: ana renk (adı tarihsel, değeri mor). greenDark yumuşak zeminde metin ve basılı hal.
+ *  - green / greenDark: ana renk (adı tarihsel; açıkta lacivert, koyuda turkuaz). greenDark yumuşak zeminde metin ve basılı hal.
  *  - surface: kart, giriş alanı, alt çubuk zemini.     - cream: ekran zemini (adı tarihsel).
  *  - onBrand: ana renk (green) ya da danger zemini üstündeki yazı ve ikon.
  *  - white: GERÇEK beyaz; yalnız fotoğraf, karartma ya da geçiş üstündeki yazı için. Zemin için `surface`.
@@ -18,57 +19,57 @@
 export type Scheme = 'light' | 'dark';
 
 export const lightColors = {
-  ink: '#14121F', // ana metin
-  green: '#5B3DF5', // birincil marka rengi (mor)
-  greenDark: '#4A2EE8', // basılı hal, yumuşak zemin üstünde metin
-  brand2: '#F0643A', // ikinci renk (turuncu), küçük vurgular için
+  ink: '#0E1E33', // ana metin (logodaki lacivertin koyusu)
+  green: '#12335C', // birincil marka rengi (lacivert; adı tarihsel)
+  greenDark: '#0B2A4D', // basılı hal, yumuşak zemin üstünde metin (logodaki "Bakıma" laciverti)
+  brand2: '#E85D4C', // ikinci renk (mercan, logodaki "Hadi"), küçük vurgular için
   onBrand: '#FFFFFF', // ana renk ve danger zemini üstündeki yazı
-  cream: '#F7F6FD', // ekran zemini (adı tarihsel)
+  cream: '#F5F8FA', // ekran zemini (adı tarihsel)
   surface: '#FFFFFF', // kart, giriş alanı zemini
   white: '#FFFFFF', // gerçek beyaz (fotoğraf/karartma üstü)
-  muted: '#5E5A72', // ikincil metin
-  faint: 'rgba(20, 18, 31, 0.6)',
-  placeholder: '#8E8AA3', // giriş alanı ipucu yazısı
-  border: '#E3DFF5',
-  accent: '#FFD9C7', // koyu/mor zemin üstünde açık şeftali
-  soft: '#ECE8FF', // yumuşak mor zemin
+  muted: '#4E5D73', // ikincil metin
+  faint: 'rgba(14, 30, 51, 0.6)',
+  placeholder: '#8593A6', // giriş alanı ipucu yazısı
+  border: '#DCE5EE',
+  accent: '#FFD9CF', // koyu/lacivert zemin üstünde açık mercan
+  soft: '#E3F5F1', // yumuşak turkuaz zemin
   danger: '#9F1D35',
   dangerSoft: '#FBE9EC',
   warning: '#8A6114',
   warningSoft: '#F7EEDB',
-  neutralSoft: '#EEEDF3',
-  overlay: 'rgba(14, 12, 26, 0.5)',
+  neutralSoft: '#EBF0F5',
+  overlay: 'rgba(6, 18, 34, 0.5)',
 };
 
 export type Palette = typeof lightColors;
 
 export const darkColors: Palette = {
-  ink: '#F2F0FA',
-  green: '#8B75FF', // koyu zeminde okunur mor (yazı olarak 5.1:1)
-  greenDark: '#B9ABFF',
-  brand2: '#FF7A52',
-  onBrand: '#12101C', // açık mor üstünde koyu yazı (5.4:1)
-  cream: '#0E0C18',
-  surface: '#1A1729',
+  ink: '#EEF3F9',
+  green: '#6FD6C2', // koyu zeminde ana renk: logodaki turkuaz
+  greenDark: '#A8EBDD',
+  brand2: '#FF8474',
+  onBrand: '#08213D', // turkuaz üstünde lacivert yazı
+  cream: '#0A1524',
+  surface: '#13223A',
   white: '#FFFFFF',
-  muted: '#A9A4C2',
-  faint: 'rgba(242, 240, 250, 0.6)',
-  placeholder: '#7A7594',
-  border: '#2E2A48',
-  accent: '#FFD9C7',
-  soft: '#2A2450',
+  muted: '#9EB1C7',
+  faint: 'rgba(238, 243, 249, 0.6)',
+  placeholder: '#6F839B',
+  border: '#24364F',
+  accent: '#FFD3C8',
+  soft: '#123B45',
   danger: '#FF8A9B',
   dangerSoft: '#3A1C26',
   warning: '#E8C170',
   warningSoft: '#3A2F17',
-  neutralSoft: '#262338',
+  neutralSoft: '#1B2B42',
   overlay: 'rgba(0, 0, 0, 0.6)',
 };
 
-/** Mor → turuncu geçiş (web'deki --hero-gradient ile aynı). Kullanım: components/Gradient. */
+/** Lacivert → turkuaz geçiş (web'deki --hero-gradient ile aynı). Kullanım: components/Gradient. */
 export const gradients = {
-  light: { colors: ['#4A2EE8', '#8F37EE', '#F0643A'] as const, locations: [0, 0.55, 1] as const },
-  dark: { colors: ['#3A22C8', '#7A2ED6', '#D9542C'] as const, locations: [0, 0.55, 1] as const },
+  light: { colors: ['#0B2A4D', '#16506E', '#2A8C8C'] as const, locations: [0, 0.55, 1] as const },
+  dark: { colors: ['#08213D', '#123F5A', '#1F6F70'] as const, locations: [0, 0.55, 1] as const },
 };
 
 /** Eski statik palet: hep açık mod. Dönüştürülmemiş dosyalar için. */
@@ -104,7 +105,7 @@ export const typography = makeTypography(lightColors);
 export function makeShadow(scheme: Scheme) {
   return scheme === 'dark'
     ? { shadowColor: '#000000', shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 3 }
-    : { shadowColor: '#4A2EE8', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 2 };
+    : { shadowColor: '#0B2A4D', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 2 };
 }
 
 /** Eski statik gölge (açık mod). */

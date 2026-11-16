@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#F7F6FD",
+    "backgroundColor": "#F5F8FA",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.hadibakima.isletme",
@@ -27,7 +27,7 @@
       "package": "app.hadibakima.isletme",
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#E8553D",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -61,7 +61,7 @@
       [
         "expo-notifications",
         {
-          "color": "#CC4129",
+          "color": "#E85D4C",
           "defaultChannel": "requests"
         }
       ],
