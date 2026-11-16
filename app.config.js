@@ -1,3 +1,5 @@
+const { withAppBuildGradle } = require('expo/config-plugins');
+
 /**
  * app.json'un üstüne ortama göre ayar ekler.
  *  - Mağaza sürümü (EAS "production" profili): sunucu adresi https olmak ZORUNDA; verilmemişse build durur
@@ -54,6 +56,24 @@ module.exports = ({ config }) => {
   if (googleIosClientId) {
     const iosUrlScheme = `com.googleusercontent.apps.${googleIosClientId.replace(/\.apps\.googleusercontent\.com$/, '')}`;
     plugins.push(['@react-native-google-signin/google-signin', { iosUrlScheme }]);
+  }
+
+  // 5) Windows'ta 260 karakter yol sınırı: C++ derleme klasörünü kısa bir yere al (bkz. docs/YERELDE-CALISTIRMA.md).
+  //    android/ klasörü üretilen bir klasör; elle yazılan satır `expo prebuild` ile siliniyordu, burada kalıcı.
+  //    Yalnız Windows'ta: EAS bulut derlemesi (Linux) etkilenmez.
+  if (process.platform === 'win32') {
+    plugins.push((cfg) =>
+      withAppBuildGradle(cfg, (mod) => {
+        const line = '    externalNativeBuild { cmake { buildStagingDirectory = file("C:/hb") } }';
+        if (!mod.modResults.contents.includes('buildStagingDirectory')) {
+          mod.modResults.contents = mod.modResults.contents.replace(
+            /(ndkVersion rootProject\.ext\.ndkVersion\r?\n)/,
+            `$1${line}\n`,
+          );
+        }
+        return mod;
+      }),
+    );
   }
 
   return {
