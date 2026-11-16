@@ -9,7 +9,10 @@ import * as panel from '../services/panelService';
 import { useAction } from './useAction';
 import { useResource } from './useResource';
 
-/** Berberin kendi müşterisini elle randevuya yazması (süre berber tarafından belirlenir). */
+/**
+ * Personelin kendi müşterisini elle randevuya yazması. Hızlı olsun diye yalnız hizmet ve saat gerekir:
+ * ilk boş saat kendiliğinden seçili gelir, müşteri adı/telefonu/not isteğe bağlı (ad boşsa sunucu "Müşteri" yazar).
+ */
 export function useManualAppointment(initialDate?: string, onDone?: () => void) {
   const { isOwner, session } = useSession();
   const { bump } = useBadge();
@@ -37,6 +40,7 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void) 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [note, setNote] = useState('');
+  const [customerOpen, setCustomerOpen] = useState(false);
   const [suggestions, setSuggestions] = useState<CustomerSummary[]>([]);
 
   // Owner için çalışan seçilmeden boş saat sorulamaz (hangi takvim?). Tek çalışan varsa otomatik seç.
@@ -88,7 +92,11 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void) 
     setSlotsError(false);
     panel
       .getFreeSlots(date, duration, staffId)
-      .then((l) => alive && setSlots(l))
+      .then((l) => {
+        if (!alive) return;
+        setSlots(l);
+        setSlot(l[0] ?? null); // ilk boş saat seçili gelsin: çoğu zaman tek dokunuşla eklenir
+      })
       .catch(() => {
         if (!alive) return;
         setSlots([]);
@@ -150,7 +158,6 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void) 
   async function submit() {
     if (staffId == null) return notify('Çalışan seçin', 'Randevunun hangi çalışana yazılacağını seçin.');
     if (serviceIds.length === 0) return notify('Hizmet seçin', 'En az bir hizmet seçmelisiniz.');
-    if (name.trim().length < 2) return notify('Müşteri adı', 'Müşterinin adını girin.');
     if (phone.trim() && !isValidPhone(phone)) return notify('Telefon', 'Telefon numarası geçersiz; boş bırakabilir veya düzeltebilirsiniz.');
     if (customOpen && !customValid) return notify('Saat', 'Saati 14:30 biçiminde yazın.');
     if (!chosenTime) return notify('Saat seçin', 'Listeden uygun bir saat seçin ya da "Başka saat" ile elle yazın.');
@@ -160,7 +167,7 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void) 
           staffId,
           serviceIds,
           startTime: `${date}T${chosenTime}:00`,
-          customerName: name.trim(),
+          customerName: name.trim() || null,
           customerPhone: phone.trim() || null,
           note: note.trim() || null,
           durationMinutes: duration,
@@ -216,6 +223,8 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void) 
     setPhone,
     note,
     setNote,
+    customerOpen,
+    setCustomerOpen,
     suggestions,
     pickCustomer,
     submit,

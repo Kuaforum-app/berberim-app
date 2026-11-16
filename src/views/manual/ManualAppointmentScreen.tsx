@@ -37,24 +37,7 @@ export function ManualAppointmentScreen() {
         </Section>
       ) : null}
 
-      <Section title="Müşteri">
-        <Field label="Ad soyad" value={vm.name} onChangeText={vm.setName} placeholder="Müşterinin adı" autoCapitalize="words" />
-        {vm.suggestions.length > 0 ? (
-          <View style={{ gap: 6 }}>
-            {vm.suggestions.map((c) => (
-              <Card key={c.phone + c.name} onPress={() => vm.pickCustomer(c)} style={{ padding: spacing.md }}>
-                <Text style={typography.subtitle}>{c.name}</Text>
-                <Text style={typography.caption}>
-                  {phoneText(c.phone)} · {c.visitCount} ziyaret
-                </Text>
-              </Card>
-            ))}
-          </View>
-        ) : null}
-        <PhoneField label="Telefon (isteğe bağlı)" value={vm.phone} onChangeText={vm.setPhone} />
-      </Section>
-
-      <Section title="Hizmetler">
+      <Section title="Hizmet">
         {vm.services.length === 0 ? (
           <Text style={typography.caption}>Önce Menü → Hizmetler bölümünden hizmet ekleyin.</Text>
         ) : (
@@ -143,7 +126,30 @@ export function ManualAppointmentScreen() {
         ) : null}
       </Section>
 
-      <Field label="Not (isteğe bağlı)" value={vm.note} onChangeText={vm.setNote} placeholder="Örn. sakal şekli" multiline />
+      {/* Müşteri bilgisi isteğe bağlı: kapıdan gelen müşteri için ad yazmadan eklenir */}
+      {vm.customerOpen ? (
+        <Section title="Müşteri (isteğe bağlı)">
+          <Field label="Ad soyad" value={vm.name} onChangeText={vm.setName} placeholder="Müşterinin adı" autoCapitalize="words" />
+          {vm.suggestions.length > 0 ? (
+            <View style={{ gap: 6 }}>
+              {vm.suggestions.map((c) => (
+                <Card key={c.phone + c.name} onPress={() => vm.pickCustomer(c)} style={{ padding: spacing.md }}>
+                  <Text style={typography.subtitle}>{c.name}</Text>
+                  <Text style={typography.caption}>
+                    {phoneText(c.phone)} · {c.visitCount} ziyaret
+                  </Text>
+                </Card>
+              ))}
+            </View>
+          ) : null}
+          <PhoneField label="Telefon (isteğe bağlı)" value={vm.phone} onChangeText={vm.setPhone} />
+          <Field label="Not (isteğe bağlı)" value={vm.note} onChangeText={vm.setNote} placeholder="Örn. sakal şekli" multiline />
+        </Section>
+      ) : (
+        <View style={{ flexDirection: 'row' }}>
+          <Chip label="+ Müşteri adı / telefon / not ekle" onPress={() => vm.setCustomerOpen(true)} />
+        </View>
+      )}
     </Screen>
   );
 }

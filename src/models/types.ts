@@ -241,7 +241,8 @@ export interface ManualAppointmentPayload {
   staffId: number | null;
   serviceIds: number[];
   startTime: string;
-  customerName: string;
+  /** Boşsa sunucu "Müşteri" yazar (hızlı kayıt). */
+  customerName: string | null;
   customerPhone: string | null;
   note: string | null;
   durationMinutes: number;
