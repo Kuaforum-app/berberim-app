@@ -8,6 +8,7 @@ import { mapsLink } from '../core/location';
 import { radius, spacing } from '../core/theme';
 import type { useBusinessEditor } from '../viewmodels/useBusinessEditor';
 import { HoursPicker } from './HoursPicker';
+import { KindPicker } from './KindPicker';
 import { PhoneField } from './PhoneField';
 import { Button, Chip, Field, SectionTitle } from './ui';
 
@@ -20,6 +21,12 @@ export function BusinessInfoFields({ vm }: { vm: ReturnType<typeof useBusinessEd
   return (
     <>
       <Field label="İşletme adı" value={f.name} onChangeText={(v) => vm.set('name', v)} />
+      <KindPicker
+        category={f.category}
+        audience={f.audience}
+        onCategory={(v) => vm.set('category', v)}
+        onAudience={(v) => vm.set('audience', v)}
+      />
       <PhoneField label="Telefon" value={f.phoneNumber} onChangeText={(v) => vm.set('phoneNumber', v)} landline hint="Cep ya da işletme telefonu; müşteri buradan arar." />
       <Field label="Adres" value={f.address} onChangeText={(v) => vm.set('address', v)} multiline />
       <LocationBox vm={vm} />

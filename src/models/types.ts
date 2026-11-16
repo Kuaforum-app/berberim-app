@@ -156,6 +156,10 @@ export interface StaffProfile {
   };
 }
 
+/** İşletme türü ve kitlesi (web'deki "Randevu al" filtreleri). */
+export type BusinessCategory = 'KUAFOR' | 'GUZELLIK' | 'MASAJ_SPA';
+export type BusinessAudience = 'KADIN' | 'ERKEK' | 'KARMA';
+
 export interface Business {
   id: number;
   name: string;
@@ -170,6 +174,8 @@ export interface Business {
   instagramUrl: string | null;
   latitude: number | null;
   longitude: number | null;
+  category: BusinessCategory | null;
+  audience: BusinessAudience | null;
   galleryImages: string[];
   videos: string[];
   workStartTime: string;
@@ -217,6 +223,8 @@ export interface SocialRegisterPayload {
   businessName: string;
   fullName: string;
   phoneNumber: string;
+  category: BusinessCategory;
+  audience: BusinessAudience;
 }
 
 export interface RegisterBusinessPayload {
@@ -225,6 +233,8 @@ export interface RegisterBusinessPayload {
   email: string;
   password: string;
   phoneNumber: string;
+  category: BusinessCategory;
+  audience: BusinessAudience;
 }
 
 export interface ManualAppointmentPayload {
@@ -268,6 +278,8 @@ export interface UpdateBusinessPayload {
   closedDays?: number[];
   latitude?: number;
   longitude?: number;
+  category?: BusinessCategory;
+  audience?: BusinessAudience;
 }
 
 export interface UpdateMyProfilePayload {

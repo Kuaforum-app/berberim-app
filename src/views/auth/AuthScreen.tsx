@@ -5,6 +5,7 @@ import { Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccountList } from '../../components/AccountList';
+import { KindPicker } from '../../components/KindPicker';
 import { PasswordField } from '../../components/PasswordField';
 import { PhoneField } from '../../components/PhoneField';
 import { Button, Field } from '../../components/ui';
@@ -71,6 +72,14 @@ export function AuthScreen() {
         {register ? (
           <>
             <Field label="İşletme adı" value={vm.fields.businessName} onChangeText={vm.set('businessName')} error={vm.errors.businessName} placeholder="Örn. Işıltı Güzellik Salonu" autoCapitalize="words" />
+            <KindPicker
+              category={vm.category}
+              audience={vm.audience}
+              onCategory={vm.pickCategory}
+              onAudience={vm.pickAudience}
+              categoryError={vm.errors.category}
+              audienceError={vm.errors.audience}
+            />
             <Field label="Ad soyad" value={vm.fields.fullName} onChangeText={vm.set('fullName')} error={vm.errors.fullName} placeholder="Örn. Ahmet Yılmaz" autoCapitalize="words" />
             <PhoneField label="Cep telefonu" value={vm.fields.phone} onChangeText={vm.set('phone')} error={vm.errors.phone} />
           </>

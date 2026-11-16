@@ -6,7 +6,7 @@ import { isValidPhone } from '../core/format';
 import { checkPassword } from '../core/password';
 import { SocialCancelled, appleSignIn, googleSignIn } from '../core/socialAuth';
 import { useSession } from '../context/SessionContext';
-import type { SocialProvider } from '../models/types';
+import type { BusinessAudience, BusinessCategory, SocialProvider } from '../models/types';
 import * as authService from '../services/authService';
 
 export type AuthMode = 'login' | 'register';
@@ -18,6 +18,8 @@ export interface AuthFields {
   email: string;
   password: string;
 }
+
+type ErrorKey = keyof AuthFields | 'category' | 'audience';
 
 /** Google / Apple ile gelen ama henüz hesabı olmayan kişi: kayıt için işletme adı ve telefon sorulur. */
 export interface PendingSocial {
@@ -31,7 +33,10 @@ export function useAuthForm() {
   const { signIn, register, signInWith } = useSession();
   const [mode, setMode] = useState<AuthMode>('login');
   const [fields, setFields] = useState<AuthFields>({ businessName: '', fullName: '', phone: '', email: '', password: '' });
-  const [errors, setErrors] = useState<Partial<Record<keyof AuthFields, string>>>({});
+  const [errors, setErrors] = useState<Partial<Record<ErrorKey, string>>>({});
+  // İşletme türü ve kitlesi: web'deki "Randevu al" listesi bunlara göre süzer; kayıtta zorunlu.
+  const [category, setCategory] = useState<BusinessCategory | null>(null);
+  const [audience, setAudience] = useState<BusinessAudience | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [socialBusy, setSocialBusy] = useState<SocialProvider | null>(null);
@@ -42,6 +47,15 @@ export function useAuthForm() {
     setErrors((e) => ({ ...e, [key]: undefined }));
   };
 
+  const pickCategory = (v: BusinessCategory) => {
+    setCategory(v);
+    setErrors((e) => ({ ...e, category: undefined }));
+  };
+  const pickAudience = (v: BusinessAudience) => {
+    setAudience(v);
+    setErrors((e) => ({ ...e, audience: undefined }));
+  };
+
   const switchMode = (m: AuthMode) => {
     setMode(m);
     setErrors({});
@@ -49,7 +63,7 @@ export function useAuthForm() {
   };
 
   function validate(): boolean {
-    const e: Partial<Record<keyof AuthFields, string>> = {};
+    const e: Partial<Record<ErrorKey, string>> = {};
     const registering = social !== null || mode === 'register';
     if (!social) {
       if (!/^\S+@\S+\.\S+$/.test(fields.email.trim())) e.email = 'Geçerli bir e-posta girin.';
@@ -62,6 +76,8 @@ export function useAuthForm() {
       if (fields.businessName.trim().length < 2) e.businessName = 'İşletme adını girin.';
       if (fields.fullName.trim().length < 2) e.fullName = 'Adınızı ve soyadınızı girin.';
       if (!isValidPhone(fields.phone)) e.phone = 'Geçerli bir cep telefonu gir (ör. 553 180 41 87).';
+      if (!category) e.category = 'İşletme türünü seç.';
+      if (!audience) e.audience = 'Kime hizmet verdiğini seç.';
     }
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -70,7 +86,7 @@ export function useAuthForm() {
   function showError(err: unknown) {
     if (err instanceof ApiError && err.fieldErrors) {
       const map: Record<string, keyof AuthFields> = { email: 'email', password: 'password', businessName: 'businessName', fullName: 'fullName', phoneNumber: 'phone' };
-      const next: Partial<Record<keyof AuthFields, string>> = {};
+      const next: Partial<Record<ErrorKey, string>> = {};
       for (const [k, v] of Object.entries(err.fieldErrors)) if (map[k]) next[map[k]] = v;
       setErrors(next);
     }
@@ -90,6 +106,8 @@ export function useAuthForm() {
             businessName: fields.businessName.trim(),
             fullName: fields.fullName.trim(),
             phoneNumber: fields.phone.trim(),
+            category: category!,
+            audience: audience!,
           }),
         );
       } else if (mode === 'login') {
@@ -101,6 +119,8 @@ export function useAuthForm() {
           email: fields.email.trim(),
           password: fields.password,
           phoneNumber: fields.phone.trim(),
+          category: category!,
+          audience: audience!,
         });
       }
     } catch (err) {
@@ -141,5 +161,5 @@ export function useAuthForm() {
     setFormError(null);
   }
 
-  return { mode, switchMode, fields, set, errors, formError, busy, submit, social, socialBusy, startSocial, cancelSocial };
+  return { mode, switchMode, fields, set, errors, formError, busy, submit, social, socialBusy, startSocial, cancelSocial, category, audience, pickCategory, pickAudience };
 }

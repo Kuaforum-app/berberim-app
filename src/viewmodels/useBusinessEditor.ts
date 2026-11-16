@@ -6,7 +6,7 @@ import { confirm, notify } from '../core/dialog';
 import { isValidPhoneValue } from '../core/phone';
 import { getCurrentLocation } from '../core/location';
 import { toast } from '../core/toast';
-import type { Business } from '../models/types';
+import type { Business, BusinessAudience, BusinessCategory } from '../models/types';
 import { pickMedia } from '../services/mediaPicker';
 import * as owner from '../services/ownerService';
 import * as panel from '../services/panelService';
@@ -24,6 +24,8 @@ interface Form {
   closedDays: number[];
   latitude: number | null;
   longitude: number | null;
+  category: BusinessCategory | null;
+  audience: BusinessAudience | null;
 }
 
 const toForm = (b: Business): Form => ({
@@ -37,6 +39,8 @@ const toForm = (b: Business): Form => ({
   closedDays: b.closedDays,
   latitude: b.latitude,
   longitude: b.longitude,
+  category: b.category ?? null,
+  audience: b.audience ?? null,
 });
 
 /** İşletme profili: bilgiler, çalışma saatleri, logo/kapak ve galeri/video yönetimi. */
@@ -99,6 +103,8 @@ export function useBusinessEditor() {
           workEndTime: `${form.workEndTime}:00`,
           closedDays: form.closedDays,
           ...(form.latitude != null && form.longitude != null ? { latitude: form.latitude, longitude: form.longitude } : {}),
+          ...(form.category ? { category: form.category } : {}),
+          ...(form.audience ? { audience: form.audience } : {}),
         }),
       'Kaydedilemedi',
     );
