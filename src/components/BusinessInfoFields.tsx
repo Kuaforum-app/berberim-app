@@ -13,7 +13,7 @@ import { Button, Chip, Field, SectionTitle } from './ui';
 
 /** İşletme bilgileri ve çalışma saatleri formu. İşletme profili düzenleme ve kurulum sihirbazı kullanır. */
 export function BusinessInfoFields({ vm }: { vm: ReturnType<typeof useBusinessEditor> }) {
-  const { colors, typography } = useTheme();
+  const { typography } = useTheme();
   const s = useStyles();
   const f = vm.form;
   if (!f) return null;

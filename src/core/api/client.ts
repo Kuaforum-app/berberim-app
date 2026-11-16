@@ -192,7 +192,7 @@ export async function request<T>(method: Method, path: string, options: RequestO
         } finally {
           clearTimeout(retryTimer);
         }
-      } catch (refreshErr) {
+      } catch {
         // Refresh de başarısız: oturumu sonlandır
         unauthorizedHandler?.();
         throw new ApiError('Oturumunuz sona erdi, lütfen tekrar giriş yapın.', 401);

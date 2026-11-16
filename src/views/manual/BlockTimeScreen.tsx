@@ -5,12 +5,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, Chip, Field, Sheet } from '../../components/ui';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { dayLong, dayNumber, dayShort } from '../../core/format';
-import { radius, spacing } from '../../core/theme';
+import { spacing } from '../../core/theme';
 import { useBlockTime, SURELER } from '../../viewmodels/useBlockTime';
 
 const ADIMLAR = ['gun', 'saat', 'sure'] as const;
 
-export function BlockTimeSheet({ visible, date, onClose, onDone }: { visible: boolean; date?: string; onClose: () => void; onDone?: () => void }) {
+export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; date?: string; onClose: () => void; onDone?: () => void }) {
   const { colors, typography } = useTheme();
   const vm = useBlockTime(date, onClose);
   const s = useStyles();
@@ -228,7 +228,7 @@ export function BlockTimeSheet({ visible, date, onClose, onDone }: { visible: bo
   );
 }
 
-const useStyles = makeStyles((colors, { typography, shadow, scheme }) => ({
+const useStyles = makeStyles((colors, { shadow }) => ({
   stepIndicator: {
     flexDirection: 'row',
     justifyContent: 'space-between',

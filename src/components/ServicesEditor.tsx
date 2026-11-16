@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 
-import { makeStyles, useTheme } from '../context/ThemeContext';
+import { useTheme } from '../context/ThemeContext';
 import { minutesText, money } from '../core/format';
 import type { useServices } from '../viewmodels/useServices';
 import { Button, Card, Chip, Empty, Field, Sheet, Switcher } from './ui';

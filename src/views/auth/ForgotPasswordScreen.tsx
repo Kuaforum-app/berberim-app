@@ -73,6 +73,6 @@ export function ForgotPasswordScreen() {
   );
 }
 
-const useStyles = makeStyles((colors: Palette, { typography }) => ({
+const useStyles = makeStyles(() => ({
   code: { fontSize: 24, letterSpacing: 8, fontWeight: '700', textAlign: 'center' },
 }));

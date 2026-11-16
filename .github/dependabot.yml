@@ -1,0 +1,8 @@
+version: 2
+updates:
+  # Yalniz GitHub Actions surumleri. npm paketleri elle ve toplu guncellenir
+  # (Expo / React surumleri birbirine bagli; tek tek PR karmasa yaratir).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { makeStyles, useTheme } from '../context/ThemeContext';
+import { useTheme } from '../context/ThemeContext';
 import { hm, minutesText, money, shiftTime, relativeDay } from '../core/format';
 import type { ApprovalFlow } from '../viewmodels/useApprovalFlow';
 import { Button, Chip, DurationStepper, Field, Sheet } from './ui';

@@ -264,7 +264,6 @@ function NextCard({
   data,
   zaman,
   isOwner,
-  isPending,
   primaryLabel,
   secondaryLabel,
   onPrimary,
@@ -373,7 +372,7 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   );
 }
 
-const useStyles = makeStyles((colors, { typography }) => ({
+const useStyles = makeStyles((colors) => ({
   banner: { flexDirection: 'row', gap: 8, alignItems: 'center', padding: spacing.md, borderRadius: radius.md },
   statValue: { fontSize: 22, fontFamily: fonts.display, color: colors.ink },
   topContainer: {

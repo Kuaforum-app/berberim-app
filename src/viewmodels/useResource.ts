@@ -26,7 +26,7 @@ export interface Resource<T> {
  * o scope'u dinleyen sekme(ler) istek atar; diğer scope'lar etkilenmez.
  */
 export function useResource<T>(loader: () => Promise<T>, deps: unknown[] = [], scope: BadgeScope = 'appointments'): Resource<T> {
-  const { versions, getVersion } = useBadge();
+  const { getVersion } = useBadge();
   const version = getVersion(scope);
   const focused = useIsFocused();
   // Odak durumunu effect bağımlılığına sokmadan okumak için (odak değişimi ayrıca yükleme tetiklemesin).
