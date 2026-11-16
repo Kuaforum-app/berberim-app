@@ -5,6 +5,7 @@ import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { ToastHost } from './src/components/Toast';
 import { BadgeProvider } from './src/context/BadgeContext';
 import { SessionProvider } from './src/context/SessionContext';
@@ -59,15 +60,17 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <ThemeProvider>
-        <SessionProvider>
-          <BadgeProvider>
-            <RootNavigator />
-            <ToastHost />
-            <ThemedStatusBar />
-          </BadgeProvider>
-        </SessionProvider>
-      </ThemeProvider>
+      <ErrorBoundary>
+        <ThemeProvider>
+          <SessionProvider>
+            <BadgeProvider>
+              <RootNavigator />
+              <ToastHost />
+              <ThemedStatusBar />
+            </BadgeProvider>
+          </SessionProvider>
+        </ThemeProvider>
+      </ErrorBoundary>
     </SafeAreaProvider>
   );
 }
