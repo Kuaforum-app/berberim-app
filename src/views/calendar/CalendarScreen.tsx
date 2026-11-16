@@ -12,10 +12,9 @@ import { useBadge } from '../../context/BadgeContext';
 import { dayLong, dayNumber, dayShort, hm, relativeDay, todayIso } from '../../core/format';
 import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
-import * as panel from '../../services/panelService';
 import { useAppointmentActions } from '../../viewmodels/useAppointmentActions';
 import { useCalendar } from '../../viewmodels/useCalendar';
-import { useResource } from '../../viewmodels/useResource';
+import { useStaffList } from '../../viewmodels/useStaffList';
 import type { TimeBlock } from '../../models/types';
 
 export function CalendarScreen() {
@@ -29,7 +28,7 @@ export function CalendarScreen() {
   const calReload = cal.silentReload;
   useFocusEffect(useCallback(() => void calReload(), [calReload]));
   const act = useAppointmentActions();
-  const staff = useResource(() => (isOwner ? panel.getStaff() : Promise.resolve([])), [isOwner]);
+  const staff = useStaffList();
 
   const [editing, setEditing] = useState<TimeBlock | null>(null);
   const [blockOpen, setBlockOpen] = useState(false);
@@ -81,10 +80,10 @@ export function CalendarScreen() {
             );
           })}
         </ScrollView>
-        {isOwner && staff.data && staff.data.length > 1 ? (
+        {isOwner && staff.length > 1 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: spacing.lg, gap: 8, paddingBottom: spacing.md }}>
             <Chip label="Herkes" selected={cal.staffId === null} onPress={() => cal.setStaffId(null)} />
-            {staff.data.map((st) => (
+            {staff.map((st) => (
               <Chip key={st.id} label={st.fullName} selected={cal.staffId === st.id} onPress={() => cal.setStaffId(st.id)} />
             ))}
           </ScrollView>

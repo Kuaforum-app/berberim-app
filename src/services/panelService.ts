@@ -11,6 +11,7 @@ import type {
   Service,
   StaffBrief,
   StaffProfile,
+  Stats,
   TimeBlock,
   UpdateMyProfilePayload,
 } from '../models/types';
@@ -93,3 +94,7 @@ export const getStaff = (): Promise<StaffBrief[]> => request('GET', '/api/panel/
 export const deleteAccount = (password: string): Promise<void> =>
   request('POST', '/api/panel/me/delete-account', { body: { password } });
 
+/** `to` gönderilmez: sunucu bugünü kullanır. */
+export function getStats(from: string, staffId: number | null): Promise<Stats> {
+  return request<Stats>('GET', `/api/panel/stats?from=${from}${staffId != null ? `&staffId=${staffId}` : ''}`);
+}

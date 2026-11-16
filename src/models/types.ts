@@ -342,3 +342,39 @@ export interface JoinPayload {
   password: string;
   phoneNumber?: string;
 }
+
+/** GET /api/panel/stats */
+export interface StatsTotals {
+  completedCount: number;
+  noShowCount: number;
+  canceledCount: number;
+  rejectedCount: number;
+  revenue: number;
+  noShowPercent: number;
+}
+export interface StatsMonth {
+  month: string;
+  completedCount: number;
+  noShowCount: number;
+  revenue: number;
+}
+export interface StatsStaff {
+  staffId: number;
+  fullName: string;
+  completedCount: number;
+  noShowCount: number;
+  revenue: number;
+}
+export interface StatsService {
+  serviceId: number;
+  name: string;
+  count: number;
+}
+export interface Stats {
+  from: string;
+  to: string;
+  totals: StatsTotals;
+  months: StatsMonth[];
+  staff: StatsStaff[];
+  topServices: StatsService[];
+}

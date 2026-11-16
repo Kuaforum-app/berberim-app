@@ -1,18 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
+import React from 'react';
 import { Text, View } from 'react-native';
 
 import { PasswordField } from '../../components/PasswordField';
 import { Button, Field, Screen } from '../../components/ui';
-import { useSession } from '../../context/SessionContext';
-import { confirm } from '../../core/dialog';
 import { radius, spacing } from '../../core/theme';
-import { toast } from '../../core/toast';
-import * as panel from '../../services/panelService';
+import { CONFIRM_WORD, useDeleteAccount } from '../../viewmodels/useDeleteAccount';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
-
-
-const CONFIRM_WORD = 'SİL';
 
 /**
  * Hesap silme (Google Play / App Store ve KVKK gereği uygulama içinden yapılabilmeli).
@@ -21,33 +15,7 @@ const CONFIRM_WORD = 'SİL';
 export function DeleteAccountScreen() {
   const { colors, typography } = useTheme();
   const s = useStyles();
-  const { session, isOwner, signOut } = useSession();
-  const [password, setPassword] = useState('');
-  const [word, setWord] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | undefined>();
-
-  const ready = password.length > 0 && (!isOwner || word.trim().toLocaleUpperCase('tr-TR') === CONFIRM_WORD);
-
-  const remove = async () => {
-    const ok = await confirm(
-      'Emin misin?',
-      isOwner ? `${session?.businessName ?? 'İşletmen'} ve bütün verileri kalıcı olarak silinecek. Bu işlem geri alınamaz.` : 'Hesabın kalıcı olarak silinecek. Bu işlem geri alınamaz.',
-      'Kalıcı olarak sil',
-      true,
-    );
-    if (!ok) return;
-    setBusy(true);
-    setError(undefined);
-    try {
-      await panel.deleteAccount(password);
-      await signOut();
-      toast(isOwner ? 'İşletmen ve hesabın silindi' : 'Hesabın silindi');
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Hesap silinemedi');
-      setBusy(false);
-    }
-  };
+  const { isOwner, password, setPassword, word, setWord, busy, error, ready, remove } = useDeleteAccount();
 
   const lost = isOwner
     ? [

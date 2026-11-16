@@ -1,55 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Card, Empty, ErrorView, Loading, Screen, SectionTitle } from '../../components/ui';
-import { request } from '../../core/api/client';
 import { money } from '../../core/format';
 import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
-import { useSession } from '../../context/SessionContext';
-import { getStaff } from '../../services/panelService';
-import { useResource } from '../../viewmodels/useResource';
-import type { StaffBrief } from '../../models/types';
-
-interface StatsTotals {
-  completedCount: number;
-  noShowCount: number;
-  canceledCount: number;
-  rejectedCount: number;
-  revenue: number;
-  noShowPercent: number;
-}
-interface StatsMonth {
-  month: string;
-  completedCount: number;
-  noShowCount: number;
-  revenue: number;
-}
-interface StatsStaff {
-  staffId: number;
-  fullName: string;
-  completedCount: number;
-  noShowCount: number;
-  revenue: number;
-}
-interface StatsService {
-  serviceId: number;
-  name: string;
-  count: number;
-}
-interface Stats {
-  from: string;
-  to: string;
-  totals: StatsTotals;
-  months: StatsMonth[];
-  staff: StatsStaff[];
-  topServices: StatsService[];
-}
-
-/** `to` gönderilmez: sunucu bugünü kullanır. */
-function getStats(from: string, staffId: number | null): Promise<Stats> {
-  return request<Stats>('GET', `/api/panel/stats?from=${from}${staffId != null ? `&staffId=${staffId}` : ''}`);
-}
+import { DONEMLER, useStats } from '../../viewmodels/useStats';
 
 const AY_ADLARI = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
@@ -59,48 +15,12 @@ function ayEtiketi(month: string): string {
   return AY_ADLARI[m - 1] ? `${AY_ADLARI[m - 1]} ${y}` : month;
 }
 
-const DONEMLER = [
-  { key: 'ay3', label: 'Son 3 ay' },
-  { key: 'ay6', label: 'Son 6 ay' },
-  { key: 'yil', label: 'Bu yıl' }
-] as const;
-
-type Donem = (typeof DONEMLER)[number]['key'];
-
-/** Seçili dönemin başlangıç tarihi, 'YYYY-MM-DD'. */
-function donemBasi(donem: Donem): string {
-  const now = new Date();
-  const d =
-    donem === 'yil'
-      ? new Date(now.getFullYear(), 0, 1)
-      : new Date(now.getFullYear(), now.getMonth() - (donem === 'ay3' ? 2 : 5), 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
 /** Geçmiş randevuların özeti: toplamlar, aylara göre ciro, ekip ve en çok yapılan hizmetler. */
 export function StatsScreen() {
   const { colors, typography } = useTheme();
   const s = useStyles();
-  const { isOwner } = useSession();
-  const [donem, setDonem] = useState<Donem>('ay6');
-  const [staffId, setStaffId] = useState<number | null>(null);
-  const [ekip, setEkip] = useState<StaffBrief[]>([]);
-  const from = donemBasi(donem);
-  const res = useResource(() => getStats(from, isOwner ? staffId : null), [from, staffId, isOwner]);
-
-  // Personel filtresi yalnız sahip için; liste gelmezse filtre hiç çizilmez.
-  useEffect(() => {
-    if (!isOwner) return;
-    let iptal = false;
-    getStaff()
-      .then((list) => {
-        if (!iptal) setEkip(list);
-      })
-      .catch(() => {});
-    return () => {
-      iptal = true;
-    };
-  }, [isOwner]);
+  const res = useStats();
+  const { donem, setDonem, staffId, setStaffId, ekip, isOwner } = res;
 
   const secici = (
     <View style={s.head}>

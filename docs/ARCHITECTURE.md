@@ -16,7 +16,6 @@ ALTYAPI     src/core, src/context        HTTP istemcisi, depolama, tema, oturum,
 Kurallar:
 
 1. **Ekran servis ya da `request` çağırmaz;** kendi `use...` hook'unu kullanır.
-   Bilinen istisnalar (ViewModel'e taşınacak): `CalendarScreen`, `DeleteAccountScreen`, `StatsScreen`.
    `mediaUrl` / `authHeader` gibi saf yardımcılar ekrandan kullanılabilir.
 2. **ViewModel JSX yazmaz.** Durum ve eylem döner.
 3. **Tüm HTTP `src/core/api/client.ts` üzerinden geçer:** jeton ekleme, süresi dolunca
