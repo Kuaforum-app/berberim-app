@@ -5,7 +5,7 @@ export function login(email: string, password: string): Promise<AuthResponse> {
   return request('POST', '/api/auth/login', { auth: false, body: { email: email.trim(), password } });
 }
 
-/** "İşletme hesabıyla kaydol": işletme + sahip hesabı açılır, 14 günlük deneme başlar, giriş yapılmış döner. */
+/** "İşletme hesabıyla kaydol": işletme + sahip hesabı açılır, 30 günlük (1 ay) deneme başlar, giriş yapılmış döner. */
 export function registerBusiness(payload: RegisterBusinessPayload): Promise<AuthResponse> {
   return request('POST', '/api/auth/register-business', { auth: false, body: { ...payload, email: payload.email.trim() } });
 }

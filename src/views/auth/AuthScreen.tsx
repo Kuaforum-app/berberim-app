@@ -47,7 +47,7 @@ export function AuthScreen() {
           <Text style={[typography.body, { color: colors.muted }]}>
             {social
               ? `${social.provider === 'APPLE' ? 'Apple' : 'Google'} hesabınla${social.email ? ` (${social.email})` : ''} kaydoluyorsun. İşletme bilgilerini tamamla; şifre gerekmez.`
-              : register ? 'İşletmeni kaydet, 14 gün ücretsiz dene. Müşterilerin QR ile randevu isteği göndersin.' : 'İşletme hesabınla giriş yap, randevularını yönet.'}
+              : register ? 'İşletmeni kaydet, 1 ay ücretsiz dene. Müşterilerin QR ile randevu isteği göndersin.' : 'İşletme hesabınla giriş yap, randevularını yönet.'}
           </Text>
         </View>
 
