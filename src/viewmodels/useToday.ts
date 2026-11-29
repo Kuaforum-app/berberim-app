@@ -11,8 +11,10 @@ export function useToday() {
   const { isOwner } = useSession();
   const { setPending } = useBadge();
   const res = useResource(() => (isOwner ? owner.getOwnerDashboard() : panel.getDashboard()), [isOwner]);
+  // Gün şeridinde kapalı günler (1 = Pzt … 7 = Paz). Personel işletme bilgisini okuyamaz: boş kalır.
+  const biz = useResource(() => (isOwner ? owner.getBusiness().then((b) => b.closedDays) : Promise.resolve([] as number[])), [isOwner], 'staff');
   useEffect(() => {
     if (res.data) setPending(res.data.pendingCount);
   }, [res.data, setPending]);
-  return res;
+  return { ...res, closedDays: biz.data ?? [] };
 }

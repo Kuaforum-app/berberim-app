@@ -57,7 +57,7 @@ export function TodayScreen() {
   const s = useStyles();
   const nav = useNavigation<any>();
   const { session, isOwner } = useSession();
-  const { data, loading, error, reload, refresh, refreshing, silentReload } = useToday();
+  const { data, loading, error, reload, refresh, refreshing, silentReload, closedDays } = useToday();
   const flow = useApprovalFlow();
   const act = useAppointmentActions();
   const early = useEarlyClose(() => void silentReload());
@@ -108,16 +108,19 @@ export function TodayScreen() {
         <View style={s.week}>
           {nextDays(today).map((d) => {
             const on = d === today;
+            const dow = new Date(`${d}T12:00:00`).getDay() || 7; // 1 = Pzt … 7 = Paz
+            const closed = closedDays.includes(dow);
             return (
               <Pressable
                 key={d}
                 accessibilityRole="button"
-                accessibilityLabel={on ? 'Bugün' : `${dayShort(d)} ${dayNumber(d)}, takvimde aç`}
+                accessibilityLabel={`${on ? 'Bugün' : `${dayShort(d)} ${dayNumber(d)}`}${closed ? ', kapalı gün' : ''}${on ? '' : ', takvimde aç'}`}
                 onPress={() => (on ? undefined : nav.navigate('Calendar', { date: d }))}
-                style={[s.day, on && s.dayOn]}
+                style={[s.day, closed && { backgroundColor: colors.dangerSoft }, on && (closed ? { backgroundColor: colors.danger } : s.dayOn)]}
               >
-                <Text style={[s.dayName, on && { color: colors.onBrand, opacity: 0.8 }]}>{dayShort(d)}</Text>
-                <Text style={[s.dayNum, on && { color: colors.onBrand }]}>{dayNumber(d)}</Text>
+                <Text style={[s.dayName, closed && { color: colors.danger }, on && { color: colors.onBrand, opacity: 0.85 }]}>{dayShort(d)}</Text>
+                <Text style={[s.dayNum, closed && { color: colors.danger }, on && { color: colors.onBrand }]}>{dayNumber(d)}</Text>
+                {closed ? <Text style={[s.dayClosed, { color: on ? colors.onBrand : colors.danger }]}>kapalı</Text> : null}
               </Pressable>
             );
           })}
@@ -302,6 +305,7 @@ const useStyles = makeStyles((colors) => ({
   dayOn: { backgroundColor: colors.green },
   dayName: { fontSize: 11, fontWeight: '600', color: colors.muted },
   dayNum: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  dayClosed: { fontSize: 9, fontWeight: '700', marginTop: -2 },
   stats: { flexDirection: 'row', borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border, paddingVertical: spacing.md },
   stat: { flex: 1, paddingHorizontal: spacing.md, gap: 1 },
   statDivider: { borderRightWidth: 1, borderRightColor: colors.border },
