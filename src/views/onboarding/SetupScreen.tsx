@@ -189,7 +189,6 @@ export function SetupScreen() {
         {current.key === 'services' ? (
           <>
             <ServicesEditor vm={services} suggestions />
-            <Button label="Hizmet ekle" icon="add" variant="secondary" onPress={services.openNew} />
           </>
         ) : null}
 

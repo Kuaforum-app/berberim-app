@@ -60,7 +60,6 @@ export function BusinessProfileScreen() {
       <SectionTitle title="Hizmetler ve fiyatlar" />
       <Text style={typography.caption}>Hizmete dokunup fiyatını değiştirebilirsin. Bu değişiklikler anında kaydedilir.</Text>
       {services.loading && !services.data ? <Loading /> : <ServicesEditor vm={services} />}
-      <Button label="Hizmet ekle" icon="add" variant="secondary" onPress={services.openNew} />
 
       <Pressable accessibilityRole="button" onPress={() => nav.navigate('Staff')} style={({ pressed }) => [s.previewLink, pressed && { opacity: 0.85 }]}>
         <Ionicons name="people-outline" size={20} color={colors.green} />

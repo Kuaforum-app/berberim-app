@@ -13,7 +13,7 @@ export function ServicesScreen() {
   if (vm.error && !vm.data) return <ErrorView message={vm.error} onRetry={vm.reload} />;
 
   return (
-    <Screen refreshing={vm.refreshing} onRefresh={vm.refresh} footer={<Button label="Hizmet ekle" icon="add" onPress={vm.openNew} />}>
+    <Screen refreshing={vm.refreshing} onRefresh={vm.refresh} footer={<Button label="Tek işlem ekle" icon="add" onPress={vm.openNew} />}>
       <Text style={typography.caption}>Müşteriler bu listeden seçim yapar. Süre sadece tahmindir; asıl süreyi onay sırasında sen belirlersin.</Text>
       <ServicesEditor vm={vm} />
     </Screen>
