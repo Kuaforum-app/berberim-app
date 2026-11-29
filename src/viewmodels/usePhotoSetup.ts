@@ -41,19 +41,6 @@ export function usePhotoSetup() {
     }
   }
 
-  async function pickCover() {
-    const [file] = await pickMedia({ aspect: [16, 9] });
-    if (!file) return;
-    const b = await run(async () => {
-      const up = await panel.uploadFile(file);
-      return owner.updateBusiness({ coverImageUrl: up.url });
-    }, 'Fotoğraf yüklenemedi');
-    if (b) {
-      apply({ b });
-      toast('Kapak fotoğrafı eklendi');
-    }
-  }
-
   async function addWorks() {
     const files = await pickMedia({ multiple: true, video: true });
     if (files.length === 0) return;
@@ -76,11 +63,9 @@ export function usePhotoSetup() {
     busy,
     business: b ?? null,
     hasProfile: !!b?.avatarUrl,
-    hasCover: !!b?.coverImageUrl,
     works: b?.galleryImages ?? [],
     videos: b?.videos ?? [],
     pickProfile,
-    pickCover,
     addWorks,
     removeWork,
   };

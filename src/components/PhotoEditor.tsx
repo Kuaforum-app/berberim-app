@@ -22,7 +22,7 @@ export function PhotoEditor({ vm }: { vm: ReturnType<typeof usePhotoSetup> }) {
   );
 }
 
-/** Canlı önizleme + 1) profil fotoğrafı 2) kapak fotoğrafı. */
+/** Canlı önizleme + profil fotoğrafı (kapak fotoğrafı kaldırıldı; üst şerit işletme rengiyle düz). */
 export function CoverAvatarEditor({ vm }: { vm: ReturnType<typeof usePhotoSetup> }) {
   const { colors, typography } = useTheme();
   const s = useStyles();
@@ -35,14 +35,9 @@ export function CoverAvatarEditor({ vm }: { vm: ReturnType<typeof usePhotoSetup>
       {/* Canlı önizleme: kapağa ve yuvarlak fotoğrafa dokunarak da seçilebilir */}
       <FadeIn>
         <View style={s.preview}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Kapak fotoğrafı seç" onPress={vm.pickCover} style={[s.cover, { backgroundColor: b.coverColor ?? colors.ink }]}>
-            {cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : (
-              <View style={s.coverEmpty}>
-                <Ionicons name="image-outline" size={22} color={colors.accent} />
-                <Text style={{ color: colors.accent, fontWeight: '700' }}>Kapak fotoğrafı</Text>
-              </View>
-            )}
-          </Pressable>
+          <View style={[s.cover, { backgroundColor: b.coverColor ?? colors.soft }]}>
+            {cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+          </View>
           <Pressable accessibilityRole="button" accessibilityLabel="Profil fotoğrafı seç" onPress={vm.pickProfile} style={s.avatarRing}>
             {avatar ? <Image source={{ uri: avatar }} style={s.avatar} /> : (
               <View style={[s.avatar, s.avatarEmpty]}>
@@ -62,36 +57,20 @@ export function CoverAvatarEditor({ vm }: { vm: ReturnType<typeof usePhotoSetup>
         </View>
       ) : null}
 
-      {/* Profil ve kapak yan yana */}
       <FadeIn delay={80}>
-        <View style={s.pair}>
-          <PhotoTile
-            done={vm.hasProfile}
-            title="Profil fotoğrafı"
-            text="Logon ya da senin fotoğrafın; yuvarlak görünür."
-            onPress={vm.pickProfile}
-            thumb={
-              avatar ? <Image source={{ uri: avatar }} style={s.miniAvatar} /> : (
-                <View style={[s.miniAvatar, s.avatarEmpty]}>
-                  <Ionicons name="person-outline" size={22} color={colors.green} />
-                </View>
-              )
-            }
-          />
-          <PhotoTile
-            done={vm.hasCover}
-            title="Kapak fotoğrafı"
-            text="İşletmenin içi ya da vitrini; yatay seç."
-            onPress={vm.pickCover}
-            thumb={
-              cover ? <Image source={{ uri: cover }} style={s.miniCover} resizeMode="cover" /> : (
-                <View style={[s.miniCover, s.avatarEmpty]}>
-                  <Ionicons name="image-outline" size={22} color={colors.green} />
-                </View>
-              )
-            }
-          />
-        </View>
+        <PhotoTile
+          done={vm.hasProfile}
+          title="Profil fotoğrafı"
+          text="Logon ya da senin fotoğrafın; yuvarlak görünür."
+          onPress={vm.pickProfile}
+          thumb={
+            avatar ? <Image source={{ uri: avatar }} style={s.miniAvatar} /> : (
+              <View style={[s.miniAvatar, s.avatarEmpty]}>
+                <Ionicons name="person-outline" size={22} color={colors.green} />
+              </View>
+            )
+          }
+        />
       </FadeIn>
     </>
   );
@@ -183,15 +162,12 @@ function PhotoTile({ done, title, text, onPress, thumb }: { done: boolean; title
 }
 
 const useStyles = makeStyles((colors) => ({
-  pair: { flexDirection: 'row', gap: spacing.sm },
   tileCard: { flex: 1, alignItems: 'stretch', padding: spacing.md },
   thumbRow: { height: 64, alignItems: 'center', justifyContent: 'center' },
   miniAvatar: { width: 60, height: 60, borderRadius: 30 },
-  miniCover: { width: '100%', height: 60, borderRadius: radius.md },
   check: { position: 'absolute', top: -4, right: -4 },
   preview: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1.5, borderColor: colors.border, overflow: 'hidden' },
   cover: { height: 130, alignItems: 'center', justifyContent: 'center' },
-  coverEmpty: { alignItems: 'center', gap: 4 },
   avatarRing: { alignSelf: 'center', marginTop: -40, padding: 4, backgroundColor: colors.surface, borderRadius: 48 },
   avatar: { width: 84, height: 84, borderRadius: 42 },
   avatarEmpty: { backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.green, borderStyle: 'dashed' },

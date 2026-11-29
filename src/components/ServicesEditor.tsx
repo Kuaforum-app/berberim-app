@@ -18,7 +18,16 @@ const SUGGESTIONS = ['Saç kesimi', 'Sakal tıraşı', 'Çocuk tıraşı', 'Yık
  * kurulabilen hazır paketler otomatik önerilir; istenirse özel paket de oluşturulur.
  * Menü → Hizmetler ve kurulum sihirbazı kullanır.
  */
-export function ServicesEditor({ vm, suggestions = false }: { vm: ReturnType<typeof useServices>; suggestions?: boolean }) {
+export function ServicesEditor({
+  vm,
+  suggestions = false,
+  section = 'all',
+}: {
+  vm: ReturnType<typeof useServices>;
+  suggestions?: boolean;
+  /** Kurulumda iki ayrı adım: önce 'singles', sonra 'packages'. Menüde ikisi birden. */
+  section?: 'all' | 'singles' | 'packages';
+}) {
   const { colors, typography } = useTheme();
   const d = vm.draft;
   const singles = vm.services.filter((s) => !isPackage(s));
@@ -32,6 +41,8 @@ export function ServicesEditor({ vm, suggestions = false }: { vm: ReturnType<typ
   return (
     <>
       {/* ---------- Tek işlemler ---------- */}
+      {section !== 'packages' ? (
+        <>
       <SectionTitle title="Tek işlemler" action={{ label: '+ Ekle', onPress: vm.openNew }} />
       {ideas.length > 0 ? (
         <View style={{ gap: 6 }}>
@@ -55,8 +66,12 @@ export function ServicesEditor({ vm, suggestions = false }: { vm: ReturnType<typ
       ) : (
         singles.map((s) => <ServiceRow key={s.id} s={s} onPress={() => vm.openEdit(s)} />)
       )}
+        </>
+      ) : null}
 
       {/* ---------- Paket işlemler ---------- */}
+      {section !== 'singles' ? (
+        <>
       <SectionTitle title="Paket işlemler" action={activeSingles.length >= 2 ? { label: '+ Paket oluştur', onPress: () => vm.openPackage() } : undefined} />
       <Text style={typography.caption}>Birkaç işlemi tek fiyata sun. Müşteri paketi seçince içindekileri ayrıca seçemez.</Text>
       {packages.map((s) => (
@@ -98,6 +113,8 @@ export function ServicesEditor({ vm, suggestions = false }: { vm: ReturnType<typ
         <Text style={typography.caption}>
           {activeSingles.length < 2 ? 'Paket için önce en az iki tek işlem ekle.' : 'Henüz paket yok. “+ Paket oluştur” ile kendi paketini kur.'}
         </Text>
+      ) : null}
+        </>
       ) : null}
 
       <Sheet

@@ -43,12 +43,10 @@ export function ProfilePreview({ onEdit }: { onEdit?: { services?: () => void; s
       {/* Kapak + profil fotoğrafı + ad */}
       <FadeIn>
         <View style={s.card}>
-          <View style={[s.cover, { backgroundColor: b.coverColor ?? colors.ink }]}>
+          <View style={[s.cover, { backgroundColor: b.coverColor ?? colors.soft }]}>
             {cover && !coverFailed ? (
               <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setCoverFailed(true)} accessibilityLabel="Kapak fotoğrafı" />
-            ) : (
-              <Missing icon="image-outline" text={coverFailed ? 'Kapak fotoğrafı yüklenemedi' : 'Kapak fotoğrafı yok'} light />
-            )}
+            ) : null}
           </View>
           <View style={s.head}>
             <View style={s.logoWrap}>
@@ -212,19 +210,9 @@ function Stat({ value, label }: { value: number; label: string }) {
   );
 }
 
-function Missing({ icon, text, light }: { icon: keyof typeof Ionicons.glyphMap; text: string; light?: boolean }) {
-  const { colors } = useTheme();
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-      <Ionicons name={icon} size={22} color={light ? colors.accent : colors.muted} />
-      <Text style={{ color: light ? colors.accent : colors.muted, fontWeight: '600', fontSize: 12 }}>{text}</Text>
-    </View>
-  );
-}
-
 const useStyles = makeStyles((colors) => ({
   card: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1.5, borderColor: colors.border, overflow: 'hidden' },
-  cover: { height: 140 },
+  cover: { height: 96 },
   head: { alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, marginTop: -44 },
   logoWrap: { padding: 4, backgroundColor: colors.surface, borderRadius: 48 },
   logo: { width: 84, height: 84, borderRadius: 42 },

@@ -11,6 +11,7 @@ import { ServicesEditor } from '../../components/ServicesEditor';
 import { Button, ErrorView, Loading, Screen } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
+import { isPackage } from '../../core/combo';
 import { confirm, notify } from '../../core/dialog';
 import { setFlag, setupDoneKey } from '../../core/storage/prefs';
 import { isValidPhoneValue } from '../../core/phone';
@@ -24,14 +25,15 @@ import { useSetup } from '../../viewmodels/useSetup';
 /** Sihirbaz adımları (sırayla). */
 const STEPS = [
   { key: 'info', title: 'İşletme bilgileri', short: 'Bilgiler', lead: 'Müşterinin seni bulacağı bilgiler: adres ve çalışma saatleri.' },
-  { key: 'photos', title: 'Profil ve kapak fotoğrafı', short: 'Fotoğraf', lead: 'Profil fotoğrafın (logo ya da kendi fotoğrafın) ve sayfanın en üstünde görünen geniş kapak fotoğrafı.' },
-  { key: 'services', title: 'Hizmetler ve fiyatlar', short: 'Hizmetler', lead: 'Müşteri randevu isterken bu listeden seçer. En az bir hizmet ekle.' },
+  { key: 'photos', title: 'Profil fotoğrafı', short: 'Fotoğraf', lead: 'Logon ya da kendi fotoğrafın. Müşteri seni bu fotoğrafla tanır.' },
+  { key: 'services', title: 'Tek işlemler', short: 'Hizmetler', lead: 'Önce tek tek yaptığın işleri ve fiyatlarını gir: saç kesimi, sakal tıraşı gibi. En az bir tane.' },
+  { key: 'packages', title: 'Paket işlemler', short: 'Paketler', lead: 'Birkaç işlemi tek fiyata sun (ör. Saç + sakal). Girdiğin işlemlere göre hazır öneriler aşağıda. İstemezsen atla.' },
   { key: 'media', title: 'Gönderilerini ekle', short: 'Gönderi', lead: 'Yaptığın işlerden ve işletmenden paylaşmak istediğin fotoğraf ve videolar. İşletme sayfanda müşterilerin görür.' },
   { key: 'preview', title: 'İşletme profilin', short: 'Profil', lead: 'Girdiğin bilgilerin hepsi burada. Eksik ya da yanlış bir şey varsa Geri ile dönüp düzelt.' },
 ] as const;
 
 /**
- * İşletme kurulum sihirbazı: bilgiler → profil/kapak fotoğrafı → hizmetler → fotoğraf/video → önizleme → Tamamla.
+ * İşletme kurulum sihirbazı: bilgiler → profil fotoğrafı → tek işlemler → paketler → fotoğraf/video → önizleme → Tamamla.
  * Her adım kaydedilince bir sonrakine kendiliğinden kayarak geçer; Geri ile önceki adıma dönülür.
  * İlk açılışta ilk eksik adımdan başlar.
  */
@@ -84,6 +86,7 @@ export function SetupScreen() {
 
   const current = STEPS[step];
   const activeServices = services.services.filter((x) => x.active).length;
+  const packageCount = services.services.filter(isPackage).length;
   const mediaCount = photos.works.length + photos.videos.length;
 
   const LAST = STEPS.length - 1;
@@ -99,10 +102,10 @@ export function SetupScreen() {
       return;
     }
     if (key === 'photos') {
-      if (!photos.hasProfile || !photos.hasCover) {
+      if (!photos.hasProfile) {
         const ok = await confirm(
           'Fotoğraf eksik',
-          `${!photos.hasProfile ? 'Profil fotoğrafı' : 'Kapak fotoğrafı'} olmadan devam edilsin mi? Fotoğraflı sayfalar daha çok randevu alır.`,
+          'Profil fotoğrafı olmadan devam edilsin mi? Fotoğraflı sayfalar daha çok randevu alır.',
           'Yine de devam et',
         );
         if (!ok) return;
@@ -111,7 +114,11 @@ export function SetupScreen() {
       return;
     }
     if (key === 'services') {
-      if (activeServices === 0) return notify('Hizmet ekle', 'Müşteri hizmet seçmeden randevu isteyemez. En az bir hizmet ekle.');
+      if (activeServices === 0) return notify('Hizmet ekle', 'Müşteri hizmet seçmeden randevu isteyemez. En az bir tek işlem ekle.');
+      goTo(step! + 1);
+      return;
+    }
+    if (key === 'packages') {
       goTo(step! + 1);
       return;
     }
@@ -128,7 +135,11 @@ export function SetupScreen() {
   const nextLabel =
     current.key === 'info'
       ? 'Kaydet ve devam et'
-      : current.key === 'media'
+      : current.key === 'packages'
+        ? packageCount > 0
+          ? 'Devam et'
+          : 'Şimdilik atla'
+        : current.key === 'media'
         ? mediaCount > 0
           ? 'Devam et'
           : 'Şimdilik atla'
@@ -186,11 +197,9 @@ export function SetupScreen() {
 
         {current.key === 'photos' ? photos.business ? <CoverAvatarEditor vm={photos} /> : <Loading /> : null}
 
-        {current.key === 'services' ? (
-          <>
-            <ServicesEditor vm={services} suggestions />
-          </>
-        ) : null}
+        {current.key === 'services' ? <ServicesEditor vm={services} suggestions section="singles" /> : null}
+
+        {current.key === 'packages' ? <ServicesEditor vm={services} section="packages" /> : null}
 
         {current.key === 'media' ? <WorksEditor vm={photos} numbered={false} /> : null}
 
