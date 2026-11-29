@@ -20,11 +20,9 @@ import { useApprovalFlow } from '../../viewmodels/useApprovalFlow';
 import { useEarlyClose } from '../../viewmodels/useEarlyClose';
 import { useToday } from '../../viewmodels/useToday';
 
-/** Bu haftanın günleri (Pazartesi başlar). */
-function thisWeek(today: string): string[] {
-  const dow = new Date(`${today}T12:00:00`).getDay(); // 0 = Pazar
-  const monday = addDays(today, dow === 0 ? -6 : 1 - dow);
-  return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+/** Bugünden başlayan 7 gün (bugün en solda). */
+function nextDays(today: string): string[] {
+  return Array.from({ length: 7 }, (_, i) => addDays(today, i));
 }
 
 /** Dakikada bir yenilenen "şu an" (akıştaki saat çizgisi ve "x dk sonra" için). */
@@ -106,9 +104,9 @@ export function TodayScreen() {
           <MenuButton color={colors.ink} />
         </View>
 
-        {/* Hafta şeridi: başka güne dokununca Takvim o günle açılır */}
+        {/* Gün şeridi: bugün + sonraki 6 gün; başka güne dokununca Takvim o günle açılır */}
         <View style={s.week}>
-          {thisWeek(today).map((d) => {
+          {nextDays(today).map((d) => {
             const on = d === today;
             return (
               <Pressable
@@ -119,7 +117,7 @@ export function TodayScreen() {
                 style={[s.day, on && s.dayOn]}
               >
                 <Text style={[s.dayName, on && { color: colors.onBrand, opacity: 0.8 }]}>{dayShort(d)}</Text>
-                <Text style={[s.dayNum, on && { color: colors.onBrand }, d < today && { color: colors.placeholder }]}>{dayNumber(d)}</Text>
+                <Text style={[s.dayNum, on && { color: colors.onBrand }]}>{dayNumber(d)}</Text>
               </Pressable>
             );
           })}
