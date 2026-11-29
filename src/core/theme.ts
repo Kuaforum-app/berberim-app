@@ -24,13 +24,13 @@ export const lightColors = {
   greenDark: '#0B2A4D', // basılı hal, yumuşak zemin üstünde metin (logodaki "Bakıma" laciverti)
   brand2: '#E85D4C', // ikinci renk (mercan, logodaki "Hadi"), küçük vurgular için
   onBrand: '#FFFFFF', // ana renk ve danger zemini üstündeki yazı
-  cream: '#F5F8FA', // ekran zemini (adı tarihsel)
+  cream: '#FFFFFF', // ekran zemini (adı tarihsel); açık temada düz beyaz, bölümler ince çizgiyle ayrılır
   surface: '#FFFFFF', // kart, giriş alanı zemini
   white: '#FFFFFF', // gerçek beyaz (fotoğraf/karartma üstü)
   muted: '#4E5D73', // ikincil metin
   faint: 'rgba(14, 30, 51, 0.6)',
   placeholder: '#8593A6', // giriş alanı ipucu yazısı
-  border: '#DCE5EE',
+  border: '#E6EBF1',
   accent: '#FFD9CF', // koyu/lacivert zemin üstünde açık mercan
   soft: '#E3F5F1', // yumuşak turkuaz zemin
   danger: '#9F1D35',
@@ -83,17 +83,17 @@ export const fonts = {
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const;
 
-export const radius = { sm: 10, md: 16, lg: 20, xl: 26, pill: 999 } as const;
+export const radius = { sm: 8, md: 12, lg: 14, xl: 18, pill: 999 } as const;
 
 export function makeTypography(c: Palette) {
   return {
-    display: { fontSize: 34, fontFamily: fonts.display, color: c.ink, letterSpacing: -0.8 },
-    title: { fontSize: 26, fontFamily: fonts.display, color: c.ink, letterSpacing: -0.5 },
-    heading: { fontSize: 19, fontFamily: fonts.display, color: c.ink, letterSpacing: -0.2 },
-    subtitle: { fontSize: 16, fontWeight: '700' as const, color: c.ink },
-    body: { fontSize: 15, fontWeight: '400' as const, color: c.ink },
-    caption: { fontSize: 13, fontWeight: '400' as const, color: c.muted },
-    eyebrow: { fontSize: 11, fontWeight: '700' as const, letterSpacing: 1.4, color: c.muted },
+    display: { fontSize: 26, fontFamily: fonts.display, color: c.ink, letterSpacing: -0.8 },
+    title: { fontSize: 21, fontFamily: fonts.display, color: c.ink, letterSpacing: -0.5 },
+    heading: { fontSize: 17, fontFamily: fonts.display, color: c.ink, letterSpacing: -0.2 },
+    subtitle: { fontSize: 15, fontWeight: '700' as const, color: c.ink },
+    body: { fontSize: 14, fontWeight: '400' as const, color: c.ink },
+    caption: { fontSize: 12, fontWeight: '400' as const, color: c.muted },
+    eyebrow: { fontSize: 11, fontWeight: '700' as const, letterSpacing: 1, color: c.muted },
   };
 }
 

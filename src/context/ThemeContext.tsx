@@ -47,12 +47,13 @@ const build = (scheme: Scheme, preference: ThemePreference, setPreference: (p: T
   return { scheme, preference, setPreference, colors: c, typography: makeTypography(c), shadow: makeShadow(scheme) };
 };
 
-const fallback = build('light', 'system', () => {});
+const fallback = build('light', 'light', () => {});
 const Ctx = createContext<ThemeValue>(fallback);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const system = useColorScheme();
-  const [preference, setPref] = useState<ThemePreference>('system');
+  // Varsayılan açık tema (kullanıcı kararı 29 Kas); Menü > Görünüm'den değiştirilebilir
+  const [preference, setPref] = useState<ThemePreference>('light');
 
   useEffect(() => {
     let alive = true;

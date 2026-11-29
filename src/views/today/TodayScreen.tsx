@@ -1,29 +1,60 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import React, { useCallback, useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { GestureResponderEvent } from 'react-native';
 
+import { AppointmentActionSheets } from '../../components/AppointmentActionSheets';
 import { ApprovalSheets } from '../../components/ApprovalSheets';
-import { Gradient } from '../../components/Gradient';
-import { AppointmentCard } from '../../components/AppointmentCard';
 import { MenuButton } from '../../components/MenuDrawer';
 import { SetupCard } from '../../components/SetupCard';
-import { Avatar, Button, Card, Empty, ErrorView, ListScreen, Loading, SectionTitle } from '../../components/ui';
-import { BlockTimeSheet } from '../../views/manual/BlockTimeScreen';
+import { Avatar, Button, Empty, ErrorView, Loading, Screen } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
-import { dayLong, money, relativeDay, todayIso } from '../../core/format';
-import { fonts, gradients, radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
-import { useApprovalFlow } from '../../viewmodels/useApprovalFlow';
-import { useAppointmentActions } from '../../viewmodels/useAppointmentActions';
-import { useToday } from '../../viewmodels/useToday';
-import { useEarlyClose } from '../../viewmodels/useEarlyClose';
+import { addDays, dayNumber, dayShort, hm, money, todayIso } from '../../core/format';
+import { radius, spacing } from '../../core/theme';
 import type { Appointment } from '../../models/types';
+import { BlockTimeSheet } from '../../views/manual/BlockTimeScreen';
+import { useAppointmentActions } from '../../viewmodels/useAppointmentActions';
+import { useApprovalFlow } from '../../viewmodels/useApprovalFlow';
+import { useEarlyClose } from '../../viewmodels/useEarlyClose';
+import { useToday } from '../../viewmodels/useToday';
 
+/** Bu haftanın günleri (Pazartesi başlar). */
+function thisWeek(today: string): string[] {
+  const dow = new Date(`${today}T12:00:00`).getDay(); // 0 = Pazar
+  const monday = addDays(today, dow === 0 ? -6 : 1 - dow);
+  return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+}
+
+/** Dakikada bir yenilenen "şu an" (akıştaki saat çizgisi ve "x dk sonra" için). */
+function useNow(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
+
+/** "1 sa 25 dk sonra" gibi kısa metin. */
+function untilText(startTime: string, now: number): string {
+  const min = Math.round((new Date(startTime).getTime() - now) / 60000);
+  if (min <= 0) return 'şimdi';
+  if (min < 60) return `${min} dk sonra`;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return m ? `${h} sa ${m} dk sonra` : `${h} sa sonra`;
+}
+
+const SHOWN: Appointment['status'][] = ['CONFIRMED', 'PENDING', 'COMPLETED', 'NO_SHOW'];
+
+/**
+ * Bugün: üstte hafta şeridi + kısa istatistik satırı, altında "Günün akışı" (zaman çizgisi).
+ * Satıra dokununca ya da basılı tutunca işlemler açılır (ara, hatırlat, saati değiştir, sil).
+ */
 export function TodayScreen() {
-  const { colors, scheme, typography } = useTheme();
+  const { colors, typography } = useTheme();
   const insets = useSafeAreaInsets();
   const s = useStyles();
   const nav = useNavigation<any>();
@@ -32,8 +63,8 @@ export function TodayScreen() {
   const flow = useApprovalFlow();
   const act = useAppointmentActions();
   const early = useEarlyClose(() => void silentReload());
-
   const [blockOpen, setBlockOpen] = useState(false);
+  const now = useNow();
 
   useFocusEffect(useCallback(() => void silentReload(), [silentReload]));
 
@@ -41,481 +72,256 @@ export function TodayScreen() {
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
   if (!data) return null;
 
-  const trialDays = session?.trial && session.subscriptionEndsAt ? Math.max(0, Math.ceil((new Date(session.subscriptionEndsAt).getTime() - Date.now()) / 86400000)) : null;
+  const today = todayIso();
+  const month = new Date(`${today}T12:00:00`).toLocaleDateString('tr-TR', { month: 'long' });
+  const trialDays =
+    session?.trial && session.subscriptionEndsAt ? Math.max(0, Math.ceil((new Date(session.subscriptionEndsAt).getTime() - now) / 86400000)) : null;
 
-  const active = data.todayAppointments.filter((a) => a.status === 'CONFIRMED');
-
-  const renderAppointment = ({ item }: { item: typeof active[0] }) => (
-    <AppointmentCard item={item} showStaff={isOwner} onApprove={() => flow.startApprove(item)} onReject={() => flow.startReject(item)} />
-  );
-
-  const next = data.nextAppointment;
-
-  // Hook değil: erken dönüşlerden sonra hesaplanabilir
-  const nextCard = (() => {
-    if (next) {
-      const diffMin = Math.round((new Date(next.startTime).getTime() - Date.now()) / 60000);
-      let zaman: string;
-      const apptDate = next.startTime.slice(0, 10);
-      const today = todayIso();
-      if (apptDate === today) {
-        if (diffMin <= 0) zaman = 'şimdi';
-        else if (diffMin < 60) zaman = `${diffMin} dk sonra`;
-        else {
-          const saat = Math.floor(diffMin / 60);
-          const dk = diffMin % 60;
-          zaman = dk === 0 ? `${saat} sa sonra` : `${saat} sa ${dk} dk sonra`;
-        }
-      } else {
-        zaman = relativeDay(apptDate);
-      }
-
-      const isPending = next.status === 'PENDING';
-      const isToday = apptDate === today;
-      // Telefon yoksa birincil "Geldi"; "Geldi" yalnız bugünkü randevuda anlamlı
-      const primaryLabel = isPending ? 'Onayla' : next.customerPhone ? 'Ara' : isToday ? 'Geldi' : undefined;
-      const secondaryLabel = isPending ? 'Reddet' : next.customerPhone && isToday ? 'Geldi' : undefined;
-
-      const handlePrimary = () => {
-        if (act.busy) return;
-        if (isPending) flow.startApprove(next);
-        else if (next.customerPhone) Linking.openURL(`tel:${next.customerPhone}`);
-        else act.setStatus(next, 'COMPLETED').then(() => silentReload());
-      };
-      const handleSecondary = () => {
-        if (act.busy) return;
-        if (isPending) flow.startReject(next);
-        else act.setStatus(next, 'COMPLETED').then(() => silentReload());
-      };
-
-      return (
-        <NextCard
-          data={next}
-          zaman={zaman}
-          isOwner={isOwner}
-          isPending={isPending}
-          primaryLabel={primaryLabel}
-          secondaryLabel={secondaryLabel}
-          onPrimary={handlePrimary}
-          onSecondary={handleSecondary}
-          onCardPress={!isPending ? () => nav.navigate('Calendar') : undefined}
-          busy={act.busy}
-          scheme={scheme}
-        />
-      );
-    } else {
-      return (
-        <NextCard
-          empty
-          onPrimary={() => nav.navigate('ManualAppointment')}
-          busy={act.busy}
-          scheme={scheme}
-        />
-      );
-    }
-  })();
-
-  const topSection = (
-    <View style={[s.topContainer, { paddingTop: insets.top }, { backgroundColor: scheme === 'light' ? gradients.light.colors[0] : colors.surface }]}>
-      {scheme === 'light' ? (
-        <Gradient style={s.topGradient}>
-          <View style={s.topContent}>{topContent()}</View>
-        </Gradient>
-      ) : (
-        <View style={[s.topContainerDark, s.topContent]}>
-          <View pointerEvents="none" style={s.purpleLight1} />
-          <View pointerEvents="none" style={s.purpleLight2} />
-          <View pointerEvents="none" style={s.purpleLight3} />
-          {topContent()}
-        </View>
-      )}
-    </View>
-  );
-
-  function topContent() {
-    return (
-      <>
-        <View style={s.topHeader}>
-          <View style={s.topLeft}>
-            <Text style={[s.heroDate, { color: scheme === 'light' ? 'rgba(255,255,255,0.82)' : colors.ink }]}>{dayLong(todayIso())}</Text>
-            <Text style={[s.businessName, { color: scheme === 'light' ? 'rgba(255,255,255,0.75)' : colors.muted }]}>{session?.businessName}</Text>
-          </View>
-          <MenuButton color={scheme === 'light' ? colors.white : colors.ink} />
-        </View>
-        {nextCard}
-      </>
-    );
-  }
-
-  const statsGrid = (
-    <View style={s.statsGrid}>
-      <View style={s.statCell}><Stat label="Bugün" value={String(data.todayCount)} sub={`${data.remainingToday} kaldı`} /></View>
-      <View style={s.statCell}><Stat label="Beklenen" value={money(data.expectedTodayRevenue)} sub={`Kasa ${money(data.todayRevenue)}`} /></View>
-      <View style={s.statCell}><Stat label="Bu hafta" value={money(data.weekRevenue)} sub={data.weekChangePercent == null ? `${data.weekCompletedCount} işlem` : `${data.weekChangePercent >= 0 ? '+' : ''}${Math.round(data.weekChangePercent)}% geçen haftaya göre`} /></View>
-      <View style={s.statCell}><Stat label="Doluluk" value={`%${Math.round(data.occupancyPercent)}`} sub={`${data.freeSlotsToday} boş yarım saat`} /></View>
-    </View>
-  );
+  const items = data.todayAppointments.filter((a) => SHOWN.includes(a.status)).sort((a, b) => a.startTime.localeCompare(b.startTime));
+  const nextId = items.find((a) => a.status === 'CONFIRMED' && new Date(a.endTime).getTime() > now)?.id;
+  const nowIndex = items.findIndex((a) => new Date(a.startTime).getTime() > now);
 
   return (
-    <View style={{ flex: 1 }}>
-    <ListScreen
-      data={active}
-      renderItem={renderAppointment}
-      keyExtractor={(item) => String(item.id)}
-      refreshing={refreshing}
-      onRefresh={refresh}
-      footer={
-        <>
-          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-            <Button label="Elle randevu ekle" icon="add" variant="secondary" onPress={() => nav.navigate('ManualAppointment')} style={{ flex: 1 }} />
-            <Button label="Saat blokla" icon="lock-closed-outline" variant="secondary" onPress={() => setBlockOpen(true)} style={{ flex: 1 }} />
+    <View style={{ flex: 1, backgroundColor: colors.cream }}>
+      <Screen
+        padded={false}
+        refreshing={refreshing}
+        onRefresh={refresh}
+        footer={
+          <>
+            <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+              <Button label="Randevu ekle" icon="add" small onPress={() => nav.navigate('ManualAppointment')} style={{ flex: 1 }} />
+              <Button label="Saat blokla" icon="lock-closed-outline" variant="secondary" small onPress={() => setBlockOpen(true)} style={{ flex: 1 }} />
+            </View>
+            {early.gorunur ? <Button label="Mesaiyi erken bitir" icon="moon-outline" variant="ghost" small onPress={early.bitir} loading={early.busy} /> : null}
+          </>
+        }
+      >
+        {/* Başlık: ay + menü */}
+        <View style={[s.header, { paddingTop: insets.top + spacing.sm }]}>
+          <View style={{ flex: 1 }}>
+            <Text style={s.month}>{month.charAt(0).toLocaleUpperCase('tr') + month.slice(1)}</Text>
+            {session?.businessName ? <Text style={typography.caption}>{session.businessName}</Text> : null}
           </View>
-          {early.gorunur && (
-            <Button label="Mesaiyi erken bitir" icon="moon-outline" variant="ghost" onPress={early.bitir} loading={early.busy} style={{ marginTop: spacing.sm }} />
+          <MenuButton color={colors.ink} />
+        </View>
+
+        {/* Hafta şeridi: başka güne dokununca Takvim o günle açılır */}
+        <View style={s.week}>
+          {thisWeek(today).map((d) => {
+            const on = d === today;
+            return (
+              <Pressable
+                key={d}
+                accessibilityRole="button"
+                accessibilityLabel={on ? 'Bugün' : `${dayShort(d)} ${dayNumber(d)}, takvimde aç`}
+                onPress={() => (on ? undefined : nav.navigate('Calendar', { date: d }))}
+                style={[s.day, on && s.dayOn]}
+              >
+                <Text style={[s.dayName, on && { color: colors.onBrand, opacity: 0.8 }]}>{dayShort(d)}</Text>
+                <Text style={[s.dayNum, on && { color: colors.onBrand }, d < today && { color: colors.placeholder }]}>{dayNumber(d)}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {/* İstatistik satırı */}
+        <View style={s.stats}>
+          <Stat value={String(data.todayCount)} label="randevu" />
+          <Stat value={money(data.expectedTodayRevenue)} label="beklenen" />
+          <Stat value={money(data.weekRevenue)} label={data.weekChangePercent == null ? 'bu hafta' : `hafta ${data.weekChangePercent >= 0 ? '+' : ''}${Math.round(data.weekChangePercent)}%`} />
+          <Stat value={`%${Math.round(data.occupancyPercent)}`} label="dolu" last />
+        </View>
+
+        <View style={s.body}>
+          {data.pendingCount > 0 ? (
+            <Pressable accessibilityRole="button" onPress={() => nav.navigate('Requests')} style={s.pendingLink} hitSlop={6}>
+              <Text style={[s.pendingText, { color: colors.brand2 }]}>
+                {data.pendingCount} istek onay bekliyor
+              </Text>
+              <Ionicons name="arrow-forward" size={16} color={colors.brand2} />
+            </Pressable>
+          ) : null}
+
+          {session && !session.subscriptionActive ? (
+            <Text style={[s.notice, { color: colors.danger, backgroundColor: colors.dangerSoft }]}>Aboneliğin sona erdi; yeni randevu istekleri alınamıyor.</Text>
+          ) : trialDays !== null ? (
+            <Text style={[s.notice, { color: colors.warning, backgroundColor: colors.warningSoft }]}>Deneme süresi: {trialDays} gün kaldı.</Text>
+          ) : null}
+
+          <SetupCard />
+
+          <Text style={s.section}>GÜNÜN AKIŞI</Text>
+          {items.length === 0 ? (
+            <Empty title="Bugün için randevu yok" text="Müşteri gelirse “Randevu ekle” ile hemen yazabilirsin." />
+          ) : (
+            <View>
+              {items.map((a, i) => (
+                <React.Fragment key={a.id}>
+                  {i === nowIndex ? <NowLine now={now} /> : null}
+                  <FlowRow
+                    a={a}
+                    next={a.id === nextId}
+                    now={now}
+                    showStaff={isOwner}
+                    last={i === items.length - 1}
+                    onOpen={() => act.select(a)}
+                    onApprove={() => flow.startApprove(a)}
+                    onReject={() => flow.startReject(a)}
+                  />
+                </React.Fragment>
+              ))}
+              {nowIndex === -1 ? <NowLine now={now} /> : null}
+            </View>
           )}
-          <ApprovalSheets flow={flow} />
-        </>
-      }
-    >
-      {topSection}
-      {statsGrid}
-      <SetupCard />
 
-      {session && !session.subscriptionActive ? (
-        <View style={[s.banner, { backgroundColor: colors.dangerSoft }]}>
-          <Ionicons name="alert-circle" size={18} color={colors.danger} />
-          <Text style={{ color: colors.danger, flex: 1 }}>Aboneliğin sona erdi; yeni randevu istekleri alınamıyor.</Text>
-        </View>
-      ) : trialDays !== null ? (
-        <View style={[s.banner, { backgroundColor: colors.warningSoft }]}>
-          <Ionicons name="time" size={18} color={colors.warning} />
-          <Text style={{ color: colors.warning, flex: 1 }}>Deneme süresi: {trialDays} gün kaldı.</Text>
-        </View>
-      ) : null}
-
-      {data.pendingCount > 0 ? (
-        <Card onPress={() => nav.navigate('Requests')} style={{ backgroundColor: colors.warningSoft, borderColor: colors.warning }}>
-          <View style={s.pendingRow}>
-            <View style={s.pendingIcon}>
-              <Text style={s.pendingCount}>{data.pendingCount}</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={typography.subtitle}>Onay bekleyen istek</Text>
-              <Text style={typography.caption}>Dokun, süreyi belirle ve onayla.</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={colors.warning} />
-          </View>
-        </Card>
-      ) : null}
-
-      {isOwner && data.staffSummaries && data.staffSummaries.length > 1 ? (
-        <>
-          <SectionTitle title="Ekip" />
-          <Card style={{ gap: spacing.md }}>
-            {data.staffSummaries.map((st) => (
-              <View key={st.staffId} style={s.staffRow}>
-                <Avatar name={st.fullName} url={st.avatarUrl} size={38} />
-                <View style={{ flex: 1 }}>
-                  <Text style={typography.subtitle}>{st.fullName}</Text>
-                  <Text style={typography.caption}>
-                    {st.todayCount} randevu · %{Math.round(st.occupancyPercent)} dolu
-                  </Text>
+          {isOwner && data.staffSummaries && data.staffSummaries.length > 1 ? (
+            <>
+              <Text style={[s.section, { marginTop: spacing.lg }]}>EKİP</Text>
+              {data.staffSummaries.map((st) => (
+                <View key={st.staffId} style={s.staffRow}>
+                  <Avatar name={st.fullName} url={st.avatarUrl} size={32} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={[typography.body, { fontWeight: '600' }]}>{st.fullName}</Text>
+                    <Text style={typography.caption}>
+                      {st.todayCount} randevu · %{Math.round(st.occupancyPercent)} dolu
+                    </Text>
+                  </View>
+                  <Text style={[typography.body, { fontWeight: '700' }]}>{money(st.todayRevenue)}</Text>
                 </View>
-                <Text style={{ fontWeight: '800', color: colors.ink }}>{money(st.todayRevenue)}</Text>
-              </View>
-            ))}
-          </Card>
-        </>
-      ) : null}
+              ))}
+            </>
+          ) : null}
+        </View>
+      </Screen>
 
-      <SectionTitle title="Bugünün randevuları" action={{ label: 'Takvim', onPress: () => nav.navigate('Calendar') }} />
-      {active.length === 0 ? (
-        <Empty
-          title={data.todayAppointments.length === 0 ? 'Bugün için randevu yok' : 'Bugün kalan randevu yok'}
-          text="Müşteri gelirse hemen elle ekleyebilirsin. İptal ve reddedilenler Takvim'de."
-        />
-      ) : null}
-
-      {blockOpen ? (
-        <BlockTimeSheet
-          visible
-          date={todayIso()}
-          onClose={() => setBlockOpen(false)}
-          onDone={() => void silentReload()}
-        />
-      ) : null}
-    </ListScreen>
-      {/* Başlık gizli ve ekran kenardan kenara: kaydırınca içerik saat/pil çubuğunun altına girmesin. */}
-      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: scheme === 'light' ? gradients.light.colors[0] : colors.surface }} />
+      <ApprovalSheets flow={flow} />
+      <AppointmentActionSheets act={act} />
+      {blockOpen ? <BlockTimeSheet visible date={today} onClose={() => setBlockOpen(false)} onDone={() => void silentReload()} /> : null}
     </View>
   );
 }
 
-interface NextCardProps {
-  data?: Appointment;
-  zaman?: string;
-  isOwner?: boolean;
-  isPending?: boolean;
-  primaryLabel?: string;
-  secondaryLabel?: string;
-  onPrimary?: () => void;
-  onSecondary?: () => void;
-  onCardPress?: () => void;
-  busy?: boolean;
-  empty?: boolean;
-  scheme: 'light' | 'dark';
+function Stat({ value, label, last }: { value: string; label: string; last?: boolean }) {
+  const s = useStyles();
+  return (
+    <View style={[s.stat, !last && s.statDivider]}>
+      <Text style={s.statValue} numberOfLines={1} adjustsFontSizeToFit>
+        {value}
+      </Text>
+      <Text style={s.statLabel} numberOfLines={1}>
+        {label}
+      </Text>
+    </View>
+  );
 }
 
-function NextCard({
-  data,
-  zaman,
-  isOwner,
-  primaryLabel,
-  secondaryLabel,
-  onPrimary,
-  onSecondary,
-  onCardPress,
-  busy,
-  empty,
-  scheme,
-}: NextCardProps) {
+/** Şu anki saat çizgisi. */
+function NowLine({ now }: { now: number }) {
   const { colors } = useTheme();
   const s = useStyles();
+  const t = new Date(now);
+  const label = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+  return (
+    <View style={s.nowRow} accessibilityLabel={`Şu an ${label}`}>
+      <Text style={[s.nowText, { color: colors.brand2 }]}>{label}</Text>
+      <View style={[s.nowDot, { backgroundColor: colors.brand2 }]} />
+      <View style={[s.nowLine, { backgroundColor: colors.brand2 }]} />
+    </View>
+  );
+}
 
-  const isDay = scheme === 'light';
-  const cardBg = isDay ? 'rgba(255,255,255,0.16)' : colors.surface;
-  const cardBorder = isDay ? 'rgba(255,255,255,0.35)' : colors.green;
-  const textColor = isDay ? colors.white : colors.ink;
-  const mutedColor = isDay ? 'rgba(255,255,255,0.8)' : colors.muted;
-  const staffColor = isDay ? 'rgba(255,255,255,0.7)' : colors.muted;
-  const primaryBg = isDay ? colors.white : colors.green;
-  const primaryText = isDay ? colors.green : colors.onBrand;
-  const secondaryBorder = isDay ? 'rgba(255,255,255,0.6)' : colors.border;
-  const secondaryText = isDay ? colors.white : colors.ink;
-
-  if (empty) {
-    return (
-      <Pressable style={[s.nextCard, { backgroundColor: cardBg, borderColor: cardBorder }]} onPress={onPrimary} accessibilityRole="button" accessibilityLabel="Elle randevu ekle">
-        <Text style={[s.nextLabel, { color: mutedColor }]}>Sıradaki</Text>
-        <Text style={[s.nextEmptyTitle, { color: textColor }]}>Sırada kimse yok</Text>
-        <Text style={[s.nextEmptySub, { color: mutedColor }]}>Müşteri gelirse hemen elle ekle.</Text>
-        <Pressable
-          style={[s.btnPrimary, { backgroundColor: primaryBg, opacity: busy ? 0.6 : 1 }]}
-          onPress={onPrimary}
-          disabled={busy}
-          accessibilityRole="button"
-          accessibilityLabel="Elle randevu ekle"
-        >
-          <Text style={[s.btnText, { color: primaryText }]}>Elle randevu ekle</Text>
-        </Pressable>
-      </Pressable>
-    );
-  }
-
-  if (!data) return null;
-
-  const handleCardPress = (e: GestureResponderEvent) => {
-    if (onCardPress) {
-      e.stopPropagation();
-      onCardPress();
-    }
-  };
+/** Akış satırı: saat · renkli şerit · müşteri/hizmet · fiyat. Bekleyende Onayla / Başka saat. */
+function FlowRow({
+  a,
+  next,
+  now,
+  showStaff,
+  last,
+  onOpen,
+  onApprove,
+  onReject,
+}: {
+  a: Appointment;
+  next: boolean;
+  now: number;
+  showStaff: boolean;
+  last: boolean;
+  onOpen: () => void;
+  onApprove: () => void;
+  onReject: () => void;
+}) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
+  const pending = a.status === 'PENDING';
+  const done = a.status === 'COMPLETED' || a.status === 'NO_SHOW';
+  const stripe = pending ? colors.brand2 : next ? '#1F9E92' : colors.green;
+  const service = a.services.map((x) => x.name).join(' + ');
+  const meta = done
+    ? a.status === 'NO_SHOW'
+      ? 'Gelmedi'
+      : 'Bitti'
+    : [`${a.durationMinutes} dk`, showStaff ? a.staffName : null, next ? `sıradaki, ${untilText(a.startTime, now)}` : null].filter(Boolean).join(' · ');
 
   return (
     <Pressable
-      style={[s.nextCard, { backgroundColor: cardBg, borderColor: cardBorder }]}
-      onPress={handleCardPress}
-      accessibilityRole={onCardPress ? 'button' : 'none'}
-      accessibilityLabel={onCardPress ? 'Randevu detayı' : undefined}
+      onPress={onOpen}
+      onLongPress={onOpen}
+      delayLongPress={300}
+      accessibilityRole="button"
+      accessibilityLabel={`${hm(a.startTime)}, ${a.customerName}, ${service}${pending ? ', onay bekliyor' : ''}`}
+      accessibilityHint="İşlemler için dokun ya da basılı tut"
+      style={({ pressed }) => [s.row, !last && s.rowDivider, pressed && { backgroundColor: colors.neutralSoft }]}
     >
-      <Text style={[s.nextLabel, { color: mutedColor }]}>Sıradaki · {zaman}</Text>
-      <Text style={[s.nextTime, { color: textColor }]}>{data.startTime.slice(11, 16)}</Text>
-      <Text style={[s.nextCustomer, { color: textColor }]} numberOfLines={1}>
-        {data.customerName} · {data.services.map((x) => x.name).join(' + ')}
-      </Text>
-      {isOwner && data.staffName && (
-        <Text style={[s.nextStaff, { color: staffColor }]}>Personel: {data.staffName}</Text>
-      )}
-      <View style={s.btnRow}>
-        {primaryLabel ? (
-        <Pressable
-          style={[s.btnPrimary, { backgroundColor: primaryBg, opacity: busy ? 0.6 : 1 }]}
-          onPress={onPrimary}
-          disabled={busy}
-          accessibilityRole="button"
-          accessibilityLabel={primaryLabel}
-        >
-          <Text style={[s.btnText, { color: primaryText }]}>{primaryLabel}</Text>
-        </Pressable>
-        ) : null}
-        {secondaryLabel ? (
-        <Pressable
-          style={[s.btnSecondary, { borderColor: secondaryBorder, opacity: busy ? 0.6 : 1 }]}
-          onPress={onSecondary}
-          disabled={busy}
-          accessibilityRole="button"
-          accessibilityLabel={secondaryLabel}
-        >
-          <Text style={[s.btnText, { color: secondaryText }]}>{secondaryLabel}</Text>
-        </Pressable>
+      <Text style={[s.time, done && { color: colors.placeholder }, pending && { color: colors.brand2 }]}>{hm(a.startTime)}</Text>
+      <View style={[s.stripe, { backgroundColor: done ? colors.border : stripe }, pending && s.stripeDashed]} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+          <Text style={[typography.body, { fontWeight: '700', flex: 1 }, done && { color: colors.placeholder, textDecorationLine: 'line-through' }]} numberOfLines={1}>
+            {service} · {a.customerName}
+          </Text>
+          <Text style={[typography.body, { fontWeight: '700' }, done && { color: colors.placeholder }]}>{money(a.totalPrice)}</Text>
+        </View>
+        <Text style={[typography.caption, pending && { color: colors.brand2, fontWeight: '600' }, next && { color: '#17766D', fontWeight: '600' }]}>
+          {pending ? 'Onay bekliyor' : meta}
+        </Text>
+        {pending ? (
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
+            <Button label="Başka saat" variant="secondary" small onPress={onReject} />
+            <Button label="Onayla" small onPress={onApprove} />
+          </View>
         ) : null}
       </View>
     </Pressable>
   );
 }
 
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  const { typography } = useTheme();
-  const s = useStyles();
-  return (
-    <Card style={{ flex: 1, padding: spacing.md, gap: 2 }}>
-      <Text style={typography.eyebrow}>{label.toLocaleUpperCase('tr-TR')}</Text>
-      <Text style={s.statValue} numberOfLines={1} adjustsFontSizeToFit>
-        {value}
-      </Text>
-      {sub ? <Text style={typography.caption}>{sub}</Text> : null}
-    </Card>
-  );
-}
-
 const useStyles = makeStyles((colors) => ({
-  banner: { flexDirection: 'row', gap: 8, alignItems: 'center', padding: spacing.md, borderRadius: radius.md },
-  statValue: { fontSize: 22, fontFamily: fonts.display, color: colors.ink },
-  topContainer: {
-    marginHorizontal: -spacing.lg,
-    marginTop: -spacing.lg,
-    borderBottomLeftRadius: radius.xl,
-    borderBottomRightRadius: radius.xl,
-    overflow: 'hidden',
-  },
-  topGradient: {
-    padding: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg,
-  },
-  topContainerDark: {
-    backgroundColor: colors.surface,
-    padding: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xl,
-    gap: spacing.lg,
-  },
-  topContent: {
-    gap: spacing.lg,
-  },
-  purpleLight1: {
-    position: 'absolute',
-    top: -120,
-    right: -100,
-    width: 320,
-    height: 320,
-    borderRadius: 160,
-    backgroundColor: colors.green,
-    opacity: 0.08,
-  },
-  purpleLight2: {
-    position: 'absolute',
-    top: -80,
-    right: -60,
-    width: 240,
-    height: 240,
-    borderRadius: 120,
-    backgroundColor: colors.green,
-    opacity: 0.10,
-  },
-  purpleLight3: {
-    position: 'absolute',
-    top: -40,
-    right: -20,
-    width: 160,
-    height: 160,
-    borderRadius: 80,
-    backgroundColor: colors.green,
-    opacity: 0.14,
-  },
-  topHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-  },
-  topLeft: {
-    flex: 1,
-  },
-  heroDate: {
-    fontSize: 16,
-    fontFamily: fonts.display,
-  },
-  businessName: {
-    fontSize: 13,
-    marginTop: 2,
-  },
-  nextCard: {
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    gap: 4,
-    borderWidth: 1,
-  },
-  nextLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  nextTime: {
-    fontSize: 34,
-    fontFamily: fonts.display,
-    lineHeight: 38,
-  },
-  nextCustomer: {
-    fontSize: 15,
-  },
-  nextStaff: {
-    fontSize: 12,
-  },
-  nextEmptyTitle: {
-    fontSize: 22,
-    fontFamily: fonts.display,
-    marginTop: 4,
-  },
-  nextEmptySub: {
-    fontSize: 14,
-    marginTop: 2,
-  },
-  btnRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  btnPrimary: {
-    flex: 1,
-    minHeight: 44,
-    paddingHorizontal: 18,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  btnSecondary: {
-    flex: 1,
-    minHeight: 44,
-    paddingHorizontal: 18,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    backgroundColor: 'transparent',
-  },
-  btnText: {
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  statsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.md,
-  },
-  statCell: { flexBasis: '47%', flexGrow: 1 },
-  pendingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  pendingIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.warning, alignItems: 'center', justifyContent: 'center' },
-  pendingCount: { color: colors.onBrand, fontWeight: '800', fontSize: 18 },
-  staffRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
+  month: { fontSize: 20, fontWeight: '800', color: colors.ink, letterSpacing: -0.2 },
+  week: { flexDirection: 'row', paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: 2 },
+  day: { flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: radius.md, gap: 3, minHeight: 48, justifyContent: 'center' },
+  dayOn: { backgroundColor: colors.green },
+  dayName: { fontSize: 11, fontWeight: '600', color: colors.muted },
+  dayNum: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  stats: { flexDirection: 'row', borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border, paddingVertical: spacing.md },
+  stat: { flex: 1, paddingHorizontal: spacing.md, gap: 1 },
+  statDivider: { borderRightWidth: 1, borderRightColor: colors.border },
+  statValue: { fontSize: 16, fontWeight: '800', color: colors.ink },
+  statLabel: { fontSize: 11, color: colors.muted },
+  body: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.sm },
+  pendingLink: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 },
+  pendingText: { fontSize: 14, fontWeight: '700' },
+  notice: { fontSize: 13, padding: spacing.sm, borderRadius: radius.sm, overflow: 'hidden' },
+  section: { fontSize: 11, fontWeight: '700', letterSpacing: 1, color: colors.muted, marginTop: spacing.sm },
+  row: { flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.sm + 2, minHeight: 52 },
+  rowDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
+  time: { width: 42, fontSize: 13, fontWeight: '800', color: colors.ink, paddingTop: 1 },
+  stripe: { width: 3, borderRadius: 2 },
+  stripeDashed: { opacity: 0.6 },
+  nowRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginVertical: 2 },
+  nowText: { width: 42, fontSize: 11, fontWeight: '800' },
+  nowDot: { width: 8, height: 8, borderRadius: 4, marginLeft: 2 },
+  nowLine: { flex: 1, height: 1.5 },
+  staffRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xs },
 }));
-

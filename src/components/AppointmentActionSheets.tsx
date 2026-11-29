@@ -1,0 +1,92 @@
+import React from 'react';
+import { Linking, ScrollView, Text, View } from 'react-native';
+
+import { useSession } from '../context/SessionContext';
+import { useTheme } from '../context/ThemeContext';
+import { notify } from '../core/dialog';
+import { dayNumber, dayShort, hm, todayIso } from '../core/format';
+import { openWhatsapp, reminderMessage } from '../core/whatsapp';
+import type { useAppointmentActions } from '../viewmodels/useAppointmentActions';
+import { Button, Chip, Sheet } from './ui';
+
+/**
+ * Randevu işlemleri (Bugün'de basılı tutunca, Takvim'de dokununca açılır) + başka saate taşıma penceresi.
+ * İşlemler: ara, WhatsApp'tan hatırlat, tamamlandı, gelmedi, başka saate taşı, iptal.
+ */
+export function AppointmentActionSheets({ act }: { act: ReturnType<typeof useAppointmentActions> }) {
+  const { typography } = useTheme();
+  const { session } = useSession();
+  const a = act.selected;
+  const open = a && (a.status === 'CONFIRMED' || a.status === 'PENDING');
+  const isToday = !!a && a.startTime.slice(0, 10) === todayIso();
+
+  const remind = async () => {
+    if (!a) return;
+    const ok = await openWhatsapp(a.customerPhone, reminderMessage(a.customerName, session?.businessName, a.startTime));
+    if (!ok) notify('WhatsApp açılamadı', 'Müşterinin telefon numarası yok ya da geçersiz.');
+  };
+
+  return (
+    <>
+      <Sheet visible={!!a} title={a?.customerName ?? ''} onClose={() => act.select(null)}>
+        {a ? (
+          <>
+            <Text style={typography.caption}>
+              {hm(a.startTime)} – {hm(a.endTime)} · {a.services.map((x) => x.name).join(', ')}
+            </Text>
+            {a.customerPhone ? (
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Button label="Ara" icon="call-outline" variant="secondary" small onPress={() => void Linking.openURL(`tel:${a.customerPhone}`)} style={{ flex: 1 }} />
+                {a.status === 'CONFIRMED' ? (
+                  <Button label="Hatırlat" icon="logo-whatsapp" variant="secondary" small onPress={() => void remind()} style={{ flex: 1 }} />
+                ) : null}
+              </View>
+            ) : null}
+            {open ? (
+              <>
+                {a.status === 'CONFIRMED' && isToday ? (
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <Button label="Tamamlandı" icon="checkmark-done" small onPress={() => act.setStatus(a, 'COMPLETED')} loading={act.busy} style={{ flex: 1 }} />
+                    <Button label="Gelmedi" variant="ghost" small onPress={() => act.setStatus(a, 'NO_SHOW')} disabled={act.busy} style={{ flex: 1 }} />
+                  </View>
+                ) : null}
+                {a.staffAssigned === false ? (
+                  <Text style={typography.caption}>Müşteri personel seçmedi; taşımak için önce istekler ekranında onaylarken personel seç.</Text>
+                ) : (
+                  <Button label="Saati değiştir" variant="secondary" icon="swap-horizontal" onPress={() => act.startMove(a)} disabled={act.busy} />
+                )}
+                <Button label="Randevuyu sil" variant="danger" icon="trash-outline" onPress={() => act.setStatus(a, 'CANCELED')} disabled={act.busy} />
+              </>
+            ) : (
+              <Text style={typography.body}>Bu randevu bitti; yapılacak işlem yok.</Text>
+            )}
+          </>
+        ) : null}
+      </Sheet>
+
+      <Sheet
+        visible={!!act.moving}
+        title="Saati değiştir"
+        onClose={act.cancelMove}
+        footer={<Button label="Taşı" onPress={act.confirmMove} disabled={!act.slot} loading={act.busy} />}
+      >
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          {act.moveDays.map((d) => (
+            <Chip key={d} label={`${dayShort(d)} ${dayNumber(d)}`} selected={d === act.moveDate} onPress={() => act.setMoveDate(d)} />
+          ))}
+        </ScrollView>
+        {act.slots === null ? (
+          <Text style={typography.caption}>Boş saatler yükleniyor…</Text>
+        ) : act.slots.length === 0 ? (
+          <Text style={typography.caption}>Bu gün için uygun boş saat yok.</Text>
+        ) : (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {act.slots.map((t) => (
+              <Chip key={t} label={hm(t)} selected={act.slot === t} onPress={() => act.setSlot(t)} />
+            ))}
+          </View>
+        )}
+      </Sheet>
+    </>
+  );
+}

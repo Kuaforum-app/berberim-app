@@ -28,3 +28,10 @@ export async function openWhatsapp(phone: string | null | undefined, text: strin
     return false;
   }
 }
+
+/** Randevu öncesi hatırlatma: işletme dokununca müşteriye hazır WhatsApp mesajı. */
+export function reminderMessage(customerName: string, businessName: string | null | undefined, startTime: string): string {
+  const ad = customerName.trim().split(/\s+/)[0] || '';
+  const yer = businessName?.trim() ? ` ${businessName.trim()}` : '';
+  return `Merhaba ${ad}, bugün saat ${hm(startTime)}${yer} randevunu hatırlatırız. Gelemeyeceksen lütfen haber ver.`;
+}

@@ -401,29 +401,30 @@ export function Sheet({ visible, title, onClose, children, footer }: { visible: 
   );
 }
 
-const useStyles = makeStyles((colors, { shadow }) => ({
+const useStyles = makeStyles((colors) => ({
   /** Tablet/yatay: içerik okunur genişlikte ortada kalır (telefonda etkisi yok). */
   readable: { width: '100%', maxWidth: 640, alignSelf: 'center' },
   flex: { flex: 1 },
-  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, borderWidth: 1, borderColor: colors.border, ...shadow },
+  // Düz kart: gölge yok, ince çizgi (kutu kutu görünmesin)
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md + 2, borderWidth: 1, borderColor: colors.border },
   footer: { padding: spacing.lg, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.sm },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.sm },
   link: { color: colors.green, fontWeight: '700', fontSize: 14 },
-  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, paddingHorizontal: spacing.xl, borderRadius: radius.md, borderWidth: 1 },
+  button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 46, paddingHorizontal: spacing.lg, borderRadius: radius.md, borderWidth: 1 },
   buttonSmall: { minHeight: 40, paddingHorizontal: spacing.lg },
-  buttonText: { fontSize: 16, fontWeight: '700' },
+  buttonText: { fontSize: 15, fontWeight: '700' },
   iconBtn: { padding: 10 },
-  label: { fontSize: 13, fontWeight: '700', color: colors.ink },
-  input: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: 12, fontSize: 16, color: colors.ink },
+  label: { fontSize: 12, fontWeight: '700', color: colors.ink },
+  input: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: 10, fontSize: 15, color: colors.ink },
   errorText: { color: colors.danger, fontSize: 13 },
-  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  chipText: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  chip: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  chipText: { fontSize: 13, fontWeight: '600', color: colors.ink },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, minHeight: 48 },
   track: { width: 48, height: 28, borderRadius: 14, backgroundColor: colors.border, padding: 3, justifyContent: 'center' },
   thumb: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.white, alignSelf: 'flex-start' },
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xl },
   stepBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
-  stepValue: { fontSize: 34, fontFamily: fonts.display, color: colors.ink },
+  stepValue: { fontSize: 28, fontFamily: fonts.display, color: colors.ink },
   badge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
   badgeText: { fontSize: 12, fontWeight: '700' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xxl, minHeight: 240 },

@@ -3,10 +3,11 @@ import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/nativ
 import React, { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
+import { AppointmentActionSheets } from '../../components/AppointmentActionSheets';
 import { AppointmentCard } from '../../components/AppointmentCard';
 import { BlockEditSheet } from '../../components/BlockEditSheet';
 import { BlockTimeSheet } from '../../views/manual/BlockTimeScreen';
-import { Button, Card, Chip, Empty, ErrorView, ListScreen, Loading, Sheet } from '../../components/ui';
+import { Button, Card, Chip, Empty, ErrorView, ListScreen, Loading } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { useBadge } from '../../context/BadgeContext';
 import { dayLong, dayNumber, dayShort, hm, relativeDay, todayIso } from '../../core/format';
@@ -116,57 +117,7 @@ export function CalendarScreen() {
         </ListScreen>
       )}
 
-      <Sheet visible={!!act.selected} title={act.selected?.customerName ?? ''} onClose={() => act.select(null)}>
-        {act.selected ? (
-          <>
-            <Text style={typography.caption}>
-              {hm(act.selected.startTime)} – {hm(act.selected.endTime)} · {act.selected.services.map((x) => x.name).join(', ')}
-            </Text>
-            {act.selected.status === 'CONFIRMED' || act.selected.status === 'PENDING' ? (
-              <>
-                {act.selected.status === 'CONFIRMED' ? (
-                  <>
-                    <Button label="Tamamlandı" icon="checkmark-done" onPress={() => act.setStatus(act.selected!, 'COMPLETED')} loading={act.busy} />
-                    <Button label="Gelmedi" variant="ghost" icon="person-remove-outline" onPress={() => act.setStatus(act.selected!, 'NO_SHOW')} disabled={act.busy} />
-                  </>
-                ) : null}
-                {act.selected.staffAssigned === false ? (
-                  <Text style={typography.caption}>Müşteri personel seçmedi; taşımak için önce istekler ekranında onaylarken personel seç.</Text>
-                ) : (
-                  <Button label="Başka saate taşı" variant="secondary" icon="swap-horizontal" onPress={() => act.startMove(act.selected!)} disabled={act.busy} />
-                )}
-                <Button label="Randevuyu iptal et" variant="danger" icon="close" onPress={() => act.setStatus(act.selected!, 'CANCELED')} disabled={act.busy} />
-              </>
-            ) : (
-              <Text style={typography.body}>Bu randevu üzerinde yapılacak işlem yok.</Text>
-            )}
-          </>
-        ) : null}
-      </Sheet>
-
-      <Sheet
-        visible={!!act.moving}
-        title="Başka saate taşı"
-        onClose={act.cancelMove}
-        footer={<Button label="Taşı" onPress={act.confirmMove} disabled={!act.slot} loading={act.busy} />}
-      >
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-          {act.moveDays.map((d) => (
-            <Chip key={d} label={`${dayShort(d)} ${dayNumber(d)}`} selected={d === act.moveDate} onPress={() => act.setMoveDate(d)} />
-          ))}
-        </ScrollView>
-        {act.slots === null ? (
-          <Text style={typography.caption}>Boş saatler yükleniyor…</Text>
-        ) : act.slots.length === 0 ? (
-          <Text style={typography.caption}>Bu gün için uygun boş saat yok.</Text>
-        ) : (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {act.slots.map((t) => (
-              <Chip key={t} label={hm(t)} selected={act.slot === t} onPress={() => act.setSlot(t)} />
-            ))}
-          </View>
-        )}
-      </Sheet>
+      <AppointmentActionSheets act={act} />
 
       <BlockEditSheet block={editing} onClose={() => setEditing(null)} onChanged={onBlockChanged} />
 
