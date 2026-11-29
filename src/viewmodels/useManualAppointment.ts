@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useBadge } from '../context/BadgeContext';
 import { useSession } from '../context/SessionContext';
@@ -40,6 +40,11 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void) 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [note, setNote] = useState('');
+  // Kaydedilmemiş giriş var mı (geri tuşu sorsun diye). Kaydedince temiz sayılır.
+  const savedRef = useRef(false);
+  const touchedRef = useRef(false);
+  touchedRef.current = serviceIds.length > 0 || !!name.trim() || !!phone.trim() || !!note.trim();
+  const isDirty = useCallback(() => !savedRef.current && touchedRef.current, []);
   const [customerOpen, setCustomerOpen] = useState(false);
   const [suggestions, setSuggestions] = useState<CustomerSummary[]>([]);
 
@@ -176,12 +181,14 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void) 
       'Randevu eklenemedi',
     );
     if (ok) {
+      savedRef.current = true;
       bump();
       onDone?.();
     }
   }
 
   return {
+    isDirty,
     isOwner,
     busy,
     services: services.data ?? [],

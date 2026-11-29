@@ -12,6 +12,7 @@ import * as owner from '../services/ownerService';
 import * as panel from '../services/panelService';
 import { useAction } from './useAction';
 import { useResource } from './useResource';
+import { useDirty } from './useUnsavedGuard';
 
 interface Form {
   name: string;
@@ -50,6 +51,7 @@ export function useBusinessEditor() {
   const { busy, run } = useAction();
   const res = useResource(() => owner.getBusiness(), [], 'profile');
   const [form, setForm] = useState<Form | null>(null);
+  const { isDirty, markClean } = useDirty(form);
 
   useEffect(() => {
     if (res.data && !form) setForm(toForm(res.data));
@@ -110,6 +112,7 @@ export function useBusinessEditor() {
     );
     if (b) {
       res.setData(b);
+      markClean();
       patchSession({ businessName: b.name, businessSlug: b.slug });
       bump();
       toast('İşletme profilin güncellendi');
@@ -151,5 +154,5 @@ export function useBusinessEditor() {
     }
   }
 
-  return { ...res, business: res.data, form, set, toggleDay, busy, save, changeImage, addMedia, removeMedia, locating, takeCurrentLocation };
+  return { ...res, business: res.data, form, isDirty, set, toggleDay, busy, save, changeImage, addMedia, removeMedia, locating, takeCurrentLocation };
 }

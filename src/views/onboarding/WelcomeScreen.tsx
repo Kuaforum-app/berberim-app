@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FadeIn } from '../../components/FadeIn';
 import { Gradient } from '../../components/Gradient';
 import { useSession } from '../../context/SessionContext';
+import { useReducedMotion } from '../../core/reducedMotion';
 import { setFlag, welcomeKey } from '../../core/storage/prefs';
 import { fonts, lightColors, radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
@@ -27,7 +28,13 @@ export function WelcomeScreen() {
   // Logo: hafif büyüyerek gelir, sonra yavaşça "nefes alır"
   const pop = useRef(new Animated.Value(0)).current;
   const breathe = useRef(new Animated.Value(0)).current;
+  const reduced = useReducedMotion();
   useEffect(() => {
+    if (reduced) {
+      // Hareketi azalt: logo hemen yerinde, nefes döngüsü yok
+      pop.setValue(1);
+      return;
+    }
     Animated.spring(pop, { toValue: 1, friction: 6, tension: 60, useNativeDriver: true }).start();
     const loop = Animated.loop(
       Animated.sequence([
@@ -37,7 +44,7 @@ export function WelcomeScreen() {
     );
     loop.start();
     return () => loop.stop();
-  }, [pop, breathe]);
+  }, [pop, breathe, reduced]);
 
   const points: { icon: Icon; text: string }[] = isOwner
     ? [

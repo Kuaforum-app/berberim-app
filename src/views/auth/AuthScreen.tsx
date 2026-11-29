@@ -108,7 +108,7 @@ export function AuthScreen() {
 
         <Button label={register ? 'Hesabı oluştur' : 'Giriş yap'} onPress={vm.submit} loading={vm.busy} disabled={vm.socialBusy !== null} />
         {social ? (
-          <Pressable accessibilityRole="button" onPress={vm.cancelSocial} hitSlop={8} style={{ alignSelf: 'center' }}>
+          <Pressable accessibilityRole="button" onPress={vm.cancelSocial} hitSlop={8} style={{ alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.md }}>
             <Text style={{ color: colors.muted, fontWeight: '700' }}>Vazgeç</Text>
           </Pressable>
         ) : null}
@@ -143,7 +143,7 @@ export function AuthScreen() {
           </View>
         ) : null}
         {!register ? (
-          <Pressable accessibilityRole="button" onPress={() => nav.navigate('ForgotPassword', { email: vm.fields.email })} hitSlop={8} style={{ alignSelf: 'center' }}>
+          <Pressable accessibilityRole="button" onPress={() => nav.navigate('ForgotPassword', { email: vm.fields.email })} hitSlop={8} style={{ alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.md }}>
             <Text style={{ color: colors.green, fontWeight: '700' }}>Şifremi unuttum</Text>
           </Pressable>
         ) : null}

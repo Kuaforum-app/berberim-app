@@ -10,6 +10,9 @@ import { ToastHost } from './src/components/Toast';
 import { BadgeProvider } from './src/context/BadgeContext';
 import { SessionProvider } from './src/context/SessionContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
+
+// Açılış ekranı oturum okunana kadar kalsın (aksi hâlde koyu temada önce açık renkli boş ekran parlıyordu).
+SplashScreen.preventAutoHideAsync().catch(() => {});
 import { API_BASE_URL, CONFIG_ERROR } from './src/core/config';
 import { colors, typography } from './src/core/theme';
 import { RootNavigator } from './src/navigation/RootNavigator';
@@ -44,9 +47,12 @@ export default function App() {
     SpaceGrotesk_600SemiBold: require('./assets/fonts/SpaceGrotesk_600SemiBold.ttf'),
   });
 
-  // Açılış ekranını açıkça kapat: kendiliğinden kapanmadığında uygulama arkada çalışıp ekran siyah kalıyordu.
+  // Açılış ekranını RootNavigator oturum hazır olunca kapatır. Güvence: bir şey takılırsa 4 sn sonra yine kapat
+  // (kendiliğinden kapanmadığında uygulama arkada çalışıp ekran siyah kalıyordu).
   useEffect(() => {
-    SplashScreen.hideAsync().catch(() => {});
+    if (CONFIG_ERROR) SplashScreen.hideAsync().catch(() => {});
+    const t = setTimeout(() => SplashScreen.hideAsync().catch(() => {}), 4000);
+    return () => clearTimeout(t);
   }, []);
 
   if (CONFIG_ERROR) {

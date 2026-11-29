@@ -43,7 +43,11 @@ export function ServicesEditor({ vm, suggestions = false }: { vm: ReturnType<typ
               <View style={{ flex: 1 }}>
                 <Text style={typography.subtitle}>{s.name}</Text>
                 <Text style={typography.caption}>
-                  {[s.durationMinutes ? `~${minutesText(s.durationMinutes)}` : null, !s.active ? 'Pasif' : null].filter(Boolean).join(' · ') || 'Süre belirtilmedi'}
+                  {[
+                    s.durationMinutes ? `~${minutesText(s.durationMinutes)}` : null,
+                    (s.includesServiceIds ?? []).length ? `Kombo: ${(s.includesServiceIds ?? []).map((id) => vm.services.find((x) => x.id === id)?.name).filter(Boolean).join(' + ')}` : null,
+                    !s.active ? 'Pasif' : null,
+                  ].filter(Boolean).join(' · ') || 'Süre belirtilmedi'}
                 </Text>
               </View>
               <Text style={{ fontWeight: '800', color: colors.ink }}>{money(s.price)}</Text>
@@ -69,6 +73,19 @@ export function ServicesEditor({ vm, suggestions = false }: { vm: ReturnType<typ
             <Field label="Fiyat (₺)" value={d.price} onChangeText={(v) => vm.patch({ price: v })} keyboardType="decimal-pad" placeholder="300" />
             <Field label="Tahmini süre (dk)" value={d.duration} onChangeText={(v) => vm.patch({ duration: v.replace(/\D/g, '') })} keyboardType="number-pad" placeholder="30" hint="İsteğe bağlı. Onay ekranında öneri olarak çıkar." />
             <Field label="Açıklama (isteğe bağlı)" value={d.description} onChangeText={(v) => vm.patch({ description: v })} multiline />
+            {vm.services.some((x) => x.active && x.id !== d.id && !(x.includesServiceIds ?? []).length) ? (
+              <View style={{ gap: 6 }}>
+                <Text style={typography.caption}>İçindeki hizmetler (kombo ise)</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {vm.services
+                    .filter((x) => x.active && x.id !== d.id && !(x.includesServiceIds ?? []).length)
+                    .map((x) => (
+                      <Chip key={x.id} label={x.name} selected={d.includes.includes(x.id)} onPress={() => vm.toggleInclude(x.id)} />
+                    ))}
+                </View>
+                <Text style={typography.caption}>Örn. “Saç + sakal” için Saç kesimi ve Sakal tıraşı'nı seç. Müşteri kombo ile içindekini birlikte seçemez.</Text>
+              </View>
+            ) : null}
             {d.id != null ? <Switcher label="Aktif" value={d.active} onChange={(v) => vm.patch({ active: v })} hint="Kapalıysa müşteriler görmez." /> : null}
           </>
         ) : null}

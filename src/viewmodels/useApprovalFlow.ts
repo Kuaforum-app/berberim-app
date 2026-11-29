@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { useBadge } from '../context/BadgeContext';
 import { useSession } from '../context/SessionContext';
-import { notify } from '../core/dialog';
+import { confirm, notify } from '../core/dialog';
 import { hm } from '../core/format';
+import { approvalMessage, openWhatsapp, whatsappUrl } from '../core/whatsapp';
 import type { Appointment, StaffBrief } from '../models/types';
 import * as panel from '../services/panelService';
 import { useAction } from './useAction';
@@ -23,7 +24,7 @@ export interface StaffOption {
  */
 export function useApprovalFlow() {
   const { bump } = useBadge();
-  const { isOwner } = useSession();
+  const { isOwner, session } = useSession();
   const { busy, run } = useAction();
   const [approving, setApproving] = useState<Appointment | null>(null);
   const [rejecting, setRejecting] = useState<Appointment | null>(null);
@@ -86,10 +87,16 @@ export function useApprovalFlow() {
       'Onaylanamadı',
     );
     if (ok) {
+      const a = approving;
       setApproving(null);
       bump();
+      // Onay mesajı: müşteriye WhatsApp'tan tek dokunuşla haber ver (hazır metin, işletme sadece Gönder'e basar).
+      const text = approvalMessage(a.customerName, session?.businessName, a.startTime);
+      if (whatsappUrl(a.customerPhone, text) && (await confirm('Müşteriye haber ver', 'Onay mesajı WhatsApp’ta hazır; sadece Gönder’e bas.', 'WhatsApp’ı aç'))) {
+        if (!(await openWhatsapp(a.customerPhone, text))) notify('WhatsApp açılamadı', 'Telefonda WhatsApp kurulu mu kontrol et.');
+      }
     }
-  }, [approving, duration, staffId, isOwner, run, bump]);
+  }, [approving, duration, staffId, isOwner, run, bump, session?.businessName]);
 
   const confirmReject = useCallback(
     async (reason: string) => {

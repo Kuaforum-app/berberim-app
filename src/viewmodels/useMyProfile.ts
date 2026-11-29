@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import { useDirty } from './useUnsavedGuard';
+
 import { useBadge } from '../context/BadgeContext';
 import { useSession } from '../context/SessionContext';
 import { confirm, notify } from '../core/dialog';
@@ -34,6 +36,7 @@ export function useMyProfile() {
   const services = useResource(() => panel.getServices(), [], 'profile');
   const [form, setForm] = useState<Form | null>(null);
   const [serviceIds, setServiceIds] = useState<number[]>([]);
+  const { isDirty, markClean } = useDirty(form ? { form, serviceIds } : null);
   /** İşletmenin açılış–kapanış saati: saat seçicisi bununla sınırlanır. */
   const [businessHours, setBusinessHours] = useState<{ open?: string | null; close?: string | null }>({});
 
@@ -110,6 +113,7 @@ export function useMyProfile() {
     }, 'Kaydedilemedi');
     if (p) {
       me.setData(p);
+      markClean();
       patchSession({ fullName: p.fullName });
       bump();
       toast('Profilin güncellendi');
@@ -164,5 +168,5 @@ export function useMyProfile() {
     return !!res;
   }
 
-  return { ...me, businessHours, profile: me.data, services: (services.data ?? []).filter((s) => s.active), serviceIds, toggleService, form, set, toggleOff, busy, save, changeAvatar, addWork, removeWork, changePassword };
+  return { ...me, businessHours, profile: me.data, services: (services.data ?? []).filter((s) => s.active), serviceIds, toggleService, form, isDirty, set, toggleOff, busy, save, changeAvatar, addWork, removeWork, changePassword };
 }

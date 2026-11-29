@@ -124,7 +124,7 @@ export function WorksEditor({ vm, numbered = true }: { vm: ReturnType<typeof use
                 ) : (
                   <Image source={{ uri: mediaUrl(u) }} style={StyleSheet.absoluteFill} />
                 )}
-                <Pressable accessibilityRole="button" onPress={() => vm.removeWork(u)} style={s.remove} hitSlop={8} accessibilityLabel="Gönderiyi sil">
+                <Pressable accessibilityRole="button" onPress={() => vm.removeWork(u)} style={s.remove} hitSlop={6} accessibilityLabel="Gönderiyi sil">
                   <Ionicons name="close" size={14} color={colors.white} />
                 </Pressable>
               </View>
@@ -204,5 +204,5 @@ const useStyles = makeStyles((colors) => ({
   tile: { width: '31.5%', aspectRatio: 1, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.border },
   addTile: { backgroundColor: colors.soft, borderWidth: 1.5, borderColor: colors.green, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
   video: { backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  remove: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
+  remove: { position: 'absolute', top: 4, right: 4, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
 }));

@@ -7,6 +7,9 @@ import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { DONEMLER, useStats } from '../../viewmodels/useStats';
 
+const GUN_KISA = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+const GUN_UZUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+
 const AY_ADLARI = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
 /** "2026-06" → "Haziran 2026" */
@@ -93,6 +96,8 @@ export function StatsScreen() {
             ))}
           </Card>
 
+          {data.weekdays && data.weekdays.length === 7 ? <YogunGunler days={data.weekdays} /> : null}
+
           {data.staff.length > 0 ? (
             <Card>
               <SectionTitle title="Ekip" />
@@ -122,6 +127,43 @@ export function StatsScreen() {
         </>
       )}
     </Screen>
+  );
+}
+
+/** 7 dikey çubuk (Pzt…Paz), en yoğun gün vurgulu. Hepsi 0 ise "henüz veri yok". */
+function YogunGunler({ days }: { days: { dayOfWeek: number; count: number }[] }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
+  const sirali = [...days].sort((a, b) => a.dayOfWeek - b.dayOfWeek);
+  const max = sirali.reduce((m, d) => Math.max(m, d.count), 0);
+  const enYogun = max > 0 ? sirali.find((d) => d.count === max) : undefined;
+  return (
+    <Card>
+      <SectionTitle title="Yoğun günler" />
+      {max === 0 ? (
+        <Text style={typography.caption}>Henüz veri yok. Tamamlanan randevular biriktikçe en yoğun günün burada görünür.</Text>
+      ) : (
+        <>
+          <Text style={typography.caption}>
+            En yoğun gün: <Text style={{ color: colors.ink, fontWeight: '700' }}>{GUN_UZUN[enYogun!.dayOfWeek - 1]}</Text>
+          </Text>
+          <View style={s.days} accessible accessibilityLabel={sirali.map((d) => `${GUN_UZUN[d.dayOfWeek - 1]} ${d.count} randevu`).join(', ')}>
+            {sirali.map((d) => {
+              const top = d === enYogun;
+              return (
+                <View key={d.dayOfWeek} style={s.dayCol}>
+                  <Text style={[typography.caption, top && { color: colors.ink, fontWeight: '700' }]}>{d.count}</Text>
+                  <View style={s.dayTrack}>
+                    <View style={[s.dayBar, { height: `${Math.max(4, Math.round((d.count / max) * 100))}%`, backgroundColor: top ? colors.green : colors.border }]} />
+                  </View>
+                  <Text style={[typography.caption, top && { color: colors.ink, fontWeight: '700' }]}>{GUN_KISA[d.dayOfWeek - 1]}</Text>
+                </View>
+              );
+            })}
+          </View>
+        </>
+      )}
+    </Card>
   );
 }
 
@@ -201,5 +243,9 @@ const useStyles = makeStyles((colors, { typography }) => ({
   track: { height: 8, borderRadius: radius.pill, backgroundColor: colors.soft, overflow: 'hidden' },
   bar: { height: 8, borderRadius: radius.pill, backgroundColor: colors.green },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
-  rowEnd: { alignItems: 'flex-end' }
+  rowEnd: { alignItems: 'flex-end' },
+  days: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.sm },
+  dayCol: { flex: 1, alignItems: 'center', gap: 4 },
+  dayTrack: { height: 96, width: '70%', justifyContent: 'flex-end', borderRadius: radius.sm, backgroundColor: colors.soft, overflow: 'hidden' },
+  dayBar: { width: '100%', borderRadius: radius.sm }
 }));

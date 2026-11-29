@@ -7,6 +7,8 @@ import { PhoneField } from '../../components/PhoneField';
 import { dayNumber, dayShort, hm, money, phoneText, relativeDay } from '../../core/format';
 import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
+import { comboConflict } from '../../core/combo';
+import { useUnsavedGuard } from '../../viewmodels/useUnsavedGuard';
 import { useManualAppointment } from '../../viewmodels/useManualAppointment';
 
 /** Sunucudan gelen gun durumu kodlarinin ekranda gorunen karsiliklari. */
@@ -24,6 +26,7 @@ export function ManualAppointmentScreen() {
   const nav = useNavigation<any>();
   const route = useRoute<any>();
   const vm = useManualAppointment(route.params?.date, () => nav.goBack());
+  useUnsavedGuard(vm.isDirty);
 
   return (
     <Screen footer={<Button label="Randevuyu ekle" icon="checkmark" onPress={vm.submit} loading={vm.busy} />}>
@@ -38,12 +41,20 @@ export function ManualAppointmentScreen() {
       ) : null}
 
       <Section title="Hizmet">
-        {vm.services.length === 0 ? (
+        {vm.servicesLoading && vm.services.length === 0 ? (
+          <Text style={typography.caption}>Hizmetler yükleniyor…</Text>
+        ) : vm.services.length === 0 ? (
           <Text style={typography.caption}>Önce Menü → Hizmetler bölümünden hizmet ekleyin.</Text>
         ) : (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {vm.services.filter((x) => x.active).map((sv) => (
-              <Chip key={sv.id} label={`${sv.name} · ${money(sv.price)}`} selected={vm.serviceIds.includes(sv.id)} onPress={() => vm.toggleService(sv.id)} />
+              <Chip
+                key={sv.id}
+                label={`${sv.name} · ${money(sv.price)}`}
+                selected={vm.serviceIds.includes(sv.id)}
+                disabled={comboConflict(vm.services, vm.serviceIds, sv.id)}
+                onPress={() => vm.toggleService(sv.id)}
+              />
             ))}
           </View>
         )}

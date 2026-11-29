@@ -44,13 +44,13 @@ export function Screen({ children, refreshing, onRefresh, footer, padded = true 
     <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
         style={s.flex}
-        contentContainerStyle={[padded && { padding: spacing.lg }, { paddingBottom: footer ? spacing.lg : insets.bottom + spacing.xxxl, gap: spacing.md }]}
+        contentContainerStyle={[padded && { padding: spacing.lg }, { paddingBottom: footer ? spacing.lg : insets.bottom + spacing.xxxl, gap: spacing.md }, s.readable]}
         keyboardShouldPersistTaps="handled"
         refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.green} /> : undefined}
       >
         {children}
       </ScrollView>
-      {footer ? <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>{footer}</View> : null}
+      {footer ? <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}><View style={s.readable}>{footer}</View></View> : null}
     </KeyboardAvoidingView>
   );
 }
@@ -84,19 +84,39 @@ export function ListScreen<T>({ data, renderItem, keyExtractor, children, refres
         ListHeaderComponent={children ? <View style={{ gap: spacing.md }}>{children}</View> : undefined}
         ListFooterComponent={footer ? <View style={{ paddingBottom: insets.bottom + spacing.xxxl }}>{footer}</View> : undefined}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[padded && { padding: spacing.lg }, { gap: spacing.md }]}
+        contentContainerStyle={[padded && { padding: spacing.lg }, { gap: spacing.md }, s.readable]}
         refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.green} /> : undefined}
       />
     </KeyboardAvoidingView>
   );
 }
 
-export function Card({ children, style, onPress }: { children: React.ReactNode; style?: ViewStyle; onPress?: () => void }) {
+/** Kart dokunulabilirse içindeki düğmeler ekran okuyucuya `actions` olarak verilir (iç içe düğme okunmaz). */
+export function Card({
+  children,
+  style,
+  onPress,
+  a11yLabel,
+  actions,
+}: {
+  children: React.ReactNode;
+  style?: ViewStyle;
+  onPress?: () => void;
+  a11yLabel?: string;
+  actions?: { label: string; run: () => void }[];
+}) {
   const s = useStyles();
   const body = <View style={[s.card, style]}>{children}</View>;
   if (!onPress) return body;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => pressed && { opacity: 0.85 }}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={a11yLabel}
+      accessibilityActions={actions?.map((a) => ({ name: a.label, label: a.label }))}
+      onAccessibilityAction={(e) => actions?.find((a) => a.label === e.nativeEvent.actionName)?.run()}
+      onPress={onPress}
+      style={({ pressed }) => pressed && { opacity: 0.85 }}
+    >
       {body}
     </Pressable>
   );
@@ -192,10 +212,12 @@ export function Field({ label, error, hint, style, ...props }: FieldProps) {
       <Text style={s.label}>{label}</Text>
       <TextInput
         placeholderTextColor={colors.placeholder}
+        accessibilityLabel={label}
+        accessibilityHint={error || hint}
         {...props}
         style={[s.input, props.multiline && { minHeight: 88, textAlignVertical: 'top' }, error ? { borderColor: colors.danger } : null, style]}
       />
-      {error ? <Text style={s.errorText}>{error}</Text> : hint ? <Text style={typography.caption}>{hint}</Text> : null}
+      {error ? <Text style={s.errorText} accessibilityLiveRegion="polite">{error}</Text> : hint ? <Text style={typography.caption}>{hint}</Text> : null}
     </View>
   );
 }
@@ -380,6 +402,8 @@ export function Sheet({ visible, title, onClose, children, footer }: { visible: 
 }
 
 const useStyles = makeStyles((colors, { shadow }) => ({
+  /** Tablet/yatay: içerik okunur genişlikte ortada kalır (telefonda etkisi yok). */
+  readable: { width: '100%', maxWidth: 640, alignSelf: 'center' },
   flex: { flex: 1 },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, borderWidth: 1, borderColor: colors.border, ...shadow },
   footer: { padding: spacing.lg, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.sm },

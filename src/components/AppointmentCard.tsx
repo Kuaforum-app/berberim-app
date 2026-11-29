@@ -55,7 +55,16 @@ export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, 
   }
 
   return (
-    <Card onPress={onPress ? handleCardPress : undefined} style={pending ? { borderColor: colors.warning } : undefined}>
+    <Card
+      onPress={onPress ? handleCardPress : undefined}
+      style={pending ? { borderColor: colors.warning } : undefined}
+      a11yLabel={`${item.customerName}, ${showDay ? relativeDay(item.startTime.slice(0, 10)) + ' ' : ''}${timeText}, ${item.services.map((x) => x.name).join(', ') || 'hizmet seçilmedi'}${pending ? ', onay bekliyor' : ''}`}
+      actions={[
+        ...(item.customerPhone ? [{ label: 'Müşteriyi ara', run: () => void Linking.openURL(`tel:${item.customerPhone}`) }] : []),
+        ...(pending && onApprove ? [{ label: 'Onayla', run: onApprove }] : []),
+        ...(pending && onReject ? [{ label: 'Başka saat iste', run: () => setRejectArmed(true) }] : []),
+      ]}
+    >
       <View style={s.row}>
         <View style={s.time}>
           <Text style={s.timeText} maxFontSizeMultiplier={MAX_FONT}>{hm(item.startTime)}</Text>

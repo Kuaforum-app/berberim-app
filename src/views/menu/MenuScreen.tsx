@@ -85,11 +85,11 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
         ))}
       <ThemePicker />
       <View style={s.legal}>
-        <Text style={s.legalLink} onPress={() => Linking.openURL(PRIVACY_URL)}>
+        <Text style={s.legalLink} accessibilityRole="link" onPress={() => Linking.openURL(PRIVACY_URL)}>
           Gizlilik ve KVKK
         </Text>
         <Text style={typography.caption}>·</Text>
-        <Text style={s.legalLink} onPress={() => Linking.openURL(TERMS_URL)}>
+        <Text style={s.legalLink} accessibilityRole="link" onPress={() => Linking.openURL(TERMS_URL)}>
           Kullanım koşulları
         </Text>
         <Text style={typography.caption}>·</Text>
@@ -113,7 +113,7 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
 const useStyles = makeStyles((colors) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   legal: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.sm },
-  legalLink: { color: colors.muted, fontSize: 13, textDecorationLine: 'underline' },
+  legalLink: { color: colors.muted, fontSize: 13, textDecorationLine: 'underline', paddingVertical: 12 },
   accountActions: { flexDirection: 'row', gap: spacing.sm },
   accountBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: colors.soft, borderRadius: radius.md, paddingVertical: 11 },
   accountBtnText: { color: colors.green, fontWeight: '700', fontSize: 14 },

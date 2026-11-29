@@ -23,7 +23,7 @@ import { useSetup } from '../../viewmodels/useSetup';
 
 /** Sihirbaz adımları (sırayla). */
 const STEPS = [
-  { key: 'info', title: 'İşletme bilgileri', short: 'Bilgiler', lead: 'Müşterinin seni tanıyacağı bilgiler: iletişim, adres ve çalışma saatleri.' },
+  { key: 'info', title: 'İşletme bilgileri', short: 'Bilgiler', lead: 'Müşterinin seni bulacağı bilgiler: adres ve çalışma saatleri.' },
   { key: 'photos', title: 'Profil ve kapak fotoğrafı', short: 'Fotoğraf', lead: 'Profil fotoğrafın (logo ya da kendi fotoğrafın) ve sayfanın en üstünde görünen geniş kapak fotoğrafı.' },
   { key: 'services', title: 'Hizmetler ve fiyatlar', short: 'Hizmetler', lead: 'Müşteri randevu isterken bu listeden seçer. En az bir hizmet ekle.' },
   { key: 'media', title: 'Gönderilerini ekle', short: 'Gönderi', lead: 'Yaptığın işlerden ve işletmenden paylaşmak istediğin fotoğraf ve videolar. İşletme sayfanda müşterilerin görür.' },
@@ -182,7 +182,7 @@ export function SetupScreen() {
           <Text style={typography.caption}>{current.lead}</Text>
         </View>
 
-        {current.key === 'info' ? <BusinessInfoFields vm={info} /> : null}
+        {current.key === 'info' ? <BusinessInfoFields vm={info} skipKnown /> : null}
 
         {current.key === 'photos' ? photos.business ? <CoverAvatarEditor vm={photos} /> : <Loading /> : null}
 

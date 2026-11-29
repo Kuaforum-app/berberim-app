@@ -3,6 +3,7 @@ import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as Linking from 'expo-linking';
+import * as SplashScreen from 'expo-splash-screen';
 import React, { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -150,7 +151,11 @@ export function RootNavigator() {
   const welcomeSeen = useWelcomeSeen(session?.staffId ?? null);
   const { colors, scheme } = useTheme();
   const header = makeHeader(colors);
-  if (loading || (session && welcomeSeen === null)) return <Loading />;
+  const booting = loading || (!!session && welcomeSeen === null);
+  useEffect(() => {
+    if (!booting) SplashScreen.hideAsync().catch(() => {});
+  }, [booting]);
+  if (booting) return <Loading />;
 
   // Karşılama ekranı: sahip için sunucudaki setupCompleted (cihaz değişse de kurulum bitmişse gösterilmez),
   // çalışan için yalnız cihaz bayrağı. Alan gelmezse (eski sunucu) ikisi de cihaz bayrağına düşer.

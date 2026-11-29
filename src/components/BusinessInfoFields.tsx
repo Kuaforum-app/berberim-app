@@ -3,6 +3,7 @@ import React from 'react';
 import { Linking, Text, View } from 'react-native';
 
 import { makeStyles, useTheme } from '../context/ThemeContext';
+import { AUDIENCE_OPTIONS, CATEGORY_OPTIONS } from '../core/businessKind';
 import { WEEKDAYS } from '../core/format';
 import { mapsLink } from '../core/location';
 import { radius, spacing } from '../core/theme';
@@ -12,22 +13,37 @@ import { KindPicker } from './KindPicker';
 import { PhoneField } from './PhoneField';
 import { Button, Chip, Field, SectionTitle } from './ui';
 
-/** İşletme bilgileri ve çalışma saatleri formu. İşletme profili düzenleme ve kurulum sihirbazı kullanır. */
-export function BusinessInfoFields({ vm }: { vm: ReturnType<typeof useBusinessEditor> }) {
+/**
+ * İşletme bilgileri ve çalışma saatleri formu. İşletme profili düzenleme ve kurulum sihirbazı kullanır.
+ * `skipKnown`: kurulumda kayıtta zaten sorulan ad, tür, kitle ve telefon tekrar sorulmaz; tek satır özet görünür.
+ */
+export function BusinessInfoFields({ vm, skipKnown = false }: { vm: ReturnType<typeof useBusinessEditor>; skipKnown?: boolean }) {
   const { typography } = useTheme();
   const s = useStyles();
   const f = vm.form;
   if (!f) return null;
+  const hasPhone = !!f.phoneNumber?.trim();
+  const kind = [f.name, CATEGORY_OPTIONS.find((o) => o.value === f.category)?.label, AUDIENCE_OPTIONS.find((o) => o.value === f.audience)?.label]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <>
-      <Field label="İşletme adı" value={f.name} onChangeText={(v) => vm.set('name', v)} />
-      <KindPicker
-        category={f.category}
-        audience={f.audience}
-        onCategory={(v) => vm.set('category', v)}
-        onAudience={(v) => vm.set('audience', v)}
-      />
-      <PhoneField label="Telefon" value={f.phoneNumber} onChangeText={(v) => vm.set('phoneNumber', v)} landline hint="Cep ya da işletme telefonu; müşteri buradan arar." />
+      {skipKnown ? (
+        <Text style={typography.caption}>{kind}. Bunları kayıtta girdin; Menü &gt; İşletme profili'nden değiştirebilirsin.</Text>
+      ) : (
+        <>
+          <Field label="İşletme adı" value={f.name} onChangeText={(v) => vm.set('name', v)} />
+          <KindPicker
+            category={f.category}
+            audience={f.audience}
+            onCategory={(v) => vm.set('category', v)}
+            onAudience={(v) => vm.set('audience', v)}
+          />
+        </>
+      )}
+      {skipKnown && hasPhone ? null : (
+        <PhoneField label="Telefon" value={f.phoneNumber} onChangeText={(v) => vm.set('phoneNumber', v)} landline hint="Cep ya da işletme telefonu; müşteri buradan arar." />
+      )}
       <Field label="Adres" value={f.address} onChangeText={(v) => vm.set('address', v)} multiline />
       <LocationBox vm={vm} />
       <Field label="Hakkında" value={f.bio} onChangeText={(v) => vm.set('bio', v)} multiline hint="Müşteriler seni tanısın: tecrüben, tarzın, özel hizmetlerin." />

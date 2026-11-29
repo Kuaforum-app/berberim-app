@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useCallback, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { GestureResponderEvent } from 'react-native';
 
 import { ApprovalSheets } from '../../components/ApprovalSheets';
@@ -13,7 +14,7 @@ import { Avatar, Button, Card, Empty, ErrorView, ListScreen, Loading, SectionTit
 import { BlockTimeSheet } from '../../views/manual/BlockTimeScreen';
 import { useSession } from '../../context/SessionContext';
 import { dayLong, money, relativeDay, todayIso } from '../../core/format';
-import { fonts, radius, spacing } from '../../core/theme';
+import { fonts, gradients, radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { useApprovalFlow } from '../../viewmodels/useApprovalFlow';
 import { useAppointmentActions } from '../../viewmodels/useAppointmentActions';
@@ -23,6 +24,7 @@ import type { Appointment } from '../../models/types';
 
 export function TodayScreen() {
   const { colors, scheme, typography } = useTheme();
+  const insets = useSafeAreaInsets();
   const s = useStyles();
   const nav = useNavigation<any>();
   const { session, isOwner } = useSession();
@@ -114,7 +116,7 @@ export function TodayScreen() {
   })();
 
   const topSection = (
-    <View style={s.topContainer}>
+    <View style={[s.topContainer, { paddingTop: insets.top }, { backgroundColor: scheme === 'light' ? gradients.light.colors[0] : colors.surface }]}>
       {scheme === 'light' ? (
         <Gradient style={s.topGradient}>
           <View style={s.topContent}>{topContent()}</View>
@@ -155,6 +157,7 @@ export function TodayScreen() {
   );
 
   return (
+    <View style={{ flex: 1 }}>
     <ListScreen
       data={active}
       renderItem={renderAppointment}
@@ -242,6 +245,9 @@ export function TodayScreen() {
         />
       ) : null}
     </ListScreen>
+      {/* Başlık gizli ve ekran kenardan kenara: kaydırınca içerik saat/pil çubuğunun altına girmesin. */}
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: scheme === 'light' ? gradients.light.colors[0] : colors.surface }} />
+    </View>
   );
 }
 

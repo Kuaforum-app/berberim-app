@@ -19,16 +19,16 @@
       },
       "channel": "preview",
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://192.168.1.34:8080",
-        "EXPO_PUBLIC_WEB_URL": "http://192.168.1.34:5173"
+        "EXPO_PUBLIC_API_URL": "https://hadibakima.com",
+        "EXPO_PUBLIC_WEB_URL": "https://hadibakima.com"
       }
     },
     "production": {
       "autoIncrement": true,
       "channel": "production",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://ALANADI",
-        "EXPO_PUBLIC_WEB_URL": "https://ALANADI"
+        "EXPO_PUBLIC_API_URL": "https://hadibakima.com",
+        "EXPO_PUBLIC_WEB_URL": "https://hadibakima.com"
       }
     }
   },

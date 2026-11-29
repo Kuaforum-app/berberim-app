@@ -24,6 +24,9 @@ export function ProfilePreview({ onEdit }: { onEdit?: { services?: () => void; s
     const [b, services, staff] = await Promise.all([owner.getBusiness(), owner.getAllServices(), owner.getAllStaff()]);
     return { b, services: services.filter((s) => s.active), staff: staff.filter((s) => s.active) };
   });
+  // Kapak/logo yüklenemezse (internet yok, dosya silinmiş) boş kutu yerine "yok" görünümüne düş
+  const [coverFailed, setCoverFailed] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
 
   if (res.loading && !res.data) return <Loading label="Profil yükleniyor…" />;
   if (res.error && !res.data) return <ErrorView message={res.error} onRetry={res.reload} />;
@@ -41,16 +44,16 @@ export function ProfilePreview({ onEdit }: { onEdit?: { services?: () => void; s
       <FadeIn>
         <View style={s.card}>
           <View style={[s.cover, { backgroundColor: b.coverColor ?? colors.ink }]}>
-            {cover ? (
-              <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+            {cover && !coverFailed ? (
+              <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setCoverFailed(true)} accessibilityLabel="Kapak fotoğrafı" />
             ) : (
-              <Missing icon="image-outline" text="Kapak fotoğrafı yok" light />
+              <Missing icon="image-outline" text={coverFailed ? 'Kapak fotoğrafı yüklenemedi' : 'Kapak fotoğrafı yok'} light />
             )}
           </View>
           <View style={s.head}>
             <View style={s.logoWrap}>
-              {logo ? (
-                <Image source={{ uri: logo }} style={s.logo} />
+              {logo && !logoFailed ? (
+                <Image source={{ uri: logo }} style={s.logo} onError={() => setLogoFailed(true)} accessibilityLabel="Profil fotoğrafı" />
               ) : (
                 <View style={[s.logo, s.logoEmpty]}>
                   <Ionicons name="storefront" size={28} color={colors.green} />

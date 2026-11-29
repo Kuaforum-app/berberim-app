@@ -110,6 +110,8 @@ export interface Service {
   durationMinutes: number | null;
   active: boolean;
   sortOrder: number;
+  /** Kombo hizmetin içindeki hizmetler (ör. "Saç + Sakal" → [Saç, Sakal]); kombo değilse [] (eski sunucuda yok). */
+  includesServiceIds?: number[];
 }
 
 export interface StaffBrief {
@@ -263,6 +265,8 @@ export interface ServicePayload {
   durationMinutes: number | null;
   sortOrder?: number | null;
   active?: boolean | null;
+  /** Gönderilmezse değişmez; [] kombo olmaktan çıkarır. */
+  includesServiceIds?: number[];
 }
 
 export interface UpdateBusinessPayload {
@@ -390,4 +394,6 @@ export interface Stats {
   months: StatsMonth[];
   staff: StatsStaff[];
   topServices: StatsService[];
+  /** Yoğun günler: her zaman 7 öğe, 1 = Pazartesi … 7 = Pazar (eski sunucuda yok). */
+  weekdays?: { dayOfWeek: number; count: number }[];
 }

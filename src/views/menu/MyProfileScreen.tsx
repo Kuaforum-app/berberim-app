@@ -12,6 +12,7 @@ import { WEEKDAYS } from '../../core/format';
 import { timeLabel } from '../../core/hours';
 import { radius, spacing } from '../../core/theme';
 import { useSession } from '../../context/SessionContext';
+import { useUnsavedGuard } from '../../viewmodels/useUnsavedGuard';
 import { useMyProfile } from '../../viewmodels/useMyProfile';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 
@@ -19,6 +20,7 @@ export function MyProfileScreen() {
   const { colors, typography } = useTheme();
   const s = useStyles();
   const vm = useMyProfile();
+  useUnsavedGuard(vm.isDirty);
   const nav = useNavigation<any>();
   // Hoş geldin / kurulumdan açıldıysa buton metni "devam et" olur
   const fromSetup = !!useRoute<any>().params?.setup;

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import React from 'react';
-import { Image, Share, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { ActivityIndicator, Image, Share, Text, View } from 'react-native';
 
 import { Button, Card, ErrorView, Loading, Screen } from '../../components/ui';
 import { API_BASE_URL } from '../../core/config';
@@ -22,6 +22,8 @@ export function QrScreen() {
   const markShared = () => {
     if (session) void setFlag(qrSharedKey(session.businessId));
   };
+  const [qrState, setQrState] = useState<'loading' | 'ok' | 'error'>('loading');
+  const [qrTry, setQrTry] = useState(0);
   if (loading) return <Loading />;
   if (error || !url) return <ErrorView message={error ?? 'Bağlantı alınamadı.'} onRetry={reload} />;
 
@@ -35,7 +37,25 @@ export function QrScreen() {
       ) : null}
       <Card style={s.qrCard}>
         <Text style={typography.heading}>{name}</Text>
-        <Image source={{ uri: `${API_BASE_URL}/api/panel/qr?size=720&u=${encodeURIComponent(url)}`, headers: authHeader() }} style={s.qr} resizeMode="contain" />
+        <View style={s.qr}>
+          {qrState === 'error' ? (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm }}>
+              <Text style={[typography.caption, { textAlign: 'center' }]}>QR kod yüklenemedi.</Text>
+              <Button label="Tekrar dene" icon="refresh" variant="secondary" small onPress={() => { setQrState('loading'); setQrTry((n) => n + 1); }} />
+            </View>
+          ) : (
+            <Image
+              key={qrTry}
+              source={{ uri: `${API_BASE_URL}/api/panel/qr?size=720&u=${encodeURIComponent(url)}`, headers: authHeader() }}
+              style={{ width: '100%', height: '100%' }}
+              resizeMode="contain"
+              accessibilityLabel="İşletmenin randevu QR kodu"
+              onLoad={() => setQrState('ok')}
+              onError={() => setQrState('error')}
+            />
+          )}
+          {qrState === 'loading' ? <ActivityIndicator style={{ position: 'absolute', alignSelf: 'center', top: '45%' }} color={colors.green} /> : null}
+        </View>
         <Text style={[typography.caption, { textAlign: 'center' }]}>Müşteri bu kodu telefonla okutunca profilini görür ve randevu isteği gönderir.</Text>
       </Card>
       <Card style={{ gap: spacing.sm }}>
@@ -61,11 +81,54 @@ export function QrScreen() {
             }} />
         </View>
       </Card>
+      <WhatsappWelcome name={name} url={url} />
       <View style={s.tip}>
         <Ionicons name="bulb-outline" size={18} color={colors.warning} />
         <Text style={{ flex: 1, color: colors.warning }}>QR kodu ekranından görüntüleyip işletmeye asmak için çıktı alabilir ya da ekran görüntüsü alıp matbaaya gönderebilirsin.</Text>
       </View>
     </Screen>
+  );
+}
+
+/**
+ * WhatsApp Business karşılama mesajı: işletmeye yazan herkese randevu linki otomatik gider.
+ * Bot ya da API yok; sahip metni kopyalayıp WhatsApp Business'a kendisi yapıştırır.
+ */
+function WhatsappWelcome({ name, url }: { name: string; url: string }) {
+  const { colors, typography } = useTheme();
+  // İşletme adına ek getirilmez ("jador'na" gibi yanlış çekim olmasın).
+  const welcome = `Merhaba, hoş geldiniz 👋 Randevunuzu buradan saniyeler içinde alabilirsiniz: ${url}\n${name}`;
+  const quick = `Randevu için buraya dokunun, uygun saati seçin: ${url}`;
+  const copy = async (text: string, what: string) => {
+    await Clipboard.setStringAsync(text);
+    notify('Kopyalandı', `${what} WhatsApp Business'a yapıştırmaya hazır.`);
+  };
+  const steps = [
+    'WhatsApp Business’ı aç → Araçlar (Ayarlar → İşletme araçları).',
+    'Karşılama mesajı → aç → mesajı sil, kopyaladığın metni yapıştır → Kaydet.',
+    'İstersen Hızlı yanıtlar → yeni → kısayol “/randevu” → ikinci metni yapıştır.',
+  ];
+  return (
+    <Card style={{ gap: spacing.sm }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+        <Ionicons name="logo-whatsapp" size={22} color={colors.green} />
+        <Text style={[typography.subtitle, { flex: 1 }]}>WhatsApp karşılama mesajı</Text>
+      </View>
+      <Text style={typography.caption}>
+        Sana WhatsApp'tan yazan her müşteriye randevu linkin otomatik gitsin. Yalnız WhatsApp Business'ta var; normal WhatsApp'ta bu ayar yok.
+      </Text>
+      <View style={{ backgroundColor: colors.soft, borderRadius: radius.md, padding: spacing.md }}>
+        <Text selectable style={typography.body}>{welcome}</Text>
+      </View>
+      <Button label="Karşılama mesajını kopyala" icon="copy-outline" onPress={() => void copy(welcome, 'Karşılama mesajı')} />
+      {steps.map((t, i) => (
+        <View key={i} style={{ flexDirection: 'row', gap: spacing.sm }}>
+          <Text style={[typography.caption, { color: colors.green, fontWeight: '800', width: 18 }]}>{i + 1}.</Text>
+          <Text style={[typography.caption, { flex: 1 }]}>{t}</Text>
+        </View>
+      ))}
+      <Button label="/randevu hızlı yanıtını kopyala" icon="flash-outline" variant="secondary" onPress={() => void copy(quick, 'Hızlı yanıt')} />
+    </Card>
   );
 }
 

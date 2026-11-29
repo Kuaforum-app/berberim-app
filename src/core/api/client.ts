@@ -160,22 +160,38 @@ export async function request<T>(method: Method, path: string, options: RequestO
 
   if (!response.ok) {
     if (response.status === 401 && auth) {
-      // Access token süresi dolmuş: refresh token ile yenilemeyi dene
+      // Access token süresi dolmuş: refresh token ile yenilemeyi dene.
+      // Oturum YALNIZ yenileme başarısızsa kapanır; tekrar isteğin kendi hatası (400 "saat dolu",
+      // 5xx, zaman aşımı) olduğu gibi kullanıcıya gösterilir.
       try {
         await getValidAccessToken();
-        // Yenileme başarılı: aynı isteği yeni token ile tekrar et
+      } catch {
+        unauthorizedHandler?.();
+        throw new ApiError('Oturumunuz sona erdi, lütfen tekrar giriş yapın.', 401);
+      }
+      // Yenileme başarılı: aynı isteği yeni token ile tekrar et
+      {
         const retryHeaders: Record<string, string> = {};
         if (body !== undefined) retryHeaders['Content-Type'] = 'application/json';
         Object.assign(retryHeaders, authHeader());
         const retryCtrl = new AbortController();
         const retryTimer = setTimeout(() => retryCtrl.abort(), limit);
         try {
-          const retryResponse = await fetch(`${API_BASE_URL}${path}`, {
-            method,
-            headers: retryHeaders,
-            body: form ?? (body === undefined ? undefined : JSON.stringify(body)),
-            signal: retryCtrl.signal,
-          });
+          let retryResponse: Response;
+          try {
+            retryResponse = await fetch(`${API_BASE_URL}${path}`, {
+              method,
+              headers: retryHeaders,
+              body: form ?? (body === undefined ? undefined : JSON.stringify(body)),
+              signal: retryCtrl.signal,
+            });
+          } catch (e) {
+            const timedOut = e instanceof Error && e.name === 'AbortError';
+            throw new ApiError(
+              timedOut ? 'Sunucu yanıt vermedi. Bağlantını kontrol edip tekrar dene.' : 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.',
+              0,
+            );
+          }
           const retryRaw = await retryResponse.text();
           const retryData = retryRaw.length > 0 ? safeParse(retryRaw) : null;
           if (!retryResponse.ok) {
@@ -192,10 +208,6 @@ export async function request<T>(method: Method, path: string, options: RequestO
         } finally {
           clearTimeout(retryTimer);
         }
-      } catch {
-        // Refresh de başarısız: oturumu sonlandır
-        unauthorizedHandler?.();
-        throw new ApiError('Oturumunuz sona erdi, lütfen tekrar giriş yapın.', 401);
       }
     }
     const obj = data && typeof data === 'object' ? (data as Record<string, unknown>) : null;

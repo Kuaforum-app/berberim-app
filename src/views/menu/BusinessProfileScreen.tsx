@@ -9,6 +9,7 @@ import { ServicesEditor } from '../../components/ServicesEditor';
 import { Button, ErrorView, Loading, Screen, SectionTitle } from '../../components/ui';
 import { openableWebUrl } from '../../core/config';
 import { radius, spacing } from '../../core/theme';
+import { useUnsavedGuard } from '../../viewmodels/useUnsavedGuard';
 import { useBusinessEditor } from '../../viewmodels/useBusinessEditor';
 import { usePhotoSetup } from '../../viewmodels/usePhotoSetup';
 import { useServices } from '../../viewmodels/useServices';
@@ -19,6 +20,7 @@ export function BusinessProfileScreen() {
   const { colors, typography } = useTheme();
   const s = useStyles();
   const vm = useBusinessEditor();
+  useUnsavedGuard(vm.isDirty);
   const photos = usePhotoSetup();
   const services = useServices();
   const nav = useNavigation<any>();
