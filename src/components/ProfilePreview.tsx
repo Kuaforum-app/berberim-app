@@ -17,7 +17,7 @@ import { Avatar, ErrorView, Loading } from './ui';
  * Profil sekmesi ve kurulum sihirbazının son adımı kullanır (veriyi kendisi yükler).
  */
 /** onEdit verilirse ilgili bölüm başlığında "Düzenle" çıkar (kurulum sihirbazı vermez). */
-export function ProfilePreview({ onEdit }: { onEdit?: { services?: () => void; staff?: () => void } } = {}) {
+export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; services?: () => void; staff?: () => void; media?: () => void } } = {}) {
   const { colors, typography } = useTheme();
   const s = useStyles();
   const res = useResource(async () => {
@@ -75,7 +75,7 @@ export function ProfilePreview({ onEdit }: { onEdit?: { services?: () => void; s
 
       {/* İletişim ve saatler */}
       <FadeIn delay={60}>
-        <Section title="İletişim ve çalışma saatleri">
+        <Section title="İletişim ve çalışma saatleri" onEdit={onEdit?.info}>
           <Row icon="call-outline" text={b.phoneNumber ? displayPhone(b.phoneNumber) : null} empty="Telefon yok" />
           <Row icon="location-outline" text={b.address} empty="Adres yok" />
           {instagram ? <Row icon="logo-instagram" text={instagram} /> : null}
@@ -128,7 +128,7 @@ export function ProfilePreview({ onEdit }: { onEdit?: { services?: () => void; s
 
       {/* Gönderiler */}
       <FadeIn delay={240}>
-        <Section title={`Gönderiler (${mediaCount})`}>
+        <Section title={`Gönderiler (${mediaCount})`} onEdit={onEdit?.media}>
           {mediaCount === 0 ? (
             <Text style={typography.caption}>Henüz gönderi yok.</Text>
           ) : (

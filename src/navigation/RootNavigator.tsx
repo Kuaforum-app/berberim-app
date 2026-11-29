@@ -27,6 +27,7 @@ import { DeleteAccountScreen } from '../views/menu/DeleteAccountScreen';
 import { MyProfileScreen } from '../views/menu/MyProfileScreen';
 import { QrScreen } from '../views/menu/QrScreen';
 import { StatsScreen } from '../views/menu/StatsScreen';
+import { WorksScreen } from '../views/menu/WorksScreen';
 import { ServicesScreen } from '../views/menu/ServicesScreen';
 import { StaffScreen } from '../views/menu/StaffScreen';
 import { PreviewScreen } from '../views/onboarding/PreviewScreen';
@@ -175,6 +176,7 @@ export function RootNavigator() {
           <Stack.Screen name="Stats" component={StatsScreen} options={{ title: 'İstatistikler' }} />
           <Stack.Screen name="BusinessProfile" component={BusinessProfileScreen} options={{ title: 'İşletme profili' }} />
           <Stack.Screen name="Services" component={ServicesScreen} options={{ title: 'Hizmetler' }} />
+          <Stack.Screen name="Works" component={WorksScreen} options={{ title: 'Gönderiler' }} />
           <Stack.Screen name="Staff" component={StaffScreen} options={{ title: 'Çalışanlar' }} />
           <Stack.Screen name="MyProfile" component={MyProfileScreen} options={{ title: 'Profilim' }} />
           <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} options={{ title: 'Hesabı sil' }} />
