@@ -35,3 +35,10 @@ export function reminderMessage(customerName: string, businessName: string | nul
   const yer = businessName?.trim() ? ` ${businessName.trim()}` : '';
   return `Merhaba ${ad}, bugün saat ${hm(startTime)}${yer} randevunu hatırlatırız. Gelemeyeceksen lütfen haber ver.`;
 }
+
+/** Saati değiştirilen randevu için müşteriye gidecek hazır mesaj. */
+export function rescheduleMessage(customerName: string, businessName: string | null | undefined, startTime: string): string {
+  const ad = customerName.trim().split(/\s+/)[0] || '';
+  const yer = businessName?.trim() ? ` ${businessName.trim()}` : '';
+  return `Merhaba ${ad},${yer} randevunun saati değişti. Yeni saat: ${dayLong(startTime.slice(0, 10))} ${hm(startTime)}. Uymuyorsa lütfen haber ver.`;
+}

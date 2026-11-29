@@ -262,7 +262,7 @@ function FlowRow({
     ? a.status === 'NO_SHOW'
       ? 'Gelmedi'
       : 'Bitti'
-    : [`${a.durationMinutes} dk`, showStaff ? a.staffName : null, next ? `sıradaki, ${untilText(a.startTime, now)}` : null].filter(Boolean).join(' · ');
+    : [`${a.durationMinutes} dk`, showStaff ? a.staffName : null, next ? `sıradaki, ${untilText(a.startTime, now)}` : null, a.customerRemindedAt ? 'hatırlatıldı ✓' : null].filter(Boolean).join(' · ');
 
   return (
     <Pressable

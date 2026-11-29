@@ -1,13 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FadeIn } from '../../components/FadeIn';
 import { PasswordField } from '../../components/PasswordField';
 import { PhoneField } from '../../components/PhoneField';
-import { Button, Field } from '../../components/ui';
+import { Button, Field, KEYBOARD_BEHAVIOR } from '../../components/ui';
 import { mediaUrl } from '../../core/api/client';
 import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
@@ -25,7 +25,7 @@ export function JoinScreen() {
   const logo = mediaUrl(vm.invite?.businessAvatarUrl);
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.cream }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.cream }} behavior={KEYBOARD_BEHAVIOR}>
       <ScrollView
         contentContainerStyle={{ padding: spacing.xl, paddingTop: insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.xxl, gap: spacing.lg }}
         keyboardShouldPersistTaps="handled"

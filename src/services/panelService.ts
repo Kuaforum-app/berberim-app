@@ -1,5 +1,6 @@
 import { request } from '../core/api/client';
 import type {
+  PanelNotification,
   Appointment,
   AppointmentStatus,
   ApprovePayload,
@@ -41,6 +42,9 @@ export const rescheduleAppointment = (id: number, startTime: string, staffId?: n
   request('PATCH', `/api/panel/appointments/${id}/reschedule`, { body: { startTime, staffId: staffId ?? null } });
 
 /** Manuel ekleme / taşıma ekranı için o günün boş saatleri ("HH:mm:ss"). */
+/** Müşteriye WhatsApp'tan hatırlatıldı olarak işaretle (yalnız onaylı randevu). */
+export const markReminded = (id: number): Promise<Appointment> => request('POST', `/api/panel/appointments/${id}/reminded`);
+
 export function getFreeSlots(date: string, durationMinutes: number, staffId?: number | null): Promise<string[]> {
   const q = new URLSearchParams({ date, durationMinutes: String(durationMinutes) });
   if (staffId != null) q.set('staffId', String(staffId));
@@ -93,6 +97,10 @@ export const getStaff = (): Promise<StaffBrief[]> => request('GET', '/api/panel/
 /** Hesabı sil (şifreyle onay). Sahipse işletme bütünüyle silinir. */
 export const deleteAccount = (password: string): Promise<void> =>
   request('POST', '/api/panel/me/delete-account', { body: { password } });
+
+/** O günün bildirim kaydı, en yenisi önce. `date` boşsa bugün. */
+export const getNotifications = (date?: string): Promise<PanelNotification[]> =>
+  request('GET', `/api/panel/notifications${date ? `?date=${date}` : ''}`);
 
 /** `to` gönderilmez: sunucu bugünü kullanır. */
 export function getStats(from: string, staffId: number | null): Promise<Stats> {

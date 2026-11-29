@@ -8,7 +8,7 @@ import { minutesText, money } from '../core/format';
 import { radius, spacing } from '../core/theme';
 import type { Service } from '../models/types';
 import type { useServices } from '../viewmodels/useServices';
-import { Button, Card, Chip, Empty, Field, SectionTitle, Sheet, Switcher } from './ui';
+import { Button, Chip, Empty, Field, SectionTitle, Sheet, Switcher } from './ui';
 
 /** Hızlı başlangıç için önerilen tek işlemler (dokununca adı dolu "Yeni hizmet" açılır). Paketler ayrı bölümde önerilir. */
 const SUGGESTIONS = ['Saç kesimi', 'Sakal tıraşı', 'Çocuk tıraşı', 'Yıkama + fön', 'Cilt bakımı', 'Kaş alma'];
@@ -165,18 +165,27 @@ function ServiceRow({ s, onPress, sub, saving }: { s: Service; onPress: () => vo
   const { colors, typography } = useTheme();
   const meta = [sub || null, s.durationMinutes ? `~${minutesText(s.durationMinutes)}` : null, !s.active ? 'Pasif' : null].filter(Boolean).join(' · ');
   return (
-    <Card onPress={onPress} style={!s.active ? { opacity: 0.55 } : undefined} a11yLabel={`${s.name}, ${money(s.price)}${sub ? `, içinde ${sub}` : ''}`}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${s.name}, ${money(s.price)}${sub ? `, içinde ${sub}` : ''}`}
+      onPress={onPress}
+      style={({ pressed }) => [
+        { paddingVertical: spacing.sm + 2, minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.border },
+        !s.active && { opacity: 0.55 },
+        pressed && { backgroundColor: colors.neutralSoft },
+      ]}
+    >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Text style={typography.subtitle}>{s.name}</Text>
+          <Text style={[typography.body, { fontWeight: '700' }]}>{s.name}</Text>
           <Text style={typography.caption}>{meta || 'Süre belirtilmedi'}</Text>
         </View>
         <View style={{ alignItems: 'flex-end', gap: 2 }}>
-          <Text style={{ fontWeight: '800', color: colors.ink }}>{money(s.price)}</Text>
+          <Text style={{ fontSize: 14, fontWeight: '800', color: colors.ink }}>{money(s.price)}</Text>
           {saving && saving > 0 ? <Text style={[typography.caption, { color: colors.green, fontWeight: '700' }]}>{money(saving)} avantajlı</Text> : null}
         </View>
       </View>
-    </Card>
+    </Pressable>
   );
 }
 

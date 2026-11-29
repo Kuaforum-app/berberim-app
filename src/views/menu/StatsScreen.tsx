@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { Card, Empty, ErrorView, Loading, Screen, SectionTitle } from '../../components/ui';
+import { Empty, ErrorView, Loading, Screen, SectionTitle } from '../../components/ui';
 import { money } from '../../core/format';
 import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
@@ -73,20 +73,22 @@ export function StatsScreen() {
         <Empty icon="stats-chart-outline" title="Bu dönemde geçmiş randevu yok" text="Tamamlanan randevular biriktikçe burada görünecek." />
       ) : (
         <>
-          <View style={s.grid}>
-            <Kutu label="Tamamlanan" value={String(t.completedCount)} />
-            <Kutu label="Ciro" value={money(t.revenue)} />
-            <Kutu label="Gelmeyen" value={String(t.noShowCount)} sub={`%${t.noShowPercent}`} />
-            <Kutu label="İptal + ret" value={String(t.canceledCount + t.rejectedCount)} />
+          {/* İstatistik satırı: 4 sütun, üst/alt çizgi, aralarına dikey çizgi */}
+          <View style={s.statsRow}>
+            <Stat value={String(t.completedCount)} label="tamamlanan" />
+            <Stat value={money(t.revenue)} label="ciro" />
+            <Stat value={String(t.noShowCount)} label={`gelmeyen %${t.noShowPercent}`} />
+            <Stat value={String(t.canceledCount + t.rejectedCount)} label="iptal + ret" last />
           </View>
 
-          <Card>
-            <SectionTitle title="Aylara göre" />
+          {/* Aylara göre */}
+          <SectionTitle title="Aylara göre" />
+          <View style={s.sectionContent}>
             {data.months.map((m) => (
               <View key={m.month} style={s.monthRow}>
                 <View style={s.monthHead}>
-                  <Text style={[typography.body, { flex: 1 }]}>{ayEtiketi(m.month)}</Text>
-                  <Text style={[typography.body, { fontWeight: '600' }]}>{money(m.revenue)}</Text>
+                  <Text style={[typography.body, { fontWeight: '700', flex: 1 }]}>{ayEtiketi(m.month)}</Text>
+                  <Text style={[typography.body, { fontWeight: '700' }]}>{money(m.revenue)}</Text>
                 </View>
                 <View style={s.track}>
                   <View style={[s.bar, { width: enYuksek > 0 ? `${Math.round((m.revenue / enYuksek) * 100)}%` : '0%' }]} />
@@ -94,35 +96,42 @@ export function StatsScreen() {
                 <Text style={typography.caption}>{m.completedCount} randevu{m.noShowCount > 0 ? ` · ${m.noShowCount} gelmeyen` : ''}</Text>
               </View>
             ))}
-          </Card>
+          </View>
 
+          {/* Yoğun günler */}
           {data.weekdays && data.weekdays.length === 7 ? <YogunGunler days={data.weekdays} /> : null}
 
+          {/* Ekip */}
           {data.staff.length > 0 ? (
-            <Card>
+            <>
               <SectionTitle title="Ekip" />
-              {data.staff.map((st) => (
-                <View key={st.staffId} style={s.row}>
-                  <Text style={[typography.body, { flex: 1 }]} numberOfLines={1}>{st.fullName}</Text>
-                  <View style={s.rowEnd}>
-                    <Text style={[typography.body, { fontWeight: '600' }]}>{money(st.revenue)}</Text>
-                    <Text style={typography.caption}>{st.completedCount} randevu</Text>
+              <View style={s.sectionContent}>
+                {data.staff.map((st, idx) => (
+                  <View key={st.staffId} style={[s.row, idx !== data.staff.length - 1 && s.rowDivider]}>
+                    <Text style={[typography.body, { fontWeight: '700', flex: 1 }]} numberOfLines={1}>{st.fullName}</Text>
+                    <View style={s.rowEnd}>
+                      <Text style={[typography.body, { fontWeight: '700' }]}>{money(st.revenue)}</Text>
+                      <Text style={typography.caption}>{st.completedCount} randevu</Text>
+                    </View>
                   </View>
-                </View>
-              ))}
-            </Card>
+                ))}
+              </View>
+            </>
           ) : null}
 
+          {/* En çok yapılan hizmetler */}
           {data.topServices.length > 0 ? (
-            <Card>
+            <>
               <SectionTitle title="En çok yapılan hizmetler" />
-              {data.topServices.map((svc) => (
-                <View key={svc.serviceId} style={s.row}>
-                  <Text style={[typography.body, { flex: 1 }]} numberOfLines={1}>{svc.name}</Text>
-                  <Text style={[typography.body, { fontWeight: '600' }]}>{svc.count}</Text>
-                </View>
-              ))}
-            </Card>
+              <View style={s.sectionContent}>
+                {data.topServices.map((svc, idx) => (
+                  <View key={svc.serviceId} style={[s.row, idx !== data.topServices.length - 1 && s.rowDivider]}>
+                    <Text style={[typography.body, { fontWeight: '700', flex: 1 }]} numberOfLines={1}>{svc.name}</Text>
+                    <Text style={[typography.body, { fontWeight: '700' }]}>{svc.count}</Text>
+                  </View>
+                ))}
+              </View>
+            </>
           ) : null}
         </>
       )}
@@ -138,32 +147,34 @@ function YogunGunler({ days }: { days: { dayOfWeek: number; count: number }[] })
   const max = sirali.reduce((m, d) => Math.max(m, d.count), 0);
   const enYogun = max > 0 ? sirali.find((d) => d.count === max) : undefined;
   return (
-    <Card>
+    <>
       <SectionTitle title="Yoğun günler" />
-      {max === 0 ? (
-        <Text style={typography.caption}>Henüz veri yok. Tamamlanan randevular biriktikçe en yoğun günün burada görünür.</Text>
-      ) : (
-        <>
-          <Text style={typography.caption}>
-            En yoğun gün: <Text style={{ color: colors.ink, fontWeight: '700' }}>{GUN_UZUN[enYogun!.dayOfWeek - 1]}</Text>
-          </Text>
-          <View style={s.days} accessible accessibilityLabel={sirali.map((d) => `${GUN_UZUN[d.dayOfWeek - 1]} ${d.count} randevu`).join(', ')}>
-            {sirali.map((d) => {
-              const top = d === enYogun;
-              return (
-                <View key={d.dayOfWeek} style={s.dayCol}>
-                  <Text style={[typography.caption, top && { color: colors.ink, fontWeight: '700' }]}>{d.count}</Text>
-                  <View style={s.dayTrack}>
-                    <View style={[s.dayBar, { height: `${Math.max(4, Math.round((d.count / max) * 100))}%`, backgroundColor: top ? colors.green : colors.border }]} />
+      <View style={s.sectionContent}>
+        {max === 0 ? (
+          <Text style={typography.caption}>Henüz veri yok. Tamamlanan randevular biriktikçe en yoğun günün burada görünür.</Text>
+        ) : (
+          <>
+            <Text style={typography.caption}>
+              En yoğun gün: <Text style={{ color: colors.ink, fontWeight: '700' }}>{GUN_UZUN[enYogun!.dayOfWeek - 1]}</Text>
+            </Text>
+            <View style={s.days} accessible accessibilityLabel={sirali.map((d) => `${GUN_UZUN[d.dayOfWeek - 1]} ${d.count} randevu`).join(', ')}>
+              {sirali.map((d) => {
+                const top = d === enYogun;
+                return (
+                  <View key={d.dayOfWeek} style={s.dayCol}>
+                    <Text style={[typography.caption, top && { color: colors.ink, fontWeight: '700' }]}>{d.count}</Text>
+                    <View style={s.dayTrack}>
+                      <View style={[s.dayBar, { height: `${Math.max(4, Math.round((d.count / max) * 100))}%`, backgroundColor: top ? colors.green : colors.border }]} />
+                    </View>
+                    <Text style={[typography.caption, top && { color: colors.ink, fontWeight: '700' }]}>{GUN_KISA[d.dayOfWeek - 1]}</Text>
                   </View>
-                  <Text style={[typography.caption, top && { color: colors.ink, fontWeight: '700' }]}>{GUN_KISA[d.dayOfWeek - 1]}</Text>
-                </View>
-              );
-            })}
-          </View>
-        </>
-      )}
-    </Card>
+                );
+              })}
+            </View>
+          </>
+        )}
+      </View>
+    </>
   );
 }
 
@@ -185,21 +196,21 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
   );
 }
 
-function Kutu({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  const { typography } = useTheme();
+function Stat({ value, label, last }: { value: string; label: string; last?: boolean }) {
   const s = useStyles();
   return (
-    <View style={s.box}>
-      <Text style={typography.caption}>{label}</Text>
-      <Text style={s.boxValue} numberOfLines={1} adjustsFontSizeToFit>
+    <View style={[s.stat, !last && s.statDivider]}>
+      <Text style={s.statValue} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>
-      {sub ? <Text style={typography.caption}>{sub}</Text> : null}
+      <Text style={s.statLabel} numberOfLines={1}>
+        {label}
+      </Text>
     </View>
   );
 }
 
-const useStyles = makeStyles((colors, { typography }) => ({
+const useStyles = makeStyles((colors) => ({
   head: { gap: spacing.sm },
   segmentRow: {
     flexDirection: 'row',
@@ -226,26 +237,95 @@ const useStyles = makeStyles((colors, { typography }) => ({
     backgroundColor: colors.surface,
     maxWidth: 200
   },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  box: {
-    flexGrow: 1,
-    flexBasis: '45%',
-    gap: 2,
-    padding: spacing.md,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border
+  // İstatistik satırı
+  statsRow: {
+    flexDirection: 'row',
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.border,
+    paddingVertical: spacing.md
   },
-  boxValue: { ...typography.title, color: colors.ink },
-  monthRow: { gap: 4, paddingVertical: spacing.sm },
-  monthHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  track: { height: 8, borderRadius: radius.pill, backgroundColor: colors.soft, overflow: 'hidden' },
-  bar: { height: 8, borderRadius: radius.pill, backgroundColor: colors.green },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
-  rowEnd: { alignItems: 'flex-end' },
-  days: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.sm },
-  dayCol: { flex: 1, alignItems: 'center', gap: 4 },
-  dayTrack: { height: 96, width: '70%', justifyContent: 'flex-end', borderRadius: radius.sm, backgroundColor: colors.soft, overflow: 'hidden' },
-  dayBar: { width: '100%', borderRadius: radius.sm }
+  stat: {
+    flex: 1,
+    paddingHorizontal: spacing.md,
+    gap: 1
+  },
+  statDivider: {
+    borderRightWidth: 1,
+    borderRightColor: colors.border
+  },
+  statValue: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: colors.ink
+  },
+  statLabel: {
+    fontSize: 11,
+    color: colors.muted
+  },
+  // Bölüm içerikleri
+  sectionContent: {
+    gap: 0
+  },
+  // Aylara göre
+  monthRow: {
+    gap: 4,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border
+  },
+  monthHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm
+  },
+  track: {
+    height: 6,
+    borderRadius: radius.pill,
+    backgroundColor: colors.soft,
+    overflow: 'hidden'
+  },
+  bar: {
+    height: 6,
+    borderRadius: radius.pill,
+    backgroundColor: colors.green
+  },
+  // Ortak satır (ekip, hizmetler)
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm + 2,
+    minHeight: 52
+  },
+  rowDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border
+  },
+  rowEnd: {
+    alignItems: 'flex-end'
+  },
+  // Yoğun günler
+  days: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    marginTop: spacing.sm
+  },
+  dayCol: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 4
+  },
+  dayTrack: {
+    height: 72,
+    width: '70%',
+    justifyContent: 'flex-end',
+    borderRadius: radius.sm,
+    backgroundColor: colors.soft,
+    overflow: 'hidden'
+  },
+  dayBar: {
+    width: '100%',
+    borderRadius: radius.sm
+  }
 }));

@@ -6,7 +6,6 @@ import {
   Image,
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -25,6 +24,12 @@ import type { AppointmentStatus } from '../models/types';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
+/**
+ * Klavye açılınca içerik yukarı itilsin. Android'de de 'padding': Expo SDK 54+ uygulamayı kenardan kenara
+ * (edge-to-edge) çizdiği için Android pencereyi artık kendisi küçültmüyor, klavye alanların üstüne biniyordu.
+ */
+export const KEYBOARD_BEHAVIOR = 'padding' as const;
+
 /* ---------- Sayfa iskeleti ---------- */
 
 interface ScreenProps {
@@ -41,7 +46,7 @@ export function Screen({ children, refreshing, onRefresh, footer, padded = true 
   const s = useStyles();
   const insets = useSafeAreaInsets();
   return (
-    <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={s.flex} behavior={KEYBOARD_BEHAVIOR}>
       <ScrollView
         style={s.flex}
         contentContainerStyle={[padded && { padding: spacing.lg }, { paddingBottom: footer ? spacing.lg : insets.bottom + spacing.xxxl, gap: spacing.md }, s.readable]}
@@ -75,7 +80,7 @@ export function ListScreen<T>({ data, renderItem, keyExtractor, children, refres
   const s = useStyles();
   const insets = useSafeAreaInsets();
   return (
-    <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={s.flex} behavior={KEYBOARD_BEHAVIOR}>
       <FlatList
         style={s.flex}
         data={data}
@@ -123,11 +128,10 @@ export function Card({
 }
 
 export function SectionTitle({ title, action }: { title: string; action?: { label: string; onPress: () => void } }) {
-  const { typography } = useTheme();
   const s = useStyles();
   return (
     <View style={s.sectionRow}>
-      <Text style={typography.heading}>{title}</Text>
+      <Text style={s.sectionLabel} accessibilityRole="header">{title.toLocaleUpperCase('tr')}</Text>
       {action ? (
         <Pressable accessibilityRole="button" onPress={action.onPress} hitSlop={12}>
           <Text style={s.link}>{action.label}</Text>
@@ -384,7 +388,7 @@ export function Sheet({ visible, title, onClose, children, footer }: { visible: 
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView style={s.backdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={s.backdrop} behavior={KEYBOARD_BEHAVIOR}>
         <Pressable style={s.flex} onPress={onClose} accessibilityLabel="Kapat" />
         <View style={[s.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
           <View style={s.sheetHead}>
@@ -408,7 +412,8 @@ const useStyles = makeStyles((colors) => ({
   // Düz kart: gölge yok, ince çizgi (kutu kutu görünmesin)
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md + 2, borderWidth: 1, borderColor: colors.border },
   footer: { padding: spacing.lg, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.sm },
-  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.sm },
+  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.sm, minHeight: 28 },
+  sectionLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1, color: colors.muted },
   link: { color: colors.green, fontWeight: '700', fontSize: 14 },
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 46, paddingHorizontal: spacing.lg, borderRadius: radius.md, borderWidth: 1 },
   buttonSmall: { minHeight: 40, paddingHorizontal: spacing.lg },

@@ -6,6 +6,7 @@ import { useTheme } from '../context/ThemeContext';
 import { notify } from '../core/dialog';
 import { dayNumber, dayShort, hm, todayIso } from '../core/format';
 import { openWhatsapp, reminderMessage } from '../core/whatsapp';
+import * as panel from '../services/panelService';
 import type { useAppointmentActions } from '../viewmodels/useAppointmentActions';
 import { Button, Chip, Sheet } from './ui';
 
@@ -23,7 +24,12 @@ export function AppointmentActionSheets({ act }: { act: ReturnType<typeof useApp
   const remind = async () => {
     if (!a) return;
     const ok = await openWhatsapp(a.customerPhone, reminderMessage(a.customerName, session?.businessName, a.startTime));
-    if (!ok) notify('WhatsApp açılamadı', 'Müşterinin telefon numarası yok ya da geçersiz.');
+    if (!ok) {
+      notify('WhatsApp açılamadı', 'Müşterinin telefon numarası yok ya da geçersiz.');
+      return;
+    }
+    // Satırda "Hatırlatıldı" görünsün; işaretlenemezse (ör. eski sunucu) sessiz geç.
+    if (a.status === 'CONFIRMED') panel.markReminded(a.id).then(act.onReminded, () => undefined);
   };
 
   return (

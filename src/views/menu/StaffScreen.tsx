@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Text, View } from 'react-native';
 
-import { Avatar, Button, Card, ErrorView, Field, Loading, Screen, SectionTitle, Sheet } from '../../components/ui';
+import { Avatar, Button, ErrorView, Field, Loading, Screen, SectionTitle, Sheet } from '../../components/ui';
 import { PasswordField } from '../../components/PasswordField';
 import { PhoneField } from '../../components/PhoneField';
 import { radius, spacing } from '../../core/theme';
@@ -43,31 +43,31 @@ export function StaffScreen() {
         <>
           <SectionTitle title="Bekleyen davetler" />
           {inv.pending.map((i) => (
-            <Card key={i.id} style={{ gap: spacing.sm }}>
+            <View key={i.id} style={s.row}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
                 <View style={s.codeBox}>
                   <Text style={s.codeSmall}>{i.displayCode}</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={typography.subtitle}>{i.fullName ?? 'İsimsiz davet'}</Text>
+                  <Text style={[typography.body, { fontWeight: '700' }]}>{i.fullName ?? 'İsimsiz davet'}</Text>
                   <Text style={typography.caption}>Katılmayı bekliyor · {daysLeft(i.expiresAt)} gün geçerli</Text>
                 </View>
               </View>
-              <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+              <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm }}>
                 <Button label="Paylaş" icon="share-outline" variant="secondary" small style={{ flex: 1 }} onPress={() => inv.share(i)} />
                 <Button label="İptal et" variant="ghost" small style={{ flex: 1 }} onPress={() => inv.cancel(i)} disabled={inv.busy} />
               </View>
-            </Card>
+            </View>
           ))}
           <SectionTitle title="Ekip" />
         </>
       ) : null}
       {vm.staff.map((st) => (
-        <Card key={st.id} style={!st.active ? { opacity: 0.6 } : undefined}>
-          <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-            <Avatar name={st.fullName} url={st.avatarUrl} />
+        <View key={st.id} style={[s.row, !st.active && { opacity: 0.6 }]}>
+          <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
+            <Avatar name={st.fullName} url={st.avatarUrl} size={36} />
             <View style={{ flex: 1 }}>
-              <Text style={typography.subtitle}>{st.fullName}</Text>
+              <Text style={[typography.body, { fontWeight: '700' }]}>{st.fullName}</Text>
               <Text style={typography.caption}>
                 {[st.role === 'OWNER' ? 'İşletme sahibi' : st.title, st.email].filter(Boolean).join(' · ')}
               </Text>
@@ -75,12 +75,12 @@ export function StaffScreen() {
             </View>
           </View>
           {st.role !== 'OWNER' ? (
-            <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+            <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm }}>
               <Button label="Şifre sıfırla" variant="ghost" small style={{ flex: 1 }} onPress={() => vm.openReset(st.id)} />
               <Button label={st.active ? 'Pasife al' : 'Aktifleştir'} variant={st.active ? 'danger' : 'secondary'} small style={{ flex: 1 }} onPress={() => vm.setActive(st.id, !st.active)} disabled={vm.busy} />
             </View>
           ) : null}
-        </Card>
+        </View>
       ))}
 
       <Sheet visible={vm.creating} title="Elle çalışan ekle" onClose={vm.closeCreate} footer={<Button label="Ekle" onPress={vm.create} loading={vm.busy} />}>
@@ -140,4 +140,5 @@ const useStyles = makeStyles((colors) => ({
   codeBig: { backgroundColor: colors.soft, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.green, borderStyle: 'dashed', paddingVertical: spacing.xl, paddingHorizontal: spacing.xxl },
   codeBigText: { color: colors.green, fontWeight: '800', fontSize: 38, letterSpacing: 6 },
   note: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  row: { paddingVertical: spacing.sm + 2, minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.border },
 }));

@@ -121,7 +121,7 @@ export async function obtainPushToken(): Promise<PushTokenResult> {
 
 /** Bildirime dokunulduğunda backend'in koyduğu veriler. */
 export interface PushData {
-  type?: 'REQUEST' | 'CANCELED' | string;
+  type?: 'REQUEST' | 'CANCELED' | 'REMINDER' | 'STAFF_JOINED' | string;
   appointmentId?: string;
   date?: string;
 }

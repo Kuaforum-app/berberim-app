@@ -71,6 +71,19 @@ export interface Appointment {
   createdAt: string;
   /** false: müşteri "fark etmez" dedi; berberi sahip onaylarken seçer (staffId geçici olarak sahiptir). */
   staffAssigned: boolean;
+  /** İşletme müşteriye WhatsApp'tan hatırlattığında dolar (POST /reminded); yoksa null. */
+  customerRemindedAt?: string | null;
+}
+
+/** İşletmeye giden bildirimin kaydı (GET /api/panel/notifications, 90 gün tutulur). */
+export interface PanelNotification {
+  id: number;
+  type: 'REQUEST' | 'CANCELED' | 'REMINDER' | 'STAFF_JOINED' | string;
+  title: string;
+  body: string | null;
+  appointmentId: number | null;
+  staffId: number | null;
+  createdAt: string;
 }
 
 export interface StaffDaySummary {

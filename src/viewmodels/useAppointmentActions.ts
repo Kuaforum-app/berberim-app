@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { useBadge } from '../context/BadgeContext';
-import { confirm } from '../core/dialog';
+import { useSession } from '../context/SessionContext';
+import { confirm, notify } from '../core/dialog';
 import { addDays, todayIso } from '../core/format';
 import type { Appointment, AppointmentStatus } from '../models/types';
+import { openWhatsapp, rescheduleMessage, whatsappUrl } from '../core/whatsapp';
 import * as panel from '../services/panelService';
 import { useAction } from './useAction';
 
 /** Onaylı bir randevu için durum değiştirme (tamamlandı/gelmedi/iptal) ve başka saate taşıma. */
 export function useAppointmentActions() {
   const { bump } = useBadge();
+  const { session } = useSession();
   const { busy, run } = useAction();
   const [selected, setSelected] = useState<Appointment | null>(null);
 
@@ -53,12 +56,19 @@ export function useAppointmentActions() {
 
   const confirmMove = useCallback(async () => {
     if (!moving || !slot) return;
-    const ok = await run(() => panel.rescheduleAppointment(moving.id, `${moveDate}T${slot.slice(0, 5)}:00`, moving.staffId), 'Taşınamadı');
+    const newStart = `${moveDate}T${slot.slice(0, 5)}:00`;
+    const ok = await run(() => panel.rescheduleAppointment(moving.id, newStart, moving.staffId), 'Taşınamadı');
     if (ok) {
+      const a = moving;
       setMoving(null);
       bump();
+      // Müşteriye otomatik mesaj yok (SMS kaldırıldı): yeni saati WhatsApp'tan hazır metinle bildir.
+      const text = rescheduleMessage(a.customerName, session?.businessName, newStart);
+      if (whatsappUrl(a.customerPhone, text) && (await confirm('Müşteriye haber ver', 'Yeni saat mesajı WhatsApp’ta hazır; sadece Gönder’e bas.', 'WhatsApp’ı aç'))) {
+        if (!(await openWhatsapp(a.customerPhone, text))) notify('WhatsApp açılamadı', 'Telefonda WhatsApp kurulu mu kontrol et.');
+      }
     }
-  }, [moving, slot, moveDate, run, bump]);
+  }, [moving, slot, moveDate, run, bump, session?.businessName]);
 
   return {
     busy,
@@ -66,6 +76,11 @@ export function useAppointmentActions() {
     select: setSelected,
     setStatus,
     moving,
+    /** Hatırlatma işaretlendi: açık pencere ve listeler yeni alanı görsün. */
+    onReminded: (updated: Appointment) => {
+      setSelected((cur) => (cur && cur.id === updated.id ? updated : cur));
+      bump();
+    },
     moveDate,
     setMoveDate,
     moveDays: Array.from({ length: 10 }, (_, i) => addDays(todayIso(), i)),

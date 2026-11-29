@@ -3,7 +3,7 @@ import * as Clipboard from 'expo-clipboard';
 import React, { useState } from 'react';
 import { ActivityIndicator, Image, Share, Text, View } from 'react-native';
 
-import { Button, Card, ErrorView, Loading, Screen } from '../../components/ui';
+import { Button, ErrorView, Loading, Screen, SectionTitle } from '../../components/ui';
 import { API_BASE_URL } from '../../core/config';
 import { authHeader } from '../../core/api/client';
 import { notify } from '../../core/dialog';
@@ -35,8 +35,8 @@ export function QrScreen() {
           <Text style={{ flex: 1, color: colors.danger }}>Sayfan şu an müşterilere kapalı. Açılması için destekle iletişime geç.</Text>
         </View>
       ) : null}
-      <Card style={s.qrCard}>
-        <Text style={typography.heading}>{name}</Text>
+      <View style={s.qrCard}>
+        <Text style={s.businessName}>{name}</Text>
         <View style={s.qr}>
           {qrState === 'error' ? (
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm }}>
@@ -57,10 +57,10 @@ export function QrScreen() {
           {qrState === 'loading' ? <ActivityIndicator style={{ position: 'absolute', alignSelf: 'center', top: '45%' }} color={colors.green} /> : null}
         </View>
         <Text style={[typography.caption, { textAlign: 'center' }]}>Müşteri bu kodu telefonla okutunca profilini görür ve randevu isteği gönderir.</Text>
-      </Card>
-      <Card style={{ gap: spacing.sm }}>
-        <Text style={typography.eyebrow}>RANDEVU LİNKİN</Text>
-        <Text selectable style={[typography.subtitle, { color: colors.green }]}>
+      </View>
+      <View style={s.sectionWrapper}>
+        <SectionTitle title="Randevu linkin" />
+        <Text selectable style={[typography.body, { fontWeight: '700', color: colors.green }]}>
           {url}
         </Text>
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
@@ -68,6 +68,7 @@ export function QrScreen() {
             label="Kopyala"
             icon="copy-outline"
             variant="secondary"
+            small
             style={{ flex: 1 }}
             onPress={async () => {
               await Clipboard.setStringAsync(url);
@@ -75,12 +76,12 @@ export function QrScreen() {
               notify('Kopyalandı', 'Linki Instagram biyografine ya da WhatsApp’a yapıştırabilirsin.');
             }}
           />
-          <Button label="Paylaş" icon="share-outline" style={{ flex: 1 }} onPress={() => {
+          <Button label="Paylaş" icon="share-outline" small style={{ flex: 1 }} onPress={() => {
               markShared();
               void Share.share({ message: `${name} için online randevu isteği: ${url}` });
             }} />
         </View>
-      </Card>
+      </View>
       <WhatsappWelcome name={name} url={url} />
       <View style={s.tip}>
         <Ionicons name="bulb-outline" size={18} color={colors.warning} />
@@ -96,6 +97,7 @@ export function QrScreen() {
  */
 function WhatsappWelcome({ name, url }: { name: string; url: string }) {
   const { colors, typography } = useTheme();
+  const s = useStyles();
   // İşletme adına ek getirilmez ("jador'na" gibi yanlış çekim olmasın).
   const welcome = `Merhaba, hoş geldiniz 👋 Randevunuzu buradan saniyeler içinde alabilirsiniz: ${url}\n${name}`;
   const quick = `Randevu için buraya dokunun, uygun saati seçin: ${url}`;
@@ -109,31 +111,30 @@ function WhatsappWelcome({ name, url }: { name: string; url: string }) {
     'İstersen Hızlı yanıtlar → yeni → kısayol “/randevu” → ikinci metni yapıştır.',
   ];
   return (
-    <Card style={{ gap: spacing.sm }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <Ionicons name="logo-whatsapp" size={22} color={colors.green} />
-        <Text style={[typography.subtitle, { flex: 1 }]}>WhatsApp karşılama mesajı</Text>
-      </View>
+    <View style={s.sectionWrapper}>
+      <SectionTitle title="WhatsApp karşılama mesajı" />
       <Text style={typography.caption}>
         Sana WhatsApp'tan yazan her müşteriye randevu linkin otomatik gitsin. Yalnız WhatsApp Business'ta var; normal WhatsApp'ta bu ayar yok.
       </Text>
       <View style={{ backgroundColor: colors.soft, borderRadius: radius.md, padding: spacing.md }}>
         <Text selectable style={typography.body}>{welcome}</Text>
       </View>
-      <Button label="Karşılama mesajını kopyala" icon="copy-outline" onPress={() => void copy(welcome, 'Karşılama mesajı')} />
+      <Button label="Karşılama mesajını kopyala" icon="copy-outline" small onPress={() => void copy(welcome, 'Karşılama mesajı')} />
       {steps.map((t, i) => (
         <View key={i} style={{ flexDirection: 'row', gap: spacing.sm }}>
           <Text style={[typography.caption, { color: colors.green, fontWeight: '800', width: 18 }]}>{i + 1}.</Text>
           <Text style={[typography.caption, { flex: 1 }]}>{t}</Text>
         </View>
       ))}
-      <Button label="/randevu hızlı yanıtını kopyala" icon="flash-outline" variant="secondary" onPress={() => void copy(quick, 'Hızlı yanıt')} />
-    </Card>
+      <Button label="/randevu hızlı yanıtını kopyala" icon="flash-outline" variant="secondary" small onPress={() => void copy(quick, 'Hızlı yanıt')} />
+    </View>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
-  qrCard: { alignItems: 'center', gap: spacing.md },
-  qr: { width: 260, height: 260, backgroundColor: colors.surface },
+  qrCard: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
+  qr: { width: 240, height: 240, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: spacing.sm, overflow: 'hidden' },
+  businessName: { fontSize: 20, fontWeight: '800', color: colors.ink, letterSpacing: -0.2 },
+  sectionWrapper: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.md, gap: spacing.sm },
   tip: { flexDirection: 'row', gap: 8, backgroundColor: colors.warningSoft, padding: spacing.md, borderRadius: radius.md },
 }));

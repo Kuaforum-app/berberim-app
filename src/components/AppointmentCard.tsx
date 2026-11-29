@@ -6,7 +6,7 @@ import { makeStyles, useTheme } from '../context/ThemeContext';
 import { hm, minutesText, money, phoneText, relativeDay } from '../core/format';
 import { spacing } from '../core/theme';
 import type { Appointment } from '../models/types';
-import { Button, Card, StatusBadge } from './ui';
+import { Button, StatusBadge } from './ui';
 
 interface Props {
   item: Appointment;
@@ -54,28 +54,45 @@ export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, 
     if (item.customerPhone) Linking.openURL(`tel:${item.customerPhone}`);
   }
 
+  const actions = [
+    ...(item.customerPhone ? [{ label: 'Müşteriyi ara', run: () => void Linking.openURL(`tel:${item.customerPhone}`) }] : []),
+    ...(pending && onApprove ? [{ label: 'Onayla', run: onApprove }] : []),
+    ...(pending && onReject ? [{ label: 'Başka saat iste', run: () => setRejectArmed(true) }] : []),
+  ];
+
+  const a11yLabel = `${item.customerName}, ${showDay ? relativeDay(item.startTime.slice(0, 10)) + ' ' : ''}${timeText}, ${item.services.map((x) => x.name).join(', ') || 'hizmet seçilmedi'}${pending ? ', onay bekliyor' : ''}`;
+
   return (
-    <Card
+    <Pressable
       onPress={onPress ? handleCardPress : undefined}
-      style={pending ? { borderColor: colors.warning } : undefined}
-      a11yLabel={`${item.customerName}, ${showDay ? relativeDay(item.startTime.slice(0, 10)) + ' ' : ''}${timeText}, ${item.services.map((x) => x.name).join(', ') || 'hizmet seçilmedi'}${pending ? ', onay bekliyor' : ''}`}
-      actions={[
-        ...(item.customerPhone ? [{ label: 'Müşteriyi ara', run: () => void Linking.openURL(`tel:${item.customerPhone}`) }] : []),
-        ...(pending && onApprove ? [{ label: 'Onayla', run: onApprove }] : []),
-        ...(pending && onReject ? [{ label: 'Başka saat iste', run: () => setRejectArmed(true) }] : []),
-      ]}
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={a11yLabel}
+      accessibilityActions={actions.map((a) => ({ name: a.label, label: a.label }))}
+      onAccessibilityAction={(e) => actions.find((a) => a.label === e.nativeEvent.actionName)?.run()}
+      style={({ pressed }) => [s.wrap, pressed && !!onPress && { backgroundColor: colors.neutralSoft }]}
     >
       <View style={s.row}>
         <View style={s.time}>
-          <Text style={s.timeText} maxFontSizeMultiplier={MAX_FONT}>{hm(item.startTime)}</Text>
-          {!pending ? <Text style={typography.caption} maxFontSizeMultiplier={MAX_FONT}>{minutesText(item.durationMinutes)}</Text> : null}
+          <Text style={[s.timeText, pending && { color: colors.brand2 }]} maxFontSizeMultiplier={MAX_FONT}>
+            {hm(item.startTime)}
+          </Text>
+          {!pending ? (
+            <Text style={[typography.caption, { fontSize: 11 }]} maxFontSizeMultiplier={MAX_FONT}>
+              {minutesText(item.durationMinutes)}
+            </Text>
+          ) : null}
         </View>
-        <View style={{ flex: 1, gap: 4 }}>
-          <View style={s.titleRow}>
-            <Text style={[typography.subtitle, { flex: 1 }]} numberOfLines={1} maxFontSizeMultiplier={MAX_FONT}>
+        <View style={[s.stripe, { backgroundColor: getStripeColor() }, pending && { opacity: 0.6 }]} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+            <Text style={[typography.body, { fontWeight: '700', flex: 1 }]} numberOfLines={1} maxFontSizeMultiplier={MAX_FONT}>
               {item.customerName}
             </Text>
-            <StatusBadge status={item.status} />
+            {item.totalPrice > 0 ? (
+              <Text style={[typography.body, { fontWeight: '700' }]} maxFontSizeMultiplier={MAX_FONT}>
+                {money(item.totalPrice)}
+              </Text>
+            ) : null}
           </View>
           <Text style={typography.caption} numberOfLines={2} maxFontSizeMultiplier={MAX_FONT}>
             {item.services.map((x) => x.name).join(', ') || 'Hizmet seçilmedi'}
@@ -84,18 +101,29 @@ export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, 
             {showDay ? `${relativeDay(item.startTime.slice(0, 10))} · ` : ''}
             {timeText}
             {showStaff && item.staffAssigned !== false ? ` · ${item.staffName}` : ''}
-            {item.totalPrice > 0 ? ` · ${money(item.totalPrice)}` : ''}
+            {item.customerRemindedAt ? ' · hatırlatıldı ✓' : ''}
           </Text>
+          {pending ? (
+            <Text style={[typography.caption, { color: colors.brand2, fontWeight: '600' }]} maxFontSizeMultiplier={MAX_FONT}>
+              Onay bekliyor
+            </Text>
+          ) : item.status !== 'CONFIRMED' ? (
+            <StatusBadge status={item.status} />
+          ) : null}
           {item.staffAssigned === false ? (
             <View style={s.manual}>
               <Ionicons name="people-outline" size={12} color={colors.warning} />
-              <Text style={[typography.caption, { color: colors.warning, fontWeight: '700' }]} maxFontSizeMultiplier={MAX_FONT}>Personel seçilmedi · onaylarken sen ata</Text>
+              <Text style={[typography.caption, { color: colors.warning, fontWeight: '700' }]} maxFontSizeMultiplier={MAX_FONT}>
+                Personel seçilmedi · onaylarken sen ata
+              </Text>
             </View>
           ) : null}
           {item.source === 'MANUAL' ? (
             <View style={s.manual}>
               <Ionicons name="create-outline" size={12} color={colors.muted} />
-              <Text style={typography.caption} maxFontSizeMultiplier={MAX_FONT}>Elle eklendi</Text>
+              <Text style={typography.caption} maxFontSizeMultiplier={MAX_FONT}>
+                Elle eklendi
+              </Text>
             </View>
           ) : null}
           {item.customerPhone ? (
@@ -112,54 +140,66 @@ export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, 
               </Text>
             </Pressable>
           ) : null}
-          {item.note ? <Text style={[typography.caption, { fontStyle: 'italic' }]} maxFontSizeMultiplier={MAX_FONT}>“{item.note}”</Text> : null}
+          {item.note ? (
+            <Text style={[typography.caption, { fontStyle: 'italic' }]} maxFontSizeMultiplier={MAX_FONT}>
+              “{item.note}”
+            </Text>
+          ) : null}
+          {pending && (onApprove || onReject) ? (
+            rejectArmed ? (
+              <View style={s.actions}>
+                <Text style={[typography.caption, s.rejectAsk]} maxFontSizeMultiplier={MAX_FONT}>
+                  Müşteriye “başka bir saat seç” mesajı gönderilsin mi?
+                </Text>
+                <View style={s.actionsRow}>
+                  <Button label="Vazgeç" variant="secondary" small onPress={() => setRejectArmed(false)} style={{ flex: 1 }} />
+                  <Button
+                    label="Evet, gönder"
+                    small
+                    onPress={() => {
+                      setRejectArmed(false);
+                      onReject?.();
+                    }}
+                    style={{ flex: 1 }}
+                  />
+                </View>
+              </View>
+            ) : (
+              <View style={s.actionsRow}>
+                {onReject ? (
+                  <Button
+                    label="Başka saat iste"
+                    variant="secondary"
+                    small
+                    onPress={() => setRejectArmed(true)}
+                    style={{ flex: 1 }}
+                  />
+                ) : null}
+                {onApprove ? <Button label="Onayla" small onPress={onApprove} style={{ flex: 1.4 }} icon="checkmark" /> : null}
+              </View>
+            )
+          ) : null}
         </View>
       </View>
-      {pending && (onApprove || onReject) ? (
-        rejectArmed ? (
-          <View style={s.actions}>
-            <Text style={[typography.caption, s.rejectAsk]} maxFontSizeMultiplier={MAX_FONT}>Müşteriye “başka bir saat seç” mesajı gönderilsin mi?</Text>
-            <View style={s.actionsRow}>
-              <Button label="Vazgeç" variant="secondary" small onPress={() => setRejectArmed(false)} style={{ flex: 1 }} />
-              <Button
-                label="Evet, gönder"
-                small
-                onPress={() => {
-                  setRejectArmed(false);
-                  onReject?.();
-                }}
-                style={{ flex: 1 }}
-              />
-            </View>
-          </View>
-        ) : (
-          <View style={s.actionsRow}>
-            {onReject ? (
-              <Button
-                label="Başka saat iste"
-                variant="secondary"
-                small
-                onPress={() => setRejectArmed(true)}
-                style={{ flex: 1 }}
-              />
-            ) : null}
-            {onApprove ? <Button label="Onayla" small onPress={onApprove} style={{ flex: 1.4 }} icon="checkmark" /> : null}
-          </View>
-        )
-      ) : null}
-    </Card>
+    </Pressable>
   );
+
+  function getStripeColor() {
+    if (pending) return colors.brand2;
+    if (['COMPLETED', 'NO_SHOW', 'CANCELED', 'REJECTED'].includes(item.status)) return colors.border;
+    return colors.green;
+  }
 }
 
 const useStyles = makeStyles((colors) => ({
+  wrap: { paddingVertical: spacing.sm + 2, borderBottomWidth: 1, borderBottomColor: colors.border },
   row: { flexDirection: 'row', gap: spacing.md },
-  // Sabit genişlik büyük yazıda saat metnini kırpıyordu: en az 62, içerik kadar büyür.
-  time: { minWidth: 62, alignItems: 'flex-start' },
-  timeText: { fontSize: 20, fontWeight: '800', color: colors.ink },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  time: { width: 46, alignItems: 'flex-start' },
+  timeText: { fontSize: 13, fontWeight: '800', color: colors.ink },
+  stripe: { width: 3, borderRadius: 2 },
   manual: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   phone: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 28 },
-  actions: { marginTop: spacing.md, gap: spacing.sm },
-  actionsRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
+  actions: { marginTop: spacing.sm, gap: spacing.sm },
+  actionsRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   rejectAsk: { color: colors.ink, fontWeight: '700' },
 }));

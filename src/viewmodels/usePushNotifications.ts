@@ -14,7 +14,8 @@ function openFromPush(data: PushData | null) {
   if (!data || !navigationRef.isReady()) return;
   if (data.type === 'REQUEST') navigationRef.navigate('Tabs', { screen: 'Requests' });
   else if (data.type === 'STAFF_JOINED') navigationRef.navigate('Staff');
-  else navigationRef.navigate('Tabs', { screen: 'Calendar', params: { date: data.date } });
+  // REMINDER / CANCELED: o günün takvimi; hatırlatmada randevu penceresi de açılır ("Hatırlat" tek dokunuş).
+  else navigationRef.navigate('Tabs', { screen: 'Calendar', params: { date: data.date, appointmentId: data.type === 'REMINDER' ? Number(data.appointmentId) : undefined } });
 }
 
 /**
