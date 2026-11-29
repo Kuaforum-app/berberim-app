@@ -29,6 +29,7 @@ export function PreviewScreen({ view = true }: { view?: boolean }) {
       {view ? <ProfilePreview
           onEdit={{
             info: () => nav.navigate('BusinessProfile'),
+            hours: () => nav.navigate('BusinessHours'),
             services: () => nav.navigate('Services'),
             staff: () => nav.navigate('Staff'),
             media: () => nav.navigate('Works'),

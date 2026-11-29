@@ -19,7 +19,6 @@ import { Button, Chip, Field, SectionTitle } from './ui';
  */
 export function BusinessInfoFields({ vm, skipKnown = false }: { vm: ReturnType<typeof useBusinessEditor>; skipKnown?: boolean }) {
   const { typography } = useTheme();
-  const s = useStyles();
   const f = vm.form;
   if (!f) return null;
   const hasPhone = !!f.phoneNumber?.trim();
@@ -50,6 +49,19 @@ export function BusinessInfoFields({ vm, skipKnown = false }: { vm: ReturnType<t
       <Field label="Instagram" value={f.instagramUrl} onChangeText={(v) => vm.set('instagramUrl', v)} placeholder="https://instagram.com/…" autoCapitalize="none" keyboardType="url" />
 
       <SectionTitle title="Çalışma saatleri" />
+      <BusinessHoursFields vm={vm} />
+    </>
+  );
+}
+
+/** Açılış/kapanış saati ve kapalı günler (işletme profili formu ve ayrı "Çalışma saatleri" ekranı). */
+export function BusinessHoursFields({ vm }: { vm: ReturnType<typeof useBusinessEditor> }) {
+  const { typography } = useTheme();
+  const s = useStyles();
+  const f = vm.form;
+  if (!f) return null;
+  return (
+    <>
       <HoursPicker
         start={f.workStartTime}
         end={f.workEndTime}

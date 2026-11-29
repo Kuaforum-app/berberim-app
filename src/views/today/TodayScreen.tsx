@@ -57,7 +57,7 @@ export function TodayScreen() {
   const s = useStyles();
   const nav = useNavigation<any>();
   const { session, isOwner } = useSession();
-  const { data, loading, error, reload, refresh, refreshing, silentReload, closedDays } = useToday();
+  const { data, loading, error, reload, refresh, refreshing, silentReload, closedDays, businessLogo } = useToday();
   const flow = useApprovalFlow();
   const act = useAppointmentActions();
   const early = useEarlyClose(() => void silentReload());
@@ -71,7 +71,9 @@ export function TodayScreen() {
   if (!data) return null;
 
   const today = todayIso();
-  const month = new Date(`${today}T12:00:00`).toLocaleDateString('tr-TR', { month: 'long' });
+  const d0 = new Date(`${today}T12:00:00`);
+  const weekday = d0.toLocaleDateString('tr-TR', { weekday: 'long' });
+  const dateLine = `${weekday.charAt(0).toLocaleUpperCase('tr')}${weekday.slice(1)}, ${d0.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}`;
   const trialDays =
     session?.trial && session.subscriptionEndsAt ? Math.max(0, Math.ceil((new Date(session.subscriptionEndsAt).getTime() - now) / 86400000)) : null;
 
@@ -97,9 +99,10 @@ export function TodayScreen() {
       >
         {/* Başlık: ay + menü */}
         <View style={[s.header, { paddingTop: insets.top + spacing.sm }]}>
+          <Avatar name={session?.businessName ?? ''} url={businessLogo} size={44} />
           <View style={{ flex: 1 }}>
-            <Text style={s.month}>{month.charAt(0).toLocaleUpperCase('tr') + month.slice(1)}</Text>
-            {session?.businessName ? <Text style={typography.caption}>{session.businessName}</Text> : null}
+            <Text style={s.bizName} numberOfLines={1}>{session?.businessName ?? 'Bugün'}</Text>
+            <Text style={typography.caption}>{dateLine}</Text>
           </View>
           <MenuButton color={colors.ink} />
         </View>
@@ -298,8 +301,8 @@ function FlowRow({
 }
 
 const useStyles = makeStyles((colors) => ({
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
-  month: { fontSize: 20, fontWeight: '800', color: colors.ink, letterSpacing: -0.2 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
+  bizName: { fontSize: 20, fontWeight: '800', color: colors.ink, letterSpacing: -0.2 },
   week: { flexDirection: 'row', paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: 2 },
   day: { flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: radius.md, gap: 3, minHeight: 48, justifyContent: 'center' },
   dayOn: { backgroundColor: colors.green },

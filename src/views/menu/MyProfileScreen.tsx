@@ -48,13 +48,9 @@ export function MyProfileScreen() {
         <Avatar name={p.fullName} url={p.avatarUrl} size={68} />
         <Text style={{ color: colors.green, fontWeight: '700' }}>Fotoğrafı değiştir</Text>
       </Pressable>
-      <Field label="Ad soyad" value={f.fullName} onChangeText={(v) => vm.set('fullName', v)} />
-      <Field label="Ünvan" value={f.title} onChangeText={(v) => vm.set('title', v)} placeholder="Örn. Usta berber" />
-      <PhoneField label="Telefon" value={f.phoneNumber} onChangeText={(v) => vm.set('phoneNumber', v)} />
-      <Field label="Deneyim (yıl)" value={f.experienceYears} onChangeText={(v) => vm.set('experienceYears', v.replace(/\D/g, ''))} keyboardType="number-pad" />
-      <Field label="Hakkımda" value={f.bio} onChangeText={(v) => vm.set('bio', v)} multiline />
 
-      <SectionTitle title="Çalışma düzeni" />
+      {/* Mesai en üstte: en sık değişen ayar */}
+      <SectionTitle title="Mesai saatlerim" />
       <Switcher label="İşletme saatlerini kullan" value={f.useBusinessHours} onChange={(v) => vm.set('useBusinessHours', v)} hint="Kapalıysa kendi saatlerini seçersin." />
       {!f.useBusinessHours ? (
         <>
@@ -82,6 +78,13 @@ export function MyProfileScreen() {
           <Chip key={d.value} label={d.short} selected={f.offDays.includes(d.value)} onPress={() => vm.toggleOff(d.value)} />
         ))}
       </View>
+
+      <SectionTitle title="Bilgilerim" />
+      <Field label="Ad soyad" value={f.fullName} onChangeText={(v) => vm.set('fullName', v)} />
+      <Field label="Ünvan" value={f.title} onChangeText={(v) => vm.set('title', v)} placeholder="Örn. Usta berber" />
+      <PhoneField label="Telefon" value={f.phoneNumber} onChangeText={(v) => vm.set('phoneNumber', v)} />
+      <Field label="Deneyim (yıl)" value={f.experienceYears} onChangeText={(v) => vm.set('experienceYears', v.replace(/\D/g, ''))} keyboardType="number-pad" />
+      <Field label="Hakkımda" value={f.bio} onChangeText={(v) => vm.set('bio', v)} multiline />
 
       <SectionTitle title="Verdiğim hizmetler" />
       <View style={s.wrap}>

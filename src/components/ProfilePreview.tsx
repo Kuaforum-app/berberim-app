@@ -17,7 +17,7 @@ import { Avatar, ErrorView, Loading } from './ui';
  * Profil sekmesi ve kurulum sihirbazının son adımı kullanır (veriyi kendisi yükler).
  */
 /** onEdit verilirse ilgili bölüm başlığında "Düzenle" çıkar (kurulum sihirbazı vermez). */
-export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; services?: () => void; staff?: () => void; media?: () => void } } = {}) {
+export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours?: () => void; services?: () => void; staff?: () => void; media?: () => void } } = {}) {
   const { colors, typography } = useTheme();
   const s = useStyles();
   const res = useResource(async () => {
@@ -75,12 +75,14 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; servi
 
       {/* İletişim ve saatler */}
       <FadeIn delay={60}>
-        <Section title="İletişim ve çalışma saatleri" onEdit={onEdit?.info}>
+        <Section title="Çalışma saatleri" onEdit={onEdit?.hours ?? onEdit?.info}>
+          <Row icon="time-outline" text={`${hm(b.workStartTime)} – ${hm(b.workEndTime)}`} />
+          <Row icon="moon-outline" text={closed.length ? `Kapalı: ${closed.join(', ')}` : 'Her gün açık'} />
+        </Section>
+        <Section title="İletişim" onEdit={onEdit?.info}>
           <Row icon="call-outline" text={b.phoneNumber ? displayPhone(b.phoneNumber) : null} empty="Telefon yok" />
           <Row icon="location-outline" text={b.address} empty="Adres yok" />
           {instagram ? <Row icon="logo-instagram" text={instagram} /> : null}
-          <Row icon="time-outline" text={`${hm(b.workStartTime)} – ${hm(b.workEndTime)}`} />
-          <Row icon="moon-outline" text={closed.length ? `Kapalı: ${closed.join(', ')}` : 'Her gün açık'} />
         </Section>
       </FadeIn>
 
