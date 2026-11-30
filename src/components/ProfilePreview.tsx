@@ -10,6 +10,7 @@ import * as owner from '../services/ownerService';
 import { useResource } from '../viewmodels/useResource';
 import { makeStyles, useTheme } from '../context/ThemeContext';
 import { FadeIn } from './FadeIn';
+import { useGridTile } from '../viewmodels/useGridTile';
 import { Avatar, ErrorView, Loading } from './ui';
 
 /**
@@ -27,6 +28,7 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
   // Kapak/logo yüklenemezse (internet yok, dosya silinmiş) boş kutu yerine "yok" görünümüne düş
   const [coverFailed, setCoverFailed] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
+  const grid = useGridTile(3, GRID_GAP);
 
   if (res.loading && !res.data) return <Loading label="Profil yükleniyor…" />;
   if (res.error && !res.data) return <ErrorView message={res.error} onRetry={res.reload} />;
@@ -134,12 +136,12 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
           {mediaCount === 0 ? (
             <Text style={typography.caption}>Henüz gönderi yok.</Text>
           ) : (
-            <View style={s.grid}>
+            <View style={s.grid} onLayout={grid.onLayout}>
               {b.galleryImages.map((u) => (
-                <GalleryTile key={u} uri={mediaUrl(u)} />
+                <GalleryTile key={u} uri={mediaUrl(u)} size={grid.tile} />
               ))}
               {b.videos.map((u) => (
-                <View key={u} style={[s.tile, s.video]}>
+                <View key={u} style={[s.tile, grid.tile, s.video]}>
                   <Ionicons name="videocam" size={24} color={colors.accent} />
                 </View>
               ))}
@@ -155,19 +157,23 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
  * Galeri karesi. Fotograf yuklenemezse (telefon internete cikamiyor, adres olu, dosya silinmis)
  * bos bir kutu birakmak yerine kirik gorsel simgesi gosterir: kullanici "uygulama bozuk" sanmasin.
  */
-function GalleryTile({ uri }: { uri?: string }) {
+function GalleryTile({ uri, size }: { uri?: string; size: { width: number; height: number } }) {
   const { colors, typography } = useTheme();
   const s = useStyles();
   const [failed, setFailed] = useState(!uri);
   if (failed) {
     return (
-      <View style={[s.tile, s.tileBroken]} accessibilityRole="image" accessibilityLabel="Fotoğraf yüklenemedi">
+      <View style={[s.tile, size, s.tileBroken]} accessibilityRole="image" accessibilityLabel="Fotoğraf yüklenemedi">
         <Ionicons name="image-outline" size={20} color={colors.muted} />
         <Text style={[typography.caption, { fontSize: 10, textAlign: 'center', marginTop: 2 }]}>Yüklenemedi</Text>
       </View>
     );
   }
-  return <Image source={{ uri }} style={s.tile} onError={() => setFailed(true)} accessibilityIgnoresInvertColors />;
+  return (
+    <View style={[s.tile, size]}>
+      <Image source={{ uri }} style={StyleSheet.absoluteFill} onError={() => setFailed(true)} accessibilityIgnoresInvertColors />
+    </View>
+  );
 }
 
 function Section({ title, children, onEdit }: { title: string; children: React.ReactNode; onEdit?: () => void }) {
@@ -212,6 +218,8 @@ function Stat({ value, label }: { value: number; label: string }) {
   );
 }
 
+const GRID_GAP = 6;
+
 const useStyles = makeStyles((colors) => ({
   card: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1.5, borderColor: colors.border, overflow: 'hidden' },
   cover: { height: 96 },
@@ -231,8 +239,8 @@ const useStyles = makeStyles((colors) => ({
   divider: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.md },
   team: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   member: { alignItems: 'center', gap: 2, width: 68 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  tile: { width: '32%', aspectRatio: 1, borderRadius: 10, backgroundColor: colors.border },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GRID_GAP },
+  tile: { borderRadius: 10, overflow: 'hidden', backgroundColor: colors.border },
   video: { backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   tileBroken: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.soft },
 }));

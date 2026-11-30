@@ -7,6 +7,7 @@ import { radius, spacing } from '../core/theme';
 import { makeStyles, useTheme } from '../context/ThemeContext';
 import type { usePhotoSetup } from '../viewmodels/usePhotoSetup';
 import { FadeIn } from './FadeIn';
+import { useGridTile } from '../viewmodels/useGridTile';
 import { Button } from './ui';
 
 /**
@@ -62,6 +63,7 @@ export function CoverAvatarEditor({ vm }: { vm: ReturnType<typeof usePhotoSetup>
 export function WorksEditor({ vm, numbered = true }: { vm: ReturnType<typeof usePhotoSetup>; numbered?: boolean }) {
   const { colors, typography } = useTheme();
   const s = useStyles();
+  const grid = useGridTile(3, 8);
   if (!vm.business) return null;
   return (
     <>
@@ -71,13 +73,13 @@ export function WorksEditor({ vm, numbered = true }: { vm: ReturnType<typeof use
           <Text style={typography.caption}>
             Yaptığın işlerden ve işletmenden paylaşmak istediğin fotoğraf ve kısa videolar (en az 3 öneririz). Müşteri işini görerek gelir. Bir seferde 10 dosyaya kadar seçebilirsin.
           </Text>
-          <View style={s.grid}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Gönderi ekle" onPress={vm.addWorks} style={[s.tile, s.addTile]}>
+          <View style={s.grid} onLayout={grid.onLayout}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Gönderi ekle" onPress={vm.addWorks} style={[s.tile, grid.tile, s.addTile]}>
               <Ionicons name="add" size={28} color={colors.green} />
               <Text style={{ color: colors.green, fontWeight: '700', fontSize: 12 }}>Ekle</Text>
             </Pressable>
             {[...vm.works.map((u) => ({ u, video: false })), ...vm.videos.map((u) => ({ u, video: true }))].map(({ u, video }) => (
-              <View key={u} style={s.tile}>
+              <View key={u} style={[s.tile, grid.tile]}>
                 {video ? (
                   <View style={[StyleSheet.absoluteFill, s.video]}>
                     <Ionicons name="videocam" size={26} color={colors.accent} />
@@ -133,7 +135,7 @@ const useStyles = makeStyles((colors) => ({
   numDone: { backgroundColor: colors.green },
   numText: { color: colors.green, fontWeight: '800', fontSize: 13 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: spacing.xs },
-  tile: { width: '31.5%', aspectRatio: 1, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.border },
+  tile: { borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.border },
   addTile: { backgroundColor: colors.soft, borderWidth: 1.5, borderColor: colors.green, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
   video: { backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   remove: { position: 'absolute', top: 4, right: 4, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },

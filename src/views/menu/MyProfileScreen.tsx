@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar, Button, Chip, ErrorView, Field, Loading, Screen, SectionTitle, Sheet, Switcher } from '../../components/ui';
+import { useGridTile } from '../../viewmodels/useGridTile';
 import { HoursPicker } from '../../components/HoursPicker';
 import { PasswordField } from '../../components/PasswordField';
 import { PhoneField } from '../../components/PhoneField';
@@ -19,6 +20,7 @@ import { makeStyles, useTheme } from '../../context/ThemeContext';
 export function MyProfileScreen() {
   const { colors, typography } = useTheme();
   const s = useStyles();
+  const grid = useGridTile(3, 8);
   const vm = useMyProfile();
   useUnsavedGuard(vm.isDirty);
   const nav = useNavigation<any>();
@@ -94,9 +96,9 @@ export function MyProfileScreen() {
       </View>
 
       <SectionTitle title="Çalışmalarım" action={{ label: '+ Ekle', onPress: vm.addWork }} />
-      <View style={s.grid}>
+      <View style={s.grid} onLayout={grid.onLayout}>
         {p.portfolioImages.map((u) => (
-          <View key={u} style={s.tile}>
+          <View key={u} style={[s.tile, grid.tile]}>
             <Image source={{ uri: mediaUrl(u) ?? undefined }} style={StyleSheet.absoluteFill} resizeMode="cover" />
             <Pressable accessibilityRole="button" accessibilityLabel="Fotoğrafı sil" style={s.remove} onPress={() => vm.removeWork(u)} hitSlop={10}>
               <Ionicons name="close" size={16} color={colors.white} />
@@ -135,6 +137,6 @@ export function MyProfileScreen() {
 const useStyles = makeStyles((colors) => ({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tile: { width: '31.5%', aspectRatio: 1, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.neutralSoft },
+  tile: { borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.neutralSoft },
   remove: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' },
 }));
