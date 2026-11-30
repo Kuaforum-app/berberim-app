@@ -10,8 +10,7 @@ import { FadeIn } from './FadeIn';
 import { Button } from './ui';
 
 /**
- * İşletme fotoğrafları: üstte canlı önizleme (kapak + yuvarlak profil fotoğrafı), altında sırayla
- * 1) profil fotoğrafı 2) kapak 3) gönderiler. Hem kurulumda hem İşletme profili düzenlemede kullanılır.
+ * İşletme fotoğrafları: profil fotoğrafı satırı + gönderiler. Hem kurulumda hem İşletme profili düzenlemede kullanılır.
  */
 export function PhotoEditor({ vm }: { vm: ReturnType<typeof usePhotoSetup> }) {
   return (
@@ -22,57 +21,40 @@ export function PhotoEditor({ vm }: { vm: ReturnType<typeof usePhotoSetup> }) {
   );
 }
 
-/** Canlı önizleme + profil fotoğrafı (kapak fotoğrafı kaldırıldı; üst şerit işletme rengiyle düz). */
+/**
+ * Profil fotoğrafı: tek satır (logo + yazı + Değiştir). Ayrı kapak yok: müşteri sayfasında kapak
+ * ilk gönderi fotoğrafıdır.
+ */
 export function CoverAvatarEditor({ vm }: { vm: ReturnType<typeof usePhotoSetup> }) {
   const { colors, typography } = useTheme();
   const s = useStyles();
   const b = vm.business;
   if (!b) return null;
-  const cover = mediaUrl(b.coverImageUrl);
   const avatar = mediaUrl(b.avatarUrl);
   return (
-    <>
-      {/* Canlı önizleme: kapağa ve yuvarlak fotoğrafa dokunarak da seçilebilir */}
-      <FadeIn>
-        <View style={s.preview}>
-          <View style={[s.cover, { backgroundColor: b.coverColor ?? colors.soft }]}>
-            {cover ? <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+    <View style={s.avatarRow}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={avatar ? 'Profil fotoğrafını değiştir' : 'Profil fotoğrafı seç'}
+        onPress={vm.pickProfile}
+        disabled={vm.busy}
+        style={({ pressed }) => [pressed && { opacity: 0.8 }]}
+      >
+        {avatar ? <Image source={{ uri: avatar }} style={s.avatar} /> : (
+          <View style={[s.avatar, s.avatarEmpty]}>
+            <Ionicons name="person-outline" size={26} color={colors.green} />
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Profil fotoğrafı seç" onPress={vm.pickProfile} style={s.avatarRing}>
-            {avatar ? <Image source={{ uri: avatar }} style={s.avatar} /> : (
-              <View style={[s.avatar, s.avatarEmpty]}>
-                <Ionicons name="camera-outline" size={26} color={colors.green} />
-              </View>
-            )}
-          </Pressable>
-          <Text style={[typography.heading, { textAlign: 'center', marginTop: spacing.sm }]}>{b.name}</Text>
-          <Text style={[typography.caption, { textAlign: 'center', marginBottom: spacing.md }]}>Müşterinin göreceği sayfanın üstü</Text>
+        )}
+        <View style={[s.camBadge, { backgroundColor: colors.green, borderColor: colors.cream }]}>
+          {vm.busy ? <ActivityIndicator size="small" color={colors.onBrand} /> : <Ionicons name="camera" size={13} color={colors.onBrand} />}
         </View>
-      </FadeIn>
-
-      {vm.busy ? (
-        <View style={s.busy}>
-          <ActivityIndicator color={colors.green} />
-          <Text style={typography.caption}>Yükleniyor…</Text>
-        </View>
-      ) : null}
-
-      <FadeIn delay={80}>
-        <PhotoTile
-          done={vm.hasProfile}
-          title="Profil fotoğrafı"
-          text="Logon ya da senin fotoğrafın; yuvarlak görünür."
-          onPress={vm.pickProfile}
-          thumb={
-            avatar ? <Image source={{ uri: avatar }} style={s.miniAvatar} /> : (
-              <View style={[s.miniAvatar, s.avatarEmpty]}>
-                <Ionicons name="person-outline" size={22} color={colors.green} />
-              </View>
-            )
-          }
-        />
-      </FadeIn>
-    </>
+      </Pressable>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={typography.subtitle}>Profil fotoğrafı</Text>
+        <Text style={typography.caption}>{vm.busy ? 'Yükleniyor…' : 'Logon ya da senin fotoğrafın.'}</Text>
+      </View>
+      <Button label={avatar ? 'Değiştir' : 'Seç'} variant="ghost" small onPress={vm.pickProfile} disabled={vm.busy} />
+    </View>
   );
 }
 
@@ -140,38 +122,12 @@ function StepHead({ n, done, title }: { n: number; done: boolean; title: string 
   );
 }
 
-/** Yan yana duran küçük fotoğraf kartı (profil / kapak). */
-function PhotoTile({ done, title, text, onPress, thumb }: { done: boolean; title: string; text: string; onPress: () => void; thumb: React.ReactNode }) {
-  const { colors, typography } = useTheme();
-  const s = useStyles();
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={[s.card, s.tileCard, done && { borderColor: colors.green }]}>
-      <View style={s.thumbRow}>
-        {thumb}
-        {done ? (
-          <View style={[s.num, s.numDone, s.check]}>
-            <Ionicons name="checkmark" size={14} color={colors.onBrand} />
-          </View>
-        ) : null}
-      </View>
-      <Text style={[typography.subtitle, { textAlign: 'center' }]}>{title}</Text>
-      <Text style={[typography.caption, { textAlign: 'center', flex: 1 }]}>{text}</Text>
-      <Button label={done ? 'Değiştir' : 'Seç'} icon={done ? 'refresh' : 'image-outline'} variant={done ? 'ghost' : 'secondary'} small onPress={onPress} />
-    </Pressable>
-  );
-}
-
 const useStyles = makeStyles((colors) => ({
-  tileCard: { flex: 1, alignItems: 'stretch', padding: spacing.md },
-  thumbRow: { height: 64, alignItems: 'center', justifyContent: 'center' },
-  miniAvatar: { width: 60, height: 60, borderRadius: 30 },
-  check: { position: 'absolute', top: -4, right: -4 },
-  preview: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1.5, borderColor: colors.border, overflow: 'hidden' },
-  cover: { height: 130, alignItems: 'center', justifyContent: 'center' },
-  avatarRing: { alignSelf: 'center', marginTop: -40, padding: 4, backgroundColor: colors.surface, borderRadius: 48 },
-  avatar: { width: 84, height: 84, borderRadius: 42 },
-  avatarEmpty: { backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.green, borderStyle: 'dashed' },
+  avatarRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  avatar: { width: 64, height: 64, borderRadius: 32 },
   busy: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, justifyContent: 'center' },
+  camBadge: { position: 'absolute', right: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  avatarEmpty: { backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.green, borderStyle: 'dashed' },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, padding: spacing.lg, gap: spacing.sm },
   num: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
   numDone: { backgroundColor: colors.green },

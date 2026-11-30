@@ -38,6 +38,9 @@ export function BusinessProfileScreen() {
 
   return (
     <Screen footer={<Button label={fromSetup ? 'Kaydet ve devam et' : 'Değişiklikleri kaydet'} icon="save-outline" onPress={save} loading={vm.busy} />}>
+      {/* En üstte profil fotoğrafı: küçük tek satır */}
+      {photos.business ? <CoverAvatarEditor vm={photos} /> : <Loading />}
+
       {/* Müşterinin QR'ı okutunca tarayıcıda gördüğü gerçek sayfa (kaydedilmiş hali) */}
       <Pressable accessibilityRole="button" onPress={() => Linking.openURL(openableWebUrl(b.publicUrl))} style={({ pressed }) => [s.previewLink, pressed && { opacity: 0.85 }]}>
         <Ionicons name="globe-outline" size={20} color={colors.green} />
@@ -50,9 +53,6 @@ export function BusinessProfileScreen() {
 
       <SectionTitle title="Temel bilgiler" />
       <BusinessInfoFields vm={vm} />
-
-      <SectionTitle title="Profil ve kapak fotoğrafı" />
-      {photos.business ? <CoverAvatarEditor vm={photos} /> : <Loading />}
 
       {photos.business ? <WorksEditor vm={photos} numbered={false} /> : null}
 
