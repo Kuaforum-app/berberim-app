@@ -43,7 +43,7 @@ export function BusinessInfoFields({ vm, skipKnown = false }: { vm: ReturnType<t
       {skipKnown && hasPhone ? null : (
         <PhoneField label="Telefon" value={f.phoneNumber} onChangeText={(v) => vm.set('phoneNumber', v)} landline hint="Cep ya da işletme telefonu; müşteri buradan arar." />
       )}
-      <Field label="Adres" value={f.address} onChangeText={(v) => vm.set('address', v)} multiline />
+      <Field label="Adres" value={f.address} onChangeText={(v) => vm.set('address', v)} multiline autoCapitalize="words" placeholder="Mahalle, cadde/sokak, no · İlçe / İl" hint="Müşteri sayfasında böyle görünür; ilçe ve il yazmayı unutma." />
       <LocationBox vm={vm} />
       <Field label="Hakkında" value={f.bio} onChangeText={(v) => vm.set('bio', v)} multiline hint="Müşteriler seni tanısın: tecrüben, tarzın, özel hizmetlerin." />
       <Field label="Instagram" value={f.instagramUrl} onChangeText={(v) => vm.set('instagramUrl', v)} placeholder="https://instagram.com/…" autoCapitalize="none" keyboardType="url" />

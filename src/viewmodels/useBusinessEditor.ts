@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useBadge } from '../context/BadgeContext';
 import { useSession } from '../context/SessionContext';
 import { confirm, notify } from '../core/dialog';
+import { tidyAddress } from '../core/format';
 import { isValidPhoneValue } from '../core/phone';
 import { getCurrentLocation } from '../core/location';
 import { toast } from '../core/toast';
@@ -98,7 +99,7 @@ export function useBusinessEditor() {
         owner.updateBusiness({
           name: form.name.trim(),
           phoneNumber: form.phoneNumber.trim(),
-          address: form.address.trim(),
+          address: tidyAddress(form.address),
           bio: form.bio.trim(),
           instagramUrl: form.instagramUrl.trim(),
           workStartTime: `${form.workStartTime}:00`,

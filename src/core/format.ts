@@ -106,3 +106,15 @@ export function suggestDuration(estimates: (number | null | undefined)[]): numbe
   const sum = estimates.reduce<number>((a, b) => a + (b ?? 0), 0);
   return Math.max(30, Math.ceil(sum / 30) * 30);
 }
+
+/**
+ * Adresi müşteri sayfasında düzgün görünecek hale getirir: fazla boşluk silinir, küçük harfle başlayan
+ * her kelimenin ilk harfi büyür ("tecde malatya" → "Tecde Malatya"). Büyük harfli kelimelere dokunulmaz.
+ * Aynı kural web'de core/types.ts tidyAddress'te var (eski kayıtlar gösterilirken).
+ */
+export function tidyAddress(s: string): string {
+  return s
+    .replace(/[ \t]+/g, ' ')
+    .trim()
+    .replace(/(^|[\s/(,.-])([a-zçğıöşü])/g, (_, sep: string, ch: string) => sep + ch.toLocaleUpperCase('tr-TR'));
+}

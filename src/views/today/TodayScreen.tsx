@@ -1,14 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Share, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppointmentActionSheets } from '../../components/AppointmentActionSheets';
 import { ApprovalSheets } from '../../components/ApprovalSheets';
 import { MenuButton } from '../../components/MenuDrawer';
 import { SetupCard } from '../../components/SetupCard';
-import { Avatar, Button, Empty, ErrorView, Loading, Screen } from '../../components/ui';
+import { Avatar, Button, Empty, ErrorView, Loading, Screen, Sheet } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { addDays, hm, money, todayIso } from '../../core/format';
@@ -17,6 +17,7 @@ import type { Appointment } from '../../models/types';
 import { BlockTimeSheet } from '../../views/manual/BlockTimeScreen';
 import { useAppointmentActions } from '../../viewmodels/useAppointmentActions';
 import { useApprovalFlow } from '../../viewmodels/useApprovalFlow';
+import { useBusinessLink } from '../../viewmodels/useBusinessLink';
 import { useEarlyClose } from '../../viewmodels/useEarlyClose';
 import { useProfileHint } from '../../viewmodels/useProfileHint';
 import { useToday } from '../../viewmodels/useToday';
@@ -49,6 +50,8 @@ export function TodayScreen() {
   const early = useEarlyClose(() => void silentReload());
   const hint = useProfileHint();
   const [blockOpen, setBlockOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const link = useBusinessLink();
   const now = useNow();
 
   const hintReload = hint.silentReload;
@@ -78,20 +81,7 @@ export function TodayScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
-      <Screen
-        padded={false}
-        refreshing={refreshing}
-        onRefresh={refresh}
-        footer={
-          <>
-            <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-              <Button label="Randevu ekle" icon="add" small onPress={() => nav.navigate('ManualAppointment')} style={{ flex: 1 }} />
-              <Button label="Saat blokla" icon="lock-closed-outline" variant="secondary" small onPress={() => setBlockOpen(true)} style={{ flex: 1 }} />
-            </View>
-            {early.gorunur ? <Button label="Mesaiyi erken bitir" icon="moon-outline" variant="ghost" small onPress={early.bitir} loading={early.busy} /> : null}
-          </>
-        }
-      >
+      <Screen padded={false} refreshing={refreshing} onRefresh={refresh}>
         {/* Başlık: işletme logosu, adı, tarih (+ bugün/yarın kapalıysa) + menü */}
         <View style={[s.header, { paddingTop: insets.top + spacing.sm }]}>
           <Avatar name={session?.businessName ?? ''} url={businessLogo} size={44} />
@@ -165,7 +155,18 @@ export function TodayScreen() {
 
           <Text style={s.section}>GÜNÜN AKIŞI</Text>
           {items.length === 0 ? (
-            <Empty title="Bugün için randevu yok" text="Müşteri gelirse “Randevu ekle” ile hemen yazabilirsin." />
+            <>
+              <Empty title="Bugün için randevu yok" text="Müşteri gelirse + ile hemen yazabilirsin." />
+              {!closedNote?.startsWith('bugün') && link.url ? (
+                <Button
+                  label="Bugün boş yerin var · Linkini paylaş"
+                  icon="share-social-outline"
+                  variant="secondary"
+                  small
+                  onPress={() => Share.share({ message: `${link.name} için online randevu: ${link.url}` }).catch(() => undefined)}
+                />
+              ) : null}
+            </>
           ) : (
             <View>
               {items.map((a, i) => (
@@ -203,8 +204,52 @@ export function TodayScreen() {
               ))}
             </>
           ) : null}
+          {/* Yüzen + düğmesi son satırı örtmesin */}
+          <View style={{ height: 72 }} />
         </View>
       </Screen>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Ekle: randevu, saat blokla, mesaiyi bitir"
+        onPress={() => setAddOpen(true)}
+        style={({ pressed }) => [s.fab, { backgroundColor: colors.brand2 }, pressed && { opacity: 0.85 }]}
+      >
+        <Ionicons name="add" size={30} color={colors.white} />
+      </Pressable>
+
+      <Sheet visible={addOpen} title="Ekle" onClose={() => setAddOpen(false)}>
+        <Button
+          label="Randevu ekle"
+          icon="add"
+          onPress={() => {
+            setAddOpen(false);
+            nav.navigate('ManualAppointment');
+          }}
+        />
+        <Button
+          label="Saat blokla"
+          icon="lock-closed-outline"
+          variant="secondary"
+          onPress={() => {
+            setAddOpen(false);
+            // Bir pencere kapanırken diğeri açılırsa iOS ikincisini göstermez
+            setTimeout(() => setBlockOpen(true), 350);
+          }}
+        />
+        {early.gorunur ? (
+          <Button
+            label="Mesaiyi erken bitir"
+            icon="moon-outline"
+            variant="ghost"
+            loading={early.busy}
+            onPress={() => {
+              setAddOpen(false);
+              setTimeout(() => void early.bitir(), 350);
+            }}
+          />
+        ) : null}
+      </Sheet>
 
       <ApprovalSheets flow={flow} />
       <AppointmentActionSheets act={act} />
@@ -373,5 +418,20 @@ const useStyles = makeStyles((colors) => ({
   hintMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48, paddingVertical: spacing.xs },
   hintTitle: { fontSize: 13, fontWeight: '700', color: colors.ink },
   hintClose: { width: 44, height: 48, alignItems: 'center', justifyContent: 'center' },
+  fab: {
+    position: 'absolute',
+    right: spacing.lg,
+    bottom: spacing.lg,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#0E1E33',
+    shadowOpacity: 0.22,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
+  },
   staffRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xs },
 }));
