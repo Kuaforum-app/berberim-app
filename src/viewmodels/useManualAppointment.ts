@@ -13,7 +13,7 @@ import { useResource } from './useResource';
  * Personelin kendi müşterisini elle randevuya yazması. Hızlı olsun diye yalnız hizmet ve saat gerekir:
  * ilk boş saat kendiliğinden seçili gelir, müşteri adı/telefonu/not isteğe bağlı (ad boşsa sunucu "Müşteri" yazar).
  */
-export function useManualAppointment(initialDate?: string, onDone?: () => void) {
+export function useManualAppointment(initialDate?: string, onDone?: () => void, initialTime?: string, initialStaffId?: number | null) {
   const { isOwner, session } = useSession();
   const { bump } = useBadge();
   const { busy, run } = useAction();
@@ -22,7 +22,7 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void) 
   const staff = useResource(() => (isOwner ? panel.getStaff() : Promise.resolve([])), [isOwner], 'staff');
 
   // Sahip de bir berber: varsayılan olarak kendi takvimi seçili gelir, isterse başka çalışanı seçer.
-  const [staffId, setStaffId] = useState<number | null>(session?.staffId ?? null);
+  const [staffId, setStaffId] = useState<number | null>(initialStaffId !== undefined && initialStaffId !== null ? initialStaffId : (session?.staffId ?? null));
   const [serviceIds, setServiceIds] = useState<number[]>([]);
   const fromRoute = !!initialDate && initialDate >= todayIso();
   const [date, setDateState] = useState(fromRoute ? initialDate! : todayIso());
@@ -31,8 +31,8 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void) 
   const [dayInfo, setDayInfo] = useState<DayAvailability[] | null>(null);
   const [slotsError, setSlotsError] = useState(false);
   // Listede olmayan bir saat (mesai dışı, kapalı gün): berber elle yazar
-  const [customOpen, setCustomOpen] = useState(false);
-  const [customTime, setCustomTime] = useState('');
+  const [customOpen, setCustomOpen] = useState(!!initialTime);
+  const [customTime, setCustomTime] = useState(initialTime ?? '');
   const [duration, setDuration] = useState(30);
   const [durationTouched, setDurationTouched] = useState(false);
   const [slot, setSlot] = useState<string | null>(null);

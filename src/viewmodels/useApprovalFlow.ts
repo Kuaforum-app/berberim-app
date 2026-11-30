@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { useNavigation } from '@react-navigation/native';
 import { useBadge } from '../context/BadgeContext';
 import { useSession } from '../context/SessionContext';
 import { confirm, notify } from '../core/dialog';
 import { hm } from '../core/format';
-import { approvalMessage, openWhatsapp, whatsappUrl } from '../core/whatsapp';
+import { approvalMessage, openWhatsapp, rebookMessage, rebookUrl, whatsappUrl } from '../core/whatsapp';
 import type { Appointment, StaffBrief } from '../models/types';
 import * as panel from '../services/panelService';
 import { useAction } from './useAction';
+import { useBusinessLink } from './useBusinessLink';
 
 /** Onay panelinde gösterilen personel seçeneği. */
 export interface StaffOption {
@@ -23,15 +25,18 @@ export interface StaffOption {
  * Bugün ve İstekler ekranları aynı akışı paylaşır.
  */
 export function useApprovalFlow() {
+  const nav = useNavigation<any>();
   const { bump } = useBadge();
   const { isOwner, session } = useSession();
   const { busy, run } = useAction();
+  const link = useBusinessLink();
   const [approving, setApproving] = useState<Appointment | null>(null);
   const [rejecting, setRejecting] = useState<Appointment | null>(null);
   const [duration, setDuration] = useState(30);
   const [staff, setStaff] = useState<StaffBrief[] | null>(null);
   const [staffOptions, setStaffOptions] = useState<StaffOption[]>([]);
   const [staffId, setStaffId] = useState<number | null>(null);
+  const [fillSlot, setFillSlot] = useState(false);
 
   const startApprove = useCallback(
     (a: Appointment) => {
@@ -98,16 +103,42 @@ export function useApprovalFlow() {
     }
   }, [approving, duration, staffId, isOwner, run, bump, session?.businessName]);
 
+  const startReject = useCallback((a: Appointment) => {
+    setFillSlot(false);
+    setRejecting(a);
+  }, []);
+
   const confirmReject = useCallback(
     async (reason: string) => {
       if (!rejecting) return;
-      const ok = await run(() => panel.rejectAppointment(rejecting.id, reason.trim() || null), 'Reddedilemedi');
+      const a = rejecting;
+      const ok = await run(() => panel.rejectAppointment(a.id, reason.trim() || null), 'Reddedilemedi');
       if (ok) {
         setRejecting(null);
         bump();
+        // a) Müşteriye WhatsApp'tan yeni saat seçme linki gönder
+        const url = rebookUrl(link.url, a.services.map((s) => s.id), a.staffAssigned === false ? null : a.staffId);
+        if (url && a.customerPhone) {
+          const text = rebookMessage(a.customerName, session?.businessName, a.startTime, reason.trim() || null, url);
+          if (whatsappUrl(a.customerPhone, text)) {
+            const confirmed = await confirm('Müşteriye haber ver', 'Yeni saat seçme linki WhatsApp’ta hazır; sadece Gönder’e bas.', 'WhatsApp’ı aç');
+            if (confirmed) {
+              const opened = await openWhatsapp(a.customerPhone, text);
+              if (!opened) notify('WhatsApp açılamadı', 'Telefonda WhatsApp kurulu mu kontrol et.');
+            }
+          }
+        }
+        // b) Eğer "Bu saate kendi müşterimi yazacağım" seçiliyse elle randevu ekleme sayfasını aç
+        if (fillSlot) {
+          nav.navigate('ManualAppointment', {
+            date: a.startTime.slice(0, 10),
+            time: hm(a.startTime),
+            staffId: a.staffAssigned === false ? null : a.staffId,
+          });
+        }
       }
     },
-    [rejecting, run, bump],
+    [rejecting, run, bump, link.url, session?.businessName, fillSlot, nav],
   );
 
   return {
@@ -120,8 +151,10 @@ export function useApprovalFlow() {
     staffOptions,
     staffId,
     setStaffId,
+    fillSlot,
+    setFillSlot,
     startApprove,
-    startReject: setRejecting,
+    startReject,
     cancelApprove: () => setApproving(null),
     cancelReject: () => setRejecting(null),
     confirmApprove,

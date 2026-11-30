@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { hm, minutesText, money, shiftTime, relativeDay } from '../core/format';
 import type { ApprovalFlow } from '../viewmodels/useApprovalFlow';
-import { Button, Chip, DurationStepper, Field, Sheet } from './ui';
+import { Button, Chip, DurationStepper, Field, Sheet, Switcher } from './ui';
 
 const REASONS = ['Bu saat dolu', 'O gün kapalıyız', 'Bu hizmeti vermiyoruz', 'Başka saat daha uygun'];
 
@@ -68,15 +68,21 @@ export function ApprovalSheets({ flow }: { flow: ApprovalFlow }) {
         visible={!!flow.rejecting}
         title="Başka saat iste"
         onClose={flow.cancelReject}
-        footer={<Button label="Gönder" onPress={() => flow.confirmReject(reason)} loading={flow.busy} />}
+        footer={<Button label={flow.fillSlot ? 'Reddet ve saate müşteri yaz' : 'Gönder'} onPress={() => flow.confirmReject(reason)} loading={flow.busy} />}
       >
-        <Text style={typography.caption}>Müşteriye başka bir saat seçmesi için link gönderilir. Neden yazarsan müşteri de görür, istersen boş bırak.</Text>
+        <Text style={typography.caption}>Müşteriye WhatsApp’tan aynı hizmetlerle yeni saat seçme linki gönderilir. Neden yazarsan müşteri de görür, istersen boş bırak.</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {REASONS.map((r) => (
             <Chip key={r} label={r} selected={reason === r} onPress={() => setReason(reason === r ? '' : r)} />
           ))}
         </View>
         <Field label="Neden (isteğe bağlı)" value={reason} onChangeText={setReason} placeholder="Kısa bir açıklama" multiline />
+        <Switcher
+          label="Bu saate kendi müşterimi yazacağım"
+          value={flow.fillSlot}
+          onChange={flow.setFillSlot}
+          hint="İstek reddedilince elle randevu bu saatle açılır."
+        />
       </Sheet>
     </>
   );

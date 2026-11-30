@@ -25,7 +25,7 @@ export function ManualAppointmentScreen() {
   const s = useStyles();
   const nav = useNavigation<any>();
   const route = useRoute<any>();
-  const vm = useManualAppointment(route.params?.date, () => nav.goBack());
+  const vm = useManualAppointment(route.params?.date, () => nav.goBack(), route.params?.time, route.params?.staffId);
   useUnsavedGuard(vm.isDirty);
 
   return (

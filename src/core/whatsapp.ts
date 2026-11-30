@@ -42,3 +42,20 @@ export function rescheduleMessage(customerName: string, businessName: string | n
   const yer = businessName?.trim() ? ` ${businessName.trim()}` : '';
   return `Merhaba ${ad},${yer} randevunun saati değişti. Yeni saat: ${dayLong(startTime.slice(0, 10))} ${hm(startTime)}. Uymuyorsa lütfen haber ver.`;
 }
+
+/** Reddedilen istek için müşteriyi aynı hizmetlerle randevu sayfasına götüren link. businessUrl yoksa null. */
+export function rebookUrl(businessUrl: string | null | undefined, serviceIds: number[], staffId: number | null): string | null {
+  if (!businessUrl) return null;
+  const parts: string[] = [];
+  if (serviceIds.length > 0) parts.push('s=' + serviceIds.join(','));
+  if (staffId != null) parts.push('p=' + String(staffId));
+  if (parts.length === 0) return businessUrl;
+  return `${businessUrl}?${parts.join('&')}`;
+}
+
+/** Reddedilen istek için müşteriye gidecek hazır mesaj. */
+export function rebookMessage(customerName: string, businessName: string | null | undefined, startTime: string, reason: string | null, url: string): string {
+  const ad = customerName.trim().split(/\s+/)[0] || '';
+  const yer = businessName?.trim() ? `${businessName.trim()} olarak ` : '';
+  return `Merhaba ${ad}, ${yer}${dayLong(startTime.slice(0, 10))} ${hm(startTime)} için isteğini maalesef karşılayamıyoruz${reason ? ` (${reason})` : ''}. Sana uygun başka bir saati buradan seçebilirsin: ${url}`;
+}
