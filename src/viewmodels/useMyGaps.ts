@@ -4,7 +4,7 @@ import { mergeSlots, type Gap } from '../core/today';
 import * as panel from '../services/panelService';
 import { useResource } from './useResource';
 
-const STEP = 15;
+const STEP = 30; // sunucunun boş saat adımı (app.slot-minutes)
 
 /** Bugün kalan boş aralıklarım (sahip de kendi personel kaydıyla). Hata olursa liste boş kalır.
  *  nowMs: ekranın dakikada bir yenilenen saati (geçmiş aralıklar atılır). */

@@ -2,9 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { useSession } from '../context/SessionContext';
 import { addDays, todayIso } from '../core/format';
+import { buildGrid, type GridLayout } from '../core/calendarGrid';
 import type { Appointment, TimeBlock } from '../models/types';
 import * as panel from '../services/panelService';
 import { useResource } from './useResource';
+
+const SLOT_STEP = 30; // sunucunun boş saat adımı (app.slot-minutes)
 
 export interface DayItem {
   kind: 'appointment' | 'block';
@@ -15,19 +18,40 @@ export interface DayItem {
 
 /** Takvim: seçili gün + 14 günlük şerit; randevular ve bloklanmış saatler birlikte sıralanır. */
 export function useCalendar(initialDate?: string) {
-  const { isOwner } = useSession();
+  const { isOwner, session } = useSession();
   const [date, setDate] = useState(initialDate ?? todayIso());
 
   // Bildirimden belirli bir güne gelindiğinde
   useEffect(() => {
     if (initialDate) setDate(initialDate);
   }, [initialDate]);
-  const [staffId, setStaffId] = useState<number | null>(null); // OWNER için çalışan filtresi
+
+  const [staffId, setStaffId] = useState<number | null>(isOwner ? (session?.staffId ?? null) : null);
+
+  // Dakikada bir yenilenen nowMs
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 60000);
+    return () => clearInterval(id);
+  }, []);
 
   const res = useResource(
     async () => {
-      const [appointments, blocks] = await Promise.all([panel.getAppointments(date, date, isOwner ? staffId : null), panel.getBlocks(date, date, isOwner ? staffId : null)]);
-      return { appointments, blocks };
+      const [appointments, blocks] = await Promise.all([
+        panel.getAppointments(date, date, isOwner ? staffId : null),
+        panel.getBlocks(date, date, isOwner ? staffId : null),
+      ]);
+      // İzgarada boşluklar da gösterilecekse (sahip kendi takvimini görüyorsa veya personel seçiliyse) boş slotları da çek
+      const grid = !isOwner || staffId !== null;
+      let slots: string[] = [];
+      if (grid) {
+        try {
+          slots = await panel.getFreeSlots(date, SLOT_STEP, isOwner ? staffId : null);
+        } catch {
+          slots = [];
+        }
+      }
+      return { appointments, blocks, slots };
     },
     [date, staffId, isOwner],
   );
@@ -47,5 +71,25 @@ export function useCalendar(initialDate?: string) {
     return list.sort((x, y) => x.start.localeCompare(y.start));
   }, [res.data]);
 
-  return { ...res, date, setDate, staffId, setStaffId, strip, items };
+  // nowMinutes hesapla
+  const nowMinutes = useMemo(() => {
+    const today = todayIso();
+    if (date === today) {
+      const now = new Date(nowMs);
+      return now.getHours() * 60 + now.getMinutes();
+    }
+    if (date < today) return 1440;
+    return -1;
+  }, [date, nowMs]);
+
+  // layout hesapla
+  const layout = useMemo<GridLayout | null>(() => {
+    const d = res.data;
+    if (!d) return null;
+    return buildGrid(d.appointments, d.blocks, d.slots, SLOT_STEP, Math.max(0, nowMinutes));
+  }, [res.data, nowMinutes]);
+
+  const grid = !isOwner || staffId !== null;
+
+  return { ...res, date, setDate, staffId, setStaffId, strip, items, layout, nowMinutes, grid };
 }
