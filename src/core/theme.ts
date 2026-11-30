@@ -33,6 +33,8 @@ export const lightColors = {
   border: '#E6EBF1',
   accent: '#FFD9CF', // koyu/lacivert zemin üstünde açık mercan
   soft: '#E3F5F1', // yumuşak turkuaz zemin
+  teal: '#1F9E92', // sıradaki iş vurgusu (şerit)
+  tealInk: '#17766D', // soft zemin üstünde turkuaz yazı
   danger: '#9F1D35',
   dangerSoft: '#FBE9EC',
   warning: '#8A6114',
@@ -58,6 +60,8 @@ export const darkColors: Palette = {
   border: '#24364F',
   accent: '#FFD3C8',
   soft: '#123B45',
+  teal: '#6FD6C2',
+  tealInk: '#A8EBDD',
   danger: '#FF8A9B',
   dangerSoft: '#3A1C26',
   warning: '#E8C170',

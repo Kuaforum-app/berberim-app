@@ -1,10 +1,11 @@
+import { File } from 'expo-file-system';
 import { Platform } from 'react-native';
 
 import type { PickedFile } from '../models/types';
 
 /**
  * Seçilen dosyaları çok parçalı forma ekler.
- * Telefonda React Native'in {uri,name,type} biçimi, webde gerçek Blob kullanılır.
+ * Telefonda bytes() veren parça (Expo fetch biçimi), webde gerçek Blob kullanılır.
  * Backend dosya türünü uzantıdan da kontrol ettiği için adın uzantısı mutlaka doğru olmalıdır.
  */
 export async function buildForm(field: string, files: PickedFile[]): Promise<FormData> {
@@ -14,7 +15,10 @@ export async function buildForm(field: string, files: PickedFile[]): Promise<For
       const blob = await (await fetch(f.uri)).blob();
       form.append(field, blob, f.name);
     } else {
-      form.append(field, { uri: f.uri, name: f.name, type: f.mimeType } as unknown as Blob);
+      // Expo'nun fetch'i (SDK 58) RN'in {uri,name,type} parçasını göndermez ("Unsupported FormDataPart");
+      // bytes() veren nesne ister. Ad ve tür bizden (uzantı backend için önemli), baytlar dosyadan.
+      const part = { name: f.name, type: f.mimeType, bytes: () => new File(f.uri).bytes() };
+      form.append(field, part as unknown as Blob);
     }
   }
   return form;

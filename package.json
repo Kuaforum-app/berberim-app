@@ -48,7 +48,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src App.tsx",
-    "test": "node --test tests/core.test.ts"
+    "test": "node --test tests/core.test.ts tests/today.test.ts"
   },
   "private": true
 }

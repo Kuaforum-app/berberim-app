@@ -1,0 +1,18 @@
+import { useSession } from '../context/SessionContext';
+import { todayIso } from '../core/format';
+import { mergeSlots, type Gap } from '../core/today';
+import * as panel from '../services/panelService';
+import { useResource } from './useResource';
+
+const STEP = 15;
+
+/** Bugün kalan boş aralıklarım (sahip de kendi personel kaydıyla). Hata olursa liste boş kalır.
+ *  nowMs: ekranın dakikada bir yenilenen saati (geçmiş aralıklar atılır). */
+export function useMyGaps(nowMs: number): { gaps: Gap[]; silentReload: () => Promise<void> } {
+  const { session, isOwner } = useSession();
+  const staffId = isOwner ? session?.staffId : undefined; // API: staffId yalnız sahip için
+  const res = useResource(() => panel.getFreeSlots(todayIso(), STEP, staffId), [staffId]);
+  const now = new Date(nowMs);
+  const gaps = res.data ? mergeSlots(res.data, STEP, now.getHours() * 60 + now.getMinutes()) : [];
+  return { gaps, silentReload: res.silentReload };
+}

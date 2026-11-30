@@ -22,3 +22,6 @@ key/
 
 # IDE ayarlari (Android Studio / IntelliJ) kisisel, depoya girmez
 .idea/
+
+# Playwright ekran goruntuleri (yerel)
+.playwright-mcp/
