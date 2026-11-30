@@ -84,6 +84,10 @@ export interface PanelNotification {
   appointmentId: number | null;
   staffId: number | null;
   createdAt: string;
+  /** Sunucu randevunun bugünkü hâline göre hesaplar: ACTION yapılacak, DONE halloldu, INFO bilgi. */
+  state?: 'ACTION' | 'DONE' | 'INFO' | null;
+  /** "Onay bekliyor", "Müşteriye hatırlat", "Onaylandı" gibi kısa durum yazısı. */
+  stateLabel?: string | null;
 }
 
 export interface StaffDaySummary {

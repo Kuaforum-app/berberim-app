@@ -17,6 +17,9 @@ export function NotificationsScreen() {
   const nav = useNavigation<any>();
   const { data, loading, refreshing, error, reload, silentReload, refresh, date, setDate, days } = useNotifications();
 
+  // Sunucu yapılacakları (ACTION) zaten en üste sıralar; burada yalnız sayıyı gösteriyoruz.
+  const actionCount = (data ?? []).filter((n) => n.state === 'ACTION').length;
+
   useFocusEffect(useCallback(() => {
     void silentReload();
   }, [silentReload]));
@@ -63,7 +66,7 @@ export function NotificationsScreen() {
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${hm(item.createdAt)}, ${item.title}`}
+        accessibilityLabel={`${hm(item.createdAt)}, ${item.title}${item.stateLabel ? `, ${item.stateLabel}` : ''}`}
         onPress={onPress}
         style={({ pressed }) => [s.row, pressed && { backgroundColor: colors.neutralSoft }]}
       >
@@ -72,6 +75,12 @@ export function NotificationsScreen() {
         <View style={s.content}>
           <Text style={[typography.body, { fontWeight: '700' }]} numberOfLines={1}>{item.title}</Text>
           {item.body ? <Text style={typography.caption} numberOfLines={2}>{item.body}</Text> : null}
+          {item.stateLabel ? (
+            <Text style={[s.state, item.state === 'ACTION' ? { color: colors.brand2 } : item.state === 'DONE' ? { color: colors.green } : { color: colors.muted }]}>
+              {item.state === 'DONE' ? '✓ ' : ''}
+              {item.stateLabel}
+            </Text>
+          ) : null}
         </View>
       </Pressable>
     );
@@ -119,6 +128,7 @@ export function NotificationsScreen() {
           <View style={{ gap: spacing.md }}>
             <Text style={s.title}>{relativeDay(date)}</Text>
             <Text style={typography.caption}>Bildirimler 90 gün saklanır.</Text>
+            {actionCount > 0 ? <Text style={[s.state, { color: colors.brand2 }]}>{actionCount} iş seni bekliyor</Text> : null}
             {(data ?? []).length === 0 && (
               <Empty icon="notifications-off-outline" title="Bu gün bildirim yok" />
             )}
@@ -141,5 +151,6 @@ const useStyles = makeStyles((colors) => ({
   title: { fontSize: 20, fontWeight: '800', color: colors.ink, letterSpacing: -0.2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm + 2, minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.border },
   time: { width: 46, fontSize: 13, fontWeight: '800', color: colors.ink },
-  content: { flex: 1 },
+  content: { flex: 1, gap: 2 },
+  state: { fontSize: 12, fontWeight: '700' },
 }));

@@ -11,7 +11,7 @@ import { SetupCard } from '../../components/SetupCard';
 import { Avatar, Button, Empty, ErrorView, Loading, Screen } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
-import { addDays, dayNumber, dayShort, hm, money, todayIso } from '../../core/format';
+import { addDays, hm, money, todayIso } from '../../core/format';
 import { radius, spacing } from '../../core/theme';
 import type { Appointment } from '../../models/types';
 import { BlockTimeSheet } from '../../views/manual/BlockTimeScreen';
@@ -19,11 +19,6 @@ import { useAppointmentActions } from '../../viewmodels/useAppointmentActions';
 import { useApprovalFlow } from '../../viewmodels/useApprovalFlow';
 import { useEarlyClose } from '../../viewmodels/useEarlyClose';
 import { useToday } from '../../viewmodels/useToday';
-
-/** Bugünden başlayan 7 gün (bugün en solda). */
-function nextDays(today: string): string[] {
-  return Array.from({ length: 7 }, (_, i) => addDays(today, i));
-}
 
 /** Dakikada bir yenilenen "şu an" (akıştaki saat çizgisi ve "x dk sonra" için). */
 function useNow(): number {
@@ -35,20 +30,10 @@ function useNow(): number {
   return now;
 }
 
-/** "1 sa 25 dk sonra" gibi kısa metin. */
-function untilText(startTime: string, now: number): string {
-  const min = Math.round((new Date(startTime).getTime() - now) / 60000);
-  if (min <= 0) return 'şimdi';
-  if (min < 60) return `${min} dk sonra`;
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return m ? `${h} sa ${m} dk sonra` : `${h} sa sonra`;
-}
-
 const SHOWN: Appointment['status'][] = ['CONFIRMED', 'PENDING', 'COMPLETED', 'NO_SHOW'];
 
 /**
- * Bugün: üstte hafta şeridi + kısa istatistik satırı, altında "Günün akışı" (zaman çizgisi).
+ * Bugün: üstte işletme ve tarih + kısa istatistik satırı, altında "Günün akışı" (zaman çizgisi).
  * Satıra dokununca ya da basılı tutunca işlemler açılır (ara, hatırlat, saati değiştir, sil).
  */
 export function TodayScreen() {
@@ -73,6 +58,8 @@ export function TodayScreen() {
   const today = todayIso();
   const d0 = new Date(`${today}T12:00:00`);
   const weekday = d0.toLocaleDateString('tr-TR', { weekday: 'long' });
+  const dow = (iso: string) => new Date(`${iso}T12:00:00`).getDay() || 7; // 1 = Pzt … 7 = Paz
+  const closedNote = closedDays.includes(dow(today)) ? 'bugün kapalı' : closedDays.includes(dow(addDays(today, 1))) ? 'yarın kapalı' : null;
   const dateLine = `${weekday.charAt(0).toLocaleUpperCase('tr')}${weekday.slice(1)}, ${d0.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}`;
   const trialDays =
     session?.trial && session.subscriptionEndsAt ? Math.max(0, Math.ceil((new Date(session.subscriptionEndsAt).getTime() - now) / 86400000)) : null;
@@ -97,7 +84,7 @@ export function TodayScreen() {
           </>
         }
       >
-        {/* Başlık: ay + menü */}
+        {/* Başlık: işletme logosu, adı, tarih (+ bugün/yarın kapalıysa) + menü */}
         <View style={[s.header, { paddingTop: insets.top + spacing.sm }]}>
           <Avatar name={session?.businessName ?? ''} url={businessLogo} size={44} />
           <View style={{ flex: 1 }}>
@@ -107,34 +94,21 @@ export function TodayScreen() {
           <MenuButton color={colors.ink} />
         </View>
 
-        {/* Gün şeridi: bugün + sonraki 6 gün; başka güne dokununca Takvim o günle açılır */}
-        <View style={s.week}>
-          {nextDays(today).map((d) => {
-            const on = d === today;
-            const dow = new Date(`${d}T12:00:00`).getDay() || 7; // 1 = Pzt … 7 = Paz
-            const closed = closedDays.includes(dow);
-            return (
-              <Pressable
-                key={d}
-                accessibilityRole="button"
-                accessibilityLabel={`${on ? 'Bugün' : `${dayShort(d)} ${dayNumber(d)}`}${closed ? ', kapalı gün' : ''}${on ? '' : ', takvimde aç'}`}
-                onPress={() => (on ? undefined : nav.navigate('Calendar', { date: d }))}
-                style={[s.day, closed && { backgroundColor: colors.dangerSoft }, on && (closed ? { backgroundColor: colors.danger } : s.dayOn)]}
-              >
-                <Text style={[s.dayName, closed && { color: colors.danger }, on && { color: colors.onBrand, opacity: 0.85 }]}>{dayShort(d)}</Text>
-                <Text style={[s.dayNum, closed && { color: colors.danger }, on && { color: colors.onBrand }]}>{dayNumber(d)}</Text>
-                {closed ? <Text style={[s.dayClosed, { color: on ? colors.onBrand : colors.danger }]}>kapalı</Text> : null}
-              </Pressable>
-            );
-          })}
-        </View>
-
-        {/* İstatistik satırı */}
-        <View style={s.stats}>
-          <Stat value={String(data.todayCount)} label="randevu" />
-          <Stat value={money(data.expectedTodayRevenue)} label="beklenen" />
-          <Stat value={money(data.weekRevenue)} label={data.weekChangePercent == null ? 'bu hafta' : `hafta ${data.weekChangePercent >= 0 ? '+' : ''}${Math.round(data.weekChangePercent)}%`} />
-          <Stat value={`%${Math.round(data.occupancyPercent)}`} label="dolu" last />
+        {/* Günün özeti: doluluk halkası ve 4 rakam */}
+        <View style={s.summary}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
+            <Ring percent={data.occupancyPercent} />
+            <View style={s.tiles}>
+              <Tile value={String(data.todayCount)} label="randevu" color={colors.green} />
+              <Tile value={money(data.expectedTodayRevenue)} label="beklenen" color={colors.brand2} />
+              <Tile value={money(data.todayRevenue)} label="bugün kazanılan" color={colors.ink} />
+              {closedNote ? (
+                <Tile value={closedNote.charAt(0).toLocaleUpperCase('tr') + closedNote.slice(1)} label={closedNote.startsWith('yarın') ? dayLongName(addDays(today, 1)) : 'kapalı gün'} color={colors.danger} small />
+              ) : (
+                <Tile value={String(data.freeSlotsToday)} label="boş yer" color={colors.ink} />
+              )}
+            </View>
+          </View>
         </View>
 
         <View style={s.body}>
@@ -166,8 +140,7 @@ export function TodayScreen() {
                   <FlowRow
                     a={a}
                     next={a.id === nextId}
-                    now={now}
-                    showStaff={isOwner}
+                      showStaff={isOwner}
                     last={i === items.length - 1}
                     onOpen={() => act.select(a)}
                     onApprove={() => flow.startApprove(a)}
@@ -206,16 +179,45 @@ export function TodayScreen() {
   );
 }
 
-function Stat({ value, label, last }: { value: string; label: string; last?: boolean }) {
+const TEAL = '#1F9E92';
+
+function dayLongName(iso: string): string {
+  const w = new Date(`${iso}T12:00:00`).toLocaleDateString('tr-TR', { weekday: 'long' });
+  return w.charAt(0).toLocaleUpperCase('tr') + w.slice(1);
+}
+
+/** Özet kartındaki tek rakam. */
+function Tile({ value, label, color, small }: { value: string; label: string; color: string; small?: boolean }) {
   const s = useStyles();
   return (
-    <View style={[s.stat, !last && s.statDivider]}>
-      <Text style={s.statValue} numberOfLines={1} adjustsFontSizeToFit>
+    <View style={s.tile}>
+      <Text style={[s.tileValue, { color }, small && { fontSize: 15, paddingTop: 4 }]} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>
-      <Text style={s.statLabel} numberOfLines={1}>
+      <Text style={s.tileLabel} numberOfLines={1}>
         {label}
       </Text>
+    </View>
+  );
+}
+
+/** Doluluk halkası: çember üstünde 40 çentik, dolu kısım turkuaz (ek kütüphane gerektirmez). */
+function Ring({ percent, size = 88 }: { percent: number; size?: number }) {
+  const { colors } = useTheme();
+  const n = 40;
+  const p = Math.max(0, Math.min(100, Math.round(percent)));
+  const filled = p > 0 ? Math.max(1, Math.round((p / 100) * n)) : 0;
+  return (
+    <View style={{ width: size, height: size }} accessibilityRole="image" accessibilityLabel={`Gün yüzde ${p} dolu`}>
+      {Array.from({ length: n }, (_, i) => (
+        <View key={i} style={{ position: 'absolute', top: 0, left: 0, width: size, height: size, alignItems: 'center', transform: [{ rotate: `${(i * 360) / n}deg` }] }}>
+          <View style={{ width: 4, height: 11, borderRadius: 2, backgroundColor: i < filled ? TEAL : colors.soft }} />
+        </View>
+      ))}
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 22, fontWeight: '800', color: colors.ink }}>%{p}</Text>
+        <Text style={{ fontSize: 10, fontWeight: '600', color: colors.muted }}>dolu</Text>
+      </View>
     </View>
   );
 }
@@ -239,7 +241,6 @@ function NowLine({ now }: { now: number }) {
 function FlowRow({
   a,
   next,
-  now,
   showStaff,
   last,
   onOpen,
@@ -248,7 +249,6 @@ function FlowRow({
 }: {
   a: Appointment;
   next: boolean;
-  now: number;
   showStaff: boolean;
   last: boolean;
   onOpen: () => void;
@@ -265,7 +265,7 @@ function FlowRow({
     ? a.status === 'NO_SHOW'
       ? 'Gelmedi'
       : 'Bitti'
-    : [`${a.durationMinutes} dk`, showStaff ? a.staffName : null, next ? `sıradaki, ${untilText(a.startTime, now)}` : null, a.customerRemindedAt ? 'hatırlatıldı ✓' : null].filter(Boolean).join(' · ');
+    : [`${hm(a.startTime)}–${hm(a.endTime)}`, showStaff ? a.staffName : null, a.customerRemindedAt ? 'hatırlatıldı ✓' : null].filter(Boolean).join(' · ');
 
   return (
     <Pressable
@@ -301,19 +301,26 @@ function FlowRow({
 }
 
 const useStyles = makeStyles((colors) => ({
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
   bizName: { fontSize: 20, fontWeight: '800', color: colors.ink, letterSpacing: -0.2 },
-  week: { flexDirection: 'row', paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: 2 },
-  day: { flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: radius.md, gap: 3, minHeight: 48, justifyContent: 'center' },
-  dayOn: { backgroundColor: colors.green },
-  dayName: { fontSize: 11, fontWeight: '600', color: colors.muted },
-  dayNum: { fontSize: 15, fontWeight: '700', color: colors.ink },
-  dayClosed: { fontSize: 9, fontWeight: '700', marginTop: -2 },
-  stats: { flexDirection: 'row', borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border, paddingVertical: spacing.md },
-  stat: { flex: 1, paddingHorizontal: spacing.md, gap: 1 },
-  statDivider: { borderRightWidth: 1, borderRightColor: colors.border },
-  statValue: { fontSize: 16, fontWeight: '800', color: colors.ink },
-  statLabel: { fontSize: 11, color: colors.muted },
+  summary: {
+    marginHorizontal: spacing.lg,
+    padding: spacing.lg,
+    gap: spacing.lg,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    shadowColor: '#0E1E33',
+    shadowOpacity: 0.08,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 4,
+  },
+  tiles: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.md },
+  tile: { width: '50%', gap: 1, paddingRight: spacing.sm },
+  tileValue: { fontSize: 20, fontWeight: '800' },
+  tileLabel: { fontSize: 11, color: colors.muted },
   body: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.sm },
   pendingLink: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 },
   pendingText: { fontSize: 14, fontWeight: '700' },
