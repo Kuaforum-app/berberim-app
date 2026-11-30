@@ -5,7 +5,7 @@ import { useSession } from '../context/SessionContext';
 import { confirm, notify } from '../core/dialog';
 import { addDays, todayIso } from '../core/format';
 import type { Appointment, AppointmentStatus } from '../models/types';
-import { openWhatsapp, rescheduleMessage, whatsappUrl } from '../core/whatsapp';
+import { openWhatsapp, proposalMessage, rescheduleMessage, whatsappUrl } from '../core/whatsapp';
 import * as panel from '../services/panelService';
 import { useAction } from './useAction';
 
@@ -57,18 +57,42 @@ export function useAppointmentActions() {
   const confirmMove = useCallback(async () => {
     if (!moving || !slot) return;
     const newStart = `${moveDate}T${slot.slice(0, 5)}:00`;
-    const ok = await run(() => panel.rescheduleAppointment(moving.id, newStart, moving.staffId), 'Taşınamadı');
-    if (ok) {
+    const updated = await run(() => panel.rescheduleAppointment(moving.id, newStart, moving.staffId), 'Taşınamadı');
+    if (updated) {
       const a = moving;
       setMoving(null);
+      setSelected((cur) => (cur && cur.id === updated.id ? updated : cur));
       bump();
       // Müşteriye otomatik mesaj yok (SMS kaldırıldı): yeni saati WhatsApp'tan hazır metinle bildir.
-      const text = rescheduleMessage(a.customerName, session?.businessName, newStart);
-      if (whatsappUrl(a.customerPhone, text) && (await confirm('Müşteriye haber ver', 'Yeni saat mesajı WhatsApp’ta hazır; sadece Gönder’e bas.', 'WhatsApp’ı aç'))) {
-        if (!(await openWhatsapp(a.customerPhone, text))) notify('WhatsApp açılamadı', 'Telefonda WhatsApp kurulu mu kontrol et.');
+      if (updated.proposedStartTime) {
+        // Öneri modu: müşteri onayı bekleniyor
+        const text = proposalMessage(a.customerName, session?.businessName, a.startTime, updated.proposedStartTime, updated.manageUrl ?? a.manageUrl);
+        if (whatsappUrl(a.customerPhone, text) && (await confirm('Müşteriye öneriyi gönder', 'Müşteri onaylayınca saat değişir. Mesaj WhatsApp’ta hazır; sadece Gönder’e bas.', 'WhatsApp’ı aç'))) {
+          if (!(await openWhatsapp(a.customerPhone, text))) notify('WhatsApp açılamadı', 'Telefonda WhatsApp kurulu mu kontrol et.');
+        }
+      } else {
+        // Doğrudan taşındı
+        const text = rescheduleMessage(a.customerName, session?.businessName, newStart);
+        if (whatsappUrl(a.customerPhone, text) && (await confirm('Müşteriye haber ver', 'Yeni saat mesajı WhatsApp’ta hazır; sadece Gönder’e bas.', 'WhatsApp’ı aç'))) {
+          if (!(await openWhatsapp(a.customerPhone, text))) notify('WhatsApp açılamadı', 'Telefonda WhatsApp kurulu mu kontrol et.');
+        }
       }
     }
   }, [moving, slot, moveDate, run, bump, session?.businessName]);
+
+  const cancelProposal = useCallback(async (a: Appointment) => {
+    const updated = await run(() => panel.cancelProposal(a.id), 'Öneri geri çekilemedi');
+    if (updated) {
+      setSelected(updated);
+      bump();
+    }
+  }, [run, bump]);
+
+  const resendProposal = useCallback(async (a: Appointment) => {
+    if (!a.proposedStartTime) return;
+    const text = proposalMessage(a.customerName, session?.businessName, a.startTime, a.proposedStartTime, a.manageUrl);
+    if (!(await openWhatsapp(a.customerPhone, text))) notify('WhatsApp açılamadı', 'Telefonda WhatsApp kurulu mu kontrol et.');
+  }, [session?.businessName]);
 
   return {
     busy,
@@ -90,5 +114,8 @@ export function useAppointmentActions() {
     startMove,
     cancelMove: () => setMoving(null),
     confirmMove,
+    cancelProposal,
+    resendProposal,
   };
 }
+

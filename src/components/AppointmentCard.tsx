@@ -102,6 +102,7 @@ export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, 
             {timeText}
             {showStaff && item.staffAssigned !== false ? ` · ${item.staffName}` : ''}
             {item.customerRemindedAt ? ' · hatırlatıldı ✓' : ''}
+            {item.proposedStartTime ? ` · öneri: ${hm(item.proposedStartTime)}` : ''}
           </Text>
           {pending ? (
             <Text style={[typography.caption, { color: colors.brand2, fontWeight: '600' }]} maxFontSizeMultiplier={MAX_FONT}>
@@ -203,3 +204,4 @@ const useStyles = makeStyles((colors) => ({
   actionsRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   rejectAsk: { color: colors.ink, fontWeight: '700' },
 }));
+

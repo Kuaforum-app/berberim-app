@@ -77,6 +77,14 @@ export interface Appointment {
   staffAssigned: boolean;
   /** İşletme müşteriye WhatsApp'tan hatırlattığında dolar (POST /reminded); yoksa null. */
   customerRemindedAt?: string | null;
+  /** Müşteriye gönderilen saat önerisi (onaylı ve telefonlu randevularda PATCH /reschedule ile set edilir). */
+  proposedStartTime?: string | null;
+  proposedEndTime?: string | null;
+  proposedStaffId?: number | null;
+  proposedStaffName?: string | null;
+  proposalExpiresAt?: string | null;
+  /** Müşterinin /r/ yönetim linki (sunucu isteğe bağlı gönderir). */
+  manageUrl?: string | null;
 }
 
 /** İşletmeye giden bildirimin kaydı (GET /api/panel/notifications, 90 gün tutulur). */
@@ -418,3 +426,4 @@ export interface Stats {
   /** Yoğun günler: her zaman 7 öğe, 1 = Pazartesi … 7 = Pazar (eski sunucuda yok). */
   weekdays?: { dayOfWeek: number; count: number }[];
 }
+

@@ -4,7 +4,7 @@ import { Linking, ScrollView, Text, View } from 'react-native';
 import { useSession } from '../context/SessionContext';
 import { useTheme } from '../context/ThemeContext';
 import { notify } from '../core/dialog';
-import { dayNumber, dayShort, hm, todayIso } from '../core/format';
+import { dayNumber, dayShort, hm, relativeDay, todayIso } from '../core/format';
 import { openWhatsapp, reminderMessage } from '../core/whatsapp';
 import * as panel from '../services/panelService';
 import type { useAppointmentActions } from '../viewmodels/useAppointmentActions';
@@ -15,7 +15,7 @@ import { Button, Chip, Sheet } from './ui';
  * İşlemler: ara, WhatsApp'tan hatırlat, tamamlandı, gelmedi, başka saate taşı, iptal.
  */
 export function AppointmentActionSheets({ act }: { act: ReturnType<typeof useAppointmentActions> }) {
-  const { typography } = useTheme();
+  const { typography, colors } = useTheme();
   const { session } = useSession();
   const a = act.selected;
   const open = a && (a.status === 'CONFIRMED' || a.status === 'PENDING');
@@ -40,6 +40,12 @@ export function AppointmentActionSheets({ act }: { act: ReturnType<typeof useApp
             <Text style={typography.caption}>
               {hm(a.startTime)} – {hm(a.endTime)} · {a.services.map((x) => x.name).join(', ')}
             </Text>
+            {a.proposedStartTime ? (
+              <Text style={[typography.caption, { color: colors.brand2, fontWeight: '600', fontSize: 13 }]}>
+                Yeni saat önerildi: {relativeDay(a.proposedStartTime.slice(0, 10))} {hm(a.proposedStartTime)}
+                {a.proposedStaffName && a.proposedStaffId !== a.staffId ? ` · ${a.proposedStaffName}` : ''} · müşteri yanıtı bekleniyor
+              </Text>
+            ) : null}
             {a.customerPhone ? (
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <Button label="Ara" icon="call-outline" variant="secondary" small onPress={() => void Linking.openURL(`tel:${a.customerPhone}`)} style={{ flex: 1 }} />
@@ -58,6 +64,11 @@ export function AppointmentActionSheets({ act }: { act: ReturnType<typeof useApp
                 ) : null}
                 {a.staffAssigned === false ? (
                   <Text style={typography.caption}>Müşteri personel seçmedi; taşımak için önce istekler ekranında onaylarken personel seç.</Text>
+                ) : a.proposedStartTime ? (
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <Button label="Öneriyi tekrar gönder" icon="logo-whatsapp" variant="secondary" small onPress={() => act.resendProposal(a)} disabled={act.busy} style={{ flex: 1 }} />
+                    <Button label="Öneriyi geri çek" variant="ghost" small onPress={() => act.cancelProposal(a)} disabled={act.busy} style={{ flex: 1 }} />
+                  </View>
                 ) : (
                   <Button label="Saati değiştir" variant="secondary" icon="swap-horizontal" onPress={() => act.startMove(a)} disabled={act.busy} />
                 )}
@@ -74,7 +85,16 @@ export function AppointmentActionSheets({ act }: { act: ReturnType<typeof useApp
         visible={!!act.moving}
         title="Saati değiştir"
         onClose={act.cancelMove}
-        footer={<Button label="Taşı" onPress={act.confirmMove} disabled={!act.slot} loading={act.busy} />}
+        footer={
+          <>
+            <Text style={[typography.caption, { color: act.moving?.status === 'CONFIRMED' && act.moving?.customerPhone ? colors.brand2 : colors.muted }]}>
+              {act.moving?.status === 'CONFIRMED' && act.moving?.customerPhone
+                ? 'Müşteri onaylayınca saat değişir; o zamana kadar iki saat de tutulur.'
+                : 'Saat hemen değişir.'}
+            </Text>
+            <Button label={act.moving?.status === 'CONFIRMED' && act.moving?.customerPhone ? 'Müşteriye öner' : 'Taşı'} onPress={act.confirmMove} disabled={!act.slot} loading={act.busy} />
+          </>
+        }
       >
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           {act.moveDays.map((d) => (
@@ -96,3 +116,4 @@ export function AppointmentActionSheets({ act }: { act: ReturnType<typeof useApp
     </>
   );
 }
+

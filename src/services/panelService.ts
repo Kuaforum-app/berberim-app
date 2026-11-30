@@ -41,6 +41,9 @@ export const setAppointmentStatus = (id: number, status: AppointmentStatus): Pro
 export const rescheduleAppointment = (id: number, startTime: string, staffId?: number | null): Promise<Appointment> =>
   request('PATCH', `/api/panel/appointments/${id}/reschedule`, { body: { startTime, staffId: staffId ?? null } });
 
+/** Müşteriye gönderilen saat önerisini geri çeker. */
+export const cancelProposal = (id: number): Promise<Appointment> => request('DELETE', `/api/panel/appointments/${id}/proposal`);
+
 /** Manuel ekleme / taşıma ekranı için o günün boş saatleri ("HH:mm:ss"). */
 /** Müşteriye WhatsApp'tan hatırlatıldı olarak işaretle (yalnız onaylı randevu). */
 export const markReminded = (id: number): Promise<Appointment> => request('POST', `/api/panel/appointments/${id}/reminded`);
@@ -106,3 +109,4 @@ export const getNotifications = (date?: string): Promise<PanelNotification[]> =>
 export function getStats(from: string, staffId: number | null): Promise<Stats> {
   return request<Stats>('GET', `/api/panel/stats?from=${from}${staffId != null ? `&staffId=${staffId}` : ''}`);
 }
+

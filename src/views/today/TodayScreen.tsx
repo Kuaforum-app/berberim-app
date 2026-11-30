@@ -320,7 +320,7 @@ function FlowRow({
     ? a.status === 'NO_SHOW'
       ? 'Gelmedi'
       : 'Bitti'
-    : [`${hm(a.startTime)}–${hm(a.endTime)}`, showStaff ? a.staffName : null, a.totalPrice > 0 ? money(a.totalPrice) : null, a.customerRemindedAt ? 'hatırlatıldı ✓' : null]
+    : [`${hm(a.startTime)}–${hm(a.endTime)}`, showStaff ? a.staffName : null, a.totalPrice > 0 ? money(a.totalPrice) : null, a.customerRemindedAt ? 'hatırlatıldı ✓' : null, a.proposedStartTime ? `öneri ${hm(a.proposedStartTime)}` : null]
         .filter(Boolean)
         .join(' · ');
 

@@ -59,3 +59,15 @@ export function rebookMessage(customerName: string, businessName: string | null 
   const yer = businessName?.trim() ? `${businessName.trim()} olarak ` : '';
   return `Merhaba ${ad}, ${yer}${dayLong(startTime.slice(0, 10))} ${hm(startTime)} için isteğini maalesef karşılayamıyoruz${reason ? ` (${reason})` : ''}. Sana uygun başka bir saati buradan seçebilirsin: ${url}`;
 }
+
+/** Saat önerisi için müşteriye gidecek mesaj; link varsa kabul/ret linki eklenir. */
+export function proposalMessage(customerName: string, businessName: string | null | undefined, oldStart: string, newStart: string, url: string | null | undefined): string {
+  const ad = customerName.trim().split(/\s+/)[0] || '';
+  const yer = businessName?.trim() ? ` ${businessName.trim()}` : '';
+  const base = `Merhaba ${ad},${yer} randevunu ${dayLong(oldStart.slice(0, 10))} ${hm(oldStart)} yerine ${dayLong(newStart.slice(0, 10))} ${hm(newStart)} saatine almak istiyoruz.`;
+  if (url) {
+    return `${base} Uygunsa buradan onayla, uymuyorsa eski saatte kalabilirsin: ${url}`;
+  }
+  return `${base} Uygun mu? Yanıtını bekliyoruz.`;
+}
+
