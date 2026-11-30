@@ -181,7 +181,12 @@ function ServiceRow({ s, onPress, sub, saving }: { s: Service; onPress: () => vo
           <Text style={typography.caption}>{meta || 'Süre belirtilmedi'}</Text>
         </View>
         <View style={{ alignItems: 'flex-end', gap: 2 }}>
-          <Text style={{ fontSize: 14, fontWeight: '800', color: colors.ink }}>{money(s.price)}</Text>
+          {s.price > 0 ? (
+            <Text style={{ fontSize: 14, fontWeight: '800', color: colors.ink }}>{money(s.price)}</Text>
+          ) : (
+            // Müşteri sitesinde "Fiyat sorunuz" görünür; sahibe girmesi hatırlatılır.
+            <Text style={[typography.caption, { color: colors.warning, fontWeight: '700' }]}>Fiyat girilmemiş</Text>
+          )}
           {saving && saving > 0 ? <Text style={[typography.caption, { color: colors.green, fontWeight: '700' }]}>{money(saving)} avantajlı</Text> : null}
         </View>
       </View>

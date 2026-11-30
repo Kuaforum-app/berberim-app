@@ -10,11 +10,15 @@ import { useSetup, useSetupHidden } from '../viewmodels/useSetup';
 import { FadeIn, ProgressBar } from './FadeIn';
 import { Gradient } from './Gradient';
 
-/** "Bugün" ekranında: kurulum bitene kadar sahibe kalan adımları hatırlatır. */
+/**
+ * "Bugün" ekranında: kurulum bitene kadar sahibe kalan adımları hatırlatır. Sunucu kurulumu bitmiş
+ * sayıyorsa (adres + aktif hizmet; hesaba ait, cihazdan bağımsız) hiç görünmez; telefon değişse ya da
+ * uygulama yeniden kurulsa da geri gelmez. Logo ve fotoğraf eksikleri Profil'den tamamlanır.
+ */
 export function SetupCard() {
-  const { isOwner } = useSession();
+  const { isOwner, session } = useSession();
   const { hidden, hide } = useSetupHidden();
-  if (!isOwner || hidden !== false) return null;
+  if (!isOwner || session?.setupCompleted === true || hidden !== false) return null;
   return <SetupCardInner onHide={hide} />;
 }
 

@@ -98,8 +98,8 @@ export function QrScreen() {
 function WhatsappWelcome({ name, url }: { name: string; url: string }) {
   const { colors, typography } = useTheme();
   const s = useStyles();
-  // İşletme adına ek getirilmez ("jador'na" gibi yanlış çekim olmasın).
-  const welcome = `Merhaba, hoş geldiniz 👋 Randevunuzu buradan saniyeler içinde alabilirsiniz: ${url}\n${name}`;
+  // İşletme adı ekle çekimlenmez ("jador'na" olmasın): ayrı başlık satırı. Link kendi satırında, bölünmesin.
+  const welcome = `${name} 👋\nMerhaba, hoş geldiniz! Randevunuzu buradan saniyeler içinde alabilirsiniz:\n${url}`;
   const quick = `Randevu için buraya dokunun, uygun saati seçin: ${url}`;
   const copy = async (text: string, what: string) => {
     await Clipboard.setStringAsync(text);

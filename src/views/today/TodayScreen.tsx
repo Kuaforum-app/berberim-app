@@ -100,10 +100,10 @@ export function TodayScreen() {
             <Ring percent={data.occupancyPercent} />
             <View style={s.tiles}>
               <Tile value={String(data.todayCount)} label="randevu" color={colors.green} />
-              <Tile value={money(data.expectedTodayRevenue)} label="beklenen" color={colors.brand2} />
+              <Tile value={money(data.expectedTodayRevenue)} label="beklenen" color={colors.green} />
               <Tile value={money(data.todayRevenue)} label="bugün kazanılan" color={colors.ink} />
               {closedNote ? (
-                <Tile value={closedNote.charAt(0).toLocaleUpperCase('tr') + closedNote.slice(1)} label={closedNote.startsWith('yarın') ? dayLongName(addDays(today, 1)) : 'kapalı gün'} color={colors.danger} small />
+                <Tile value={closedNote.charAt(0).toLocaleUpperCase('tr') + closedNote.slice(1)} label={closedNote.startsWith('yarın') ? dayLongName(addDays(today, 1)) : 'kapalı gün'} color={colors.muted} small />
               ) : (
                 <Tile value={String(data.freeSlotsToday)} label="boş yer" color={colors.ink} />
               )}

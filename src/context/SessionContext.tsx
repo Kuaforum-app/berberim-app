@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 
-import { setAuthToken, setRefreshToken, setTokensRefreshedHandler, setUnauthorizedHandler } from '../core/api/client';
+import { setAuthToken, setRefreshToken, setTokensRefreshedHandler, setUnauthorizedHandler, syncSession } from '../core/api/client';
 import { forgetAccount, listAccounts, rememberAccount } from '../core/storage/accountStorage';
 import { clearSession, readSession, saveSession } from '../core/storage/sessionStorage';
 import type { AuthResponse, JoinPayload, RegisterBusinessPayload, Session } from '../models/types';
@@ -101,10 +102,15 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       })();
     });
     // Erişim jetonu kendiliğinden yenilendiğinde yeni jetonları cihaza yaz
-    setTokensRefreshedHandler((accessToken, newRefresh) => {
+    setTokensRefreshedHandler((accessToken, newRefresh, fresh) => {
       const s = current.current;
       if (!s) return;
-      const next: Session = { ...s, token: accessToken, refreshToken: newRefresh ?? s.refreshToken };
+      // Yenileme sürerken hesap değiştirildiyse eski hesabın cevabı yeni oturuma yazılmaz
+      if (fresh && (fresh.staffId !== s.staffId || fresh.businessId !== s.businessId)) return;
+      // Yenileme cevabı girişle aynıdır: abonelik, deneme, kurulum vb. sunucudan güncellenir
+      const next: Session = fresh
+        ? { ...s, ...toSession(fresh), token: accessToken, refreshToken: newRefresh ?? s.refreshToken }
+        : { ...s, token: accessToken, refreshToken: newRefresh ?? s.refreshToken };
       current.current = next;
       setSession(next);
       void saveSession(JSON.stringify(next)).then(() => rememberAccount(next));
@@ -129,6 +135,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
             setSession(s);
             await rememberAccount(s);
             await refreshAccounts();
+            void syncSession();
           }
         } catch {
           await clearSession();
@@ -141,6 +148,20 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       setTokensRefreshedHandler(null);
     };
   }, [apply, refreshAccounts]);
+
+  // Uygulama öne gelince oturumu sunucuyla eşitle (en fazla 5 dakikada bir)
+  const lastSync = useRef(0);
+  useEffect(() => {
+    const last = lastSync;
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st !== 'active' || !current.current) return;
+      const now = Date.now();
+      if (now - last.current < 5 * 60 * 1000) return;
+      last.current = now;
+      void syncSession();
+    });
+    return () => sub.remove();
+  }, []);
 
   const signIn = useCallback(
     async (email: string, password: string) => {

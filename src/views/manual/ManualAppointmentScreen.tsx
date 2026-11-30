@@ -2,7 +2,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import { Button, Card, Chip, DurationStepper, Field, Screen } from '../../components/ui';
+import { Button, Chip, DurationStepper, Field, Screen, SectionTitle } from '../../components/ui';
 import { PhoneField } from '../../components/PhoneField';
 import { dayNumber, dayShort, hm, money, phoneText, relativeDay } from '../../core/format';
 import { radius, spacing } from '../../core/theme';
@@ -87,7 +87,7 @@ export function ManualAppointmentScreen() {
                 {reasonText ? (
                   <Text style={[s.dayReason, on && { color: colors.onBrand }]} numberOfLines={1}>{reasonText}</Text>
                 ) : (
-                  <View style={{ height: 12 }} />
+                  <View style={{ height: 11 }} />
                 )}
               </Pressable>
             );
@@ -142,14 +142,20 @@ export function ManualAppointmentScreen() {
         <Section title="Müşteri (isteğe bağlı)">
           <Field label="Ad soyad" value={vm.name} onChangeText={vm.setName} placeholder="Müşterinin adı" autoCapitalize="words" />
           {vm.suggestions.length > 0 ? (
-            <View style={{ gap: 6 }}>
+            <View style={{ gap: 0 }}>
               {vm.suggestions.map((c) => (
-                <Card key={c.phone + c.name} onPress={() => vm.pickCustomer(c)} style={{ padding: spacing.md }}>
+                <Pressable
+                  key={c.phone + c.name}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${c.name}, ${c.visitCount} ziyaret`}
+                  onPress={() => vm.pickCustomer(c)}
+                  style={({ pressed }) => [s.suggestion, pressed && { backgroundColor: colors.neutralSoft }]}
+                >
                   <Text style={typography.subtitle}>{c.name}</Text>
                   <Text style={typography.caption}>
                     {phoneText(c.phone)} · {c.visitCount} ziyaret
                   </Text>
-                </Card>
+                </Pressable>
               ))}
             </View>
           ) : null}
@@ -166,22 +172,22 @@ export function ManualAppointmentScreen() {
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  const { typography } = useTheme();
   return (
     <View style={{ gap: spacing.sm }}>
-      <Text style={typography.heading}>{title}</Text>
+      <SectionTitle title={title} />
       {children}
     </View>
   );
 }
 
 const useStyles = makeStyles((colors) => ({
-  // Gun secimi: kendi zemini ve cercevesi olan bir serit. Saatler duz cip; ikisi karismasin.
-  stripWrap: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
-  strip: { gap: 6, padding: spacing.sm },
-  day: { width: 52, alignItems: 'center', paddingVertical: 8, borderRadius: radius.md, gap: 2, borderWidth: 1, borderColor: colors.border },
-  dayOn: { backgroundColor: colors.green, borderColor: colors.green },
-  dayName: { fontSize: 12, fontWeight: '700', color: colors.muted },
-  dayNum: { fontSize: 20, fontWeight: '800', color: colors.ink },
-  dayReason: { fontSize: 10, fontWeight: '700', color: colors.muted },
+  // Gun secimi: takvim ekranindaki seridin aynisi. Ince alt cizgi, kutu yok.
+  stripWrap: { borderBottomWidth: 1, borderBottomColor: colors.border },
+  strip: { gap: 2, paddingVertical: spacing.sm },
+  day: { width: 46, minHeight: 48, paddingVertical: 6, borderRadius: radius.md, gap: 3, alignItems: 'center', justifyContent: 'center' },
+  dayOn: { backgroundColor: colors.green },
+  dayName: { fontSize: 11, fontWeight: '600', color: colors.muted },
+  dayNum: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  dayReason: { fontSize: 9, fontWeight: '700', color: colors.muted },
+  suggestion: { paddingVertical: spacing.sm + 2, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 2 },
 }));

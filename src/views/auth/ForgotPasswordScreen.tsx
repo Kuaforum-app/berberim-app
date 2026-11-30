@@ -51,14 +51,38 @@ export function ForgotPasswordScreen() {
         ) : vm.step === 'code' ? (
           <>
             {vm.info ? <Note icon="mail-outline" text={vm.info} /> : null}
-            <Field label="Kod" value={vm.code} onChangeText={vm.setCode} placeholder="••••••" keyboardType="number-pad" maxLength={6} style={s.code} />
-            <PasswordField label="Yeni şifre" value={vm.password} onChangeText={vm.setPassword} onSubmitEditing={vm.reset} />
-            <Text style={typography.caption}>Şifre değişince diğer cihazlardaki oturumlar kapanır.</Text>
-            <Button label="Şifreyi değiştir" onPress={vm.reset} loading={vm.busy} />
+            <Field label="Kod" value={vm.code} onChangeText={vm.setCode} placeholder="••••••" keyboardType="number-pad" maxLength={6} style={s.code} onSubmitEditing={vm.verifyCode} />
+            <Button label="Devam" onPress={vm.verifyCode} loading={vm.busy} />
             <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-              <Button label="Tekrar gönder" variant="secondary" small style={{ flex: 1 }} onPress={vm.resend} disabled={vm.busy} />
+              <Button
+                label={vm.resendLeft > 0 ? `Tekrar gönder (${Math.floor(vm.resendLeft / 60)}:${String(vm.resendLeft % 60).padStart(2, '0')})` : 'Tekrar gönder'}
+                variant="secondary"
+                small
+                style={{ flex: 1 }}
+                onPress={vm.resend}
+                disabled={vm.busy || vm.resendLeft > 0}
+              />
               <Button label="E-postayı değiştir" variant="ghost" small style={{ flex: 1 }} onPress={vm.back} disabled={vm.busy} />
             </View>
+          </>
+        ) : vm.step === 'password' ? (
+          <>
+            <Text style={[typography.body, { color: colors.muted }]}>Kod doğrulandı. Yeni şifreni belirle.</Text>
+            <PasswordField label="Yeni şifre" value={vm.password} onChangeText={vm.setPassword} onSubmitEditing={vm.reset} />
+            <PasswordField
+              label="Yeni şifre (tekrar)"
+              value={vm.passwordAgain}
+              onChangeText={vm.setPasswordAgain}
+              onSubmitEditing={vm.reset}
+              strength={false}
+              error={vm.passwordAgain.length > 0 && vm.passwordAgain !== vm.password ? 'Şifreler aynı değil.' : undefined}
+            />
+            {vm.passwordAgain.length > 0 && vm.passwordAgain === vm.password ? (
+              <Text style={[typography.caption, { color: colors.greenDark }]}>Şifreler eşleşiyor ✓</Text>
+            ) : null}
+            <Text style={typography.caption}>Şifre değişince diğer cihazlardaki oturumlar kapanır.</Text>
+            <Button label="Şifreyi değiştir" onPress={vm.reset} loading={vm.busy} />
+            <Button label="Koda dön" variant="ghost" small style={{ alignSelf: 'flex-start' }} onPress={vm.backToCode} disabled={vm.busy} />
           </>
         ) : (
           <>

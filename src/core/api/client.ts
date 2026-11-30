@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '../config';
+import type { AuthResponse } from '../../models/types';
 
 /**
  * API istemcisi — tüm HTTP isteklerinin tek geçiş noktası.
@@ -42,7 +43,7 @@ let authToken: string | null = null;
 let refreshToken: string | null = null;
 let unauthorizedHandler: (() => void) | null = null;
 /** Jeton yenilendiğinde çağrılır: oturum sahibi yeni jetonları cihaza yazsın. */
-let tokensRefreshedHandler: ((accessToken: string, refreshToken: string | null) => void) | null = null;
+let tokensRefreshedHandler: ((accessToken: string, refreshToken: string | null, fresh?: AuthResponse) => void) | null = null;
 
 /** Refresh token yenileme sırasında birden fazla istek gelirse tek istek atıp diğerlerini bekletir (single-flight). */
 let refreshPromise: Promise<string> | null = null;
@@ -61,7 +62,7 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
 
 /** Oturum sahibi, yenilenen jetonları kalıcı hâle getirmek için buraya kanca takar. */
 export function setTokensRefreshedHandler(
-  handler: ((accessToken: string, refreshToken: string | null) => void) | null,
+  handler: ((accessToken: string, refreshToken: string | null, fresh?: AuthResponse) => void) | null,
 ): void {
   tokensRefreshedHandler = handler;
 }
@@ -111,7 +112,7 @@ async function doRefresh(): Promise<string> {
     setAuthToken(obj.accessToken);
     if (obj.refreshToken) setRefreshToken(obj.refreshToken);
     // Oturum sahibi yeni jetonları cihaza yazsın (uygulama yeniden açıldığında taze jeton kullanılsın)
-    tokensRefreshedHandler?.(obj.accessToken, obj.refreshToken ?? refreshToken);
+    tokensRefreshedHandler?.(obj.accessToken, obj.refreshToken ?? refreshToken, data as AuthResponse);
     return obj.accessToken;
   } finally {
     clearTimeout(timer);
@@ -123,6 +124,16 @@ async function getValidAccessToken(): Promise<string> {
   if (refreshPromise) return refreshPromise;
   refreshPromise = doRefresh().finally(() => { refreshPromise = null; });
   return refreshPromise;
+}
+
+/** Uygulama açılınca / öne gelince oturumu sunucuyla eşitler (abonelik, deneme, kurulum; sunucuda son görülme). Hata olursa sessiz: sıradaki gerçek istek 401’i zaten işler. */
+export async function syncSession(): Promise<void> {
+  if (!refreshToken) return;
+  try {
+    await getValidAccessToken();
+  } catch {
+    /* sessiz */
+  }
 }
 
 export async function request<T>(method: Method, path: string, options: RequestOptions = {}): Promise<T> {

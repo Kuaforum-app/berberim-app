@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { Button, Card, Chip, Field, Sheet } from '../../components/ui';
+import { Button, Chip, Field, Sheet, SectionTitle } from '../../components/ui';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { dayLong, dayNumber, dayShort } from '../../core/format';
 import { spacing } from '../../core/theme';
@@ -40,18 +40,18 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
       >
         <View style={s.successContainer}>
           <View style={s.successCircle}>
-            <Ionicons name="checkmark" size={36} color={colors.onBrand} />
+            <Ionicons name="checkmark" size={28} color={colors.onBrand} />
           </View>
-          <Text style={[typography.title, s.successTitle, { color: colors.ink }]}>Saatler kapatıldı</Text>
-          <Card style={s.successCard}>
+          <Text style={[s.successTitle, { color: colors.ink }]}>Saatler kapatıldı</Text>
+          <View style={s.successCard}>
             <Text style={[typography.body, { color: colors.muted }]}>{dayLong(vm.sonuc.date)}</Text>
-            <Text style={[typography.display, s.successTime, { color: colors.ink }]}>
+            <Text style={[s.successTime, { color: colors.ink }]}>
               {vm.sonuc.from} - {vm.sonuc.to}
             </Text>
             <Text style={[typography.caption, s.successDesc, { color: colors.muted }]}>
               Bu aralık randevuya kapatıldı. Müşterilerin bu saatleri seçemez.
             </Text>
-          </Card>
+          </View>
         </View>
       </Sheet>
     );
@@ -114,7 +114,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
       {/* Personel seçimi - sadece sahip ve 1. adımda */}
       {vm.isOwner && vm.staff.length > 1 && vm.step === 'gun' && (
         <View style={s.section}>
-          <Text style={typography.heading}>Kimin için?</Text>
+          <SectionTitle title="Kimin için?" />
           <View style={s.chipRow}>
             <Chip
               label="Tüm işletme"
@@ -136,7 +136,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
       {/* 1. ADIM: Hangi gün? */}
       {vm.step === 'gun' && (
         <View style={s.section}>
-          <Text style={typography.heading}>Hangi gün?</Text>
+          <SectionTitle title="Hangi gün?" />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.dayScrollContent}>
             {vm.days.map((d) => (
               <Chip
@@ -156,7 +156,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
       {/* 2. ADIM: Saat kaçta başlasın? */}
       {vm.step === 'saat' && (
         <View style={s.section}>
-          <Text style={typography.heading}>Saat kaçta başlasın?</Text>
+          <SectionTitle title="Saat kaçta başlasın?" />
           <Text style={[typography.caption, { color: colors.muted, marginBottom: spacing.sm }]}>
             {dayLong(vm.date)}
           </Text>
@@ -180,7 +180,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
       {/* 3. ADIM: Ne kadar sürecek? */}
       {vm.step === 'sure' && (
         <View style={s.section}>
-          <Text style={typography.heading}>Kaç saat meşgulsün?</Text>
+          <SectionTitle title="Kaç saat meşgulsün?" />
           <View style={s.chipRow}>
             {SURELER.map((opt) => (
               <Chip
@@ -194,7 +194,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
 
           {vm.bitisler.length > 0 && (
             <>
-              <Text style={typography.heading}>Ya da kaça kadar?</Text>
+              <SectionTitle title="Ya da kaça kadar?" />
               <View style={s.chipRow}>
                 {vm.bitisler.map((t) => (
                   <Chip
@@ -209,12 +209,12 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
           )}
 
           {/* Özet kartı */}
-          <Card style={s.summaryCard}>
+          <View style={s.summary}>
             <Text style={[typography.body, { color: colors.muted }]}>{dayLong(vm.date)}</Text>
-            <Text style={[typography.display, s.summaryTime, { color: colors.ink }]}>
+            <Text style={[s.summaryTime, { color: colors.ink }]}>
               {vm.from} - {vm.to}
             </Text>
-          </Card>
+          </View>
 
           <Field
             label="Neden (isteğe bağlı)"
@@ -228,7 +228,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
   );
 }
 
-const useStyles = makeStyles((colors, { shadow }) => ({
+const useStyles = makeStyles((colors) => ({
   stepIndicator: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -240,9 +240,9 @@ const useStyles = makeStyles((colors, { shadow }) => ({
     gap: 6,
   },
   stepDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   stepDotDone: {
     backgroundColor: colors.green,
@@ -265,12 +265,17 @@ const useStyles = makeStyles((colors, { shadow }) => ({
     gap: 8,
     paddingBottom: spacing.xs,
   },
-  summaryCard: {
-    padding: spacing.lg,
+  summary: {
+    paddingVertical: spacing.md,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.border,
     alignItems: 'center',
     gap: spacing.xs,
   },
   summaryTime: {
+    fontSize: 26,
+    fontWeight: '800',
     letterSpacing: -0.5,
   },
   footerButton: {
@@ -285,20 +290,20 @@ const useStyles = makeStyles((colors, { shadow }) => ({
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.lg,
-    gap: spacing.xl,
+    gap: spacing.lg,
   },
   successCircle: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     backgroundColor: colors.green,
     alignItems: 'center',
     justifyContent: 'center',
-    ...shadow,
   },
   successTitle: {
     textAlign: 'center',
-    fontWeight: '700',
+    fontSize: 20,
+    fontWeight: '800',
   },
   successCard: {
     width: '100%',
@@ -308,6 +313,9 @@ const useStyles = makeStyles((colors, { shadow }) => ({
   },
   successTime: {
     textAlign: 'center',
+    fontSize: 26,
+    fontWeight: '800',
+    letterSpacing: -0.5,
   },
   successDesc: {
     textAlign: 'center',

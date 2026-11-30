@@ -25,6 +25,11 @@ export function forgotPassword(email: string): Promise<void> {
   return request('POST', '/api/auth/forgot-password', { auth: false, body: { email: email.trim() } });
 }
 
+/** Şifremi unuttum 2. adım: kodu harcamadan doğrular (204 doğru, 400 hatalı / süresi dolmuş). */
+export function verifyResetCode(email: string, code: string): Promise<void> {
+  return request('POST', '/api/auth/verify-reset-code', { auth: false, body: { email: email.trim(), code: code.trim() } });
+}
+
 export function resetPassword(email: string, code: string, newPassword: string): Promise<void> {
   return request('POST', '/api/auth/reset-password', { auth: false, body: { email: email.trim(), code: code.trim(), newPassword } });
 }
