@@ -24,6 +24,8 @@ export interface AuthResponse {
   businessPublished: boolean | null;
   /** Kurulum sihirbazı tamamlandı mı (sunucuda tutulur; eski sunucu bu alanı göndermez). */
   setupCompleted?: boolean | null;
+  /** Sahip "profil tamamlama" satırını kapattı mı (hesapta tutulur; eski sunucu göndermez). */
+  profileHintDismissed?: boolean | null;
 }
 
 /** Cihazda saklanan oturum (sadece OWNER ve STAFF mobil uygulamayı kullanır). */
@@ -43,6 +45,8 @@ export interface Session {
   businessPublished: boolean;
   /** Kurulum sihirbazı tamamlandı mı. null: sunucu bildirmedi. */
   setupCompleted: boolean | null;
+  /** Profil tamamlama satırı kapatıldı mı. null: sunucu bildirmedi. */
+  profileHintDismissed: boolean | null;
 }
 
 export interface ServiceBrief {

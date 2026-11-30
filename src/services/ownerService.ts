@@ -24,6 +24,9 @@ export async function addBusinessMedia(files: PickedFile[]): Promise<Business> {
 }
 export const removeBusinessMedia = (url: string): Promise<Business> => request('DELETE', `/api/owner/business/media?url=${encodeURIComponent(url)}`);
 
+/** Bugün'deki profil tamamlama satırını hesapta kapatır (tekrar çağrı zararsız). */
+export const dismissProfileHint = (): Promise<void> => request('POST', '/api/owner/profile-hint/dismiss');
+
 export const getOwnerDashboard = (date?: string): Promise<Dashboard> => request('GET', `/api/owner/dashboard${date ? `?date=${date}` : ''}`);
 
 export const getAllServices = (): Promise<Service[]> => request('GET', '/api/owner/services');

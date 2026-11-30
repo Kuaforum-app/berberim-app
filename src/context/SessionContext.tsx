@@ -53,6 +53,7 @@ function toSession(r: AuthResponse): Session {
     emailVerified: r.emailVerified,
     businessPublished: r.businessPublished ?? true,
     setupCompleted: r.setupCompleted ?? null,
+    profileHintDismissed: r.profileHintDismissed ?? null,
   };
 }
 
@@ -109,7 +110,14 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       if (fresh && (fresh.staffId !== s.staffId || fresh.businessId !== s.businessId)) return;
       // Yenileme cevabı girişle aynıdır: abonelik, deneme, kurulum vb. sunucudan güncellenir
       const next: Session = fresh
-        ? { ...s, ...toSession(fresh), token: accessToken, refreshToken: newRefresh ?? s.refreshToken }
+        ? {
+            ...s,
+            ...toSession(fresh),
+            token: accessToken,
+            refreshToken: newRefresh ?? s.refreshToken,
+            // Eski sunucu alanı göndermezse telefonda kapatılmış satır geri gelmesin
+            profileHintDismissed: fresh.profileHintDismissed ?? s.profileHintDismissed,
+          }
         : { ...s, token: accessToken, refreshToken: newRefresh ?? s.refreshToken };
       current.current = next;
       setSession(next);
@@ -128,6 +136,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
               businessPublished: stored.businessPublished ?? true, 
               refreshToken: stored.refreshToken ?? '',
               setupCompleted: stored.setupCompleted ?? null,
+              profileHintDismissed: stored.profileHintDismissed ?? null,
             };
             current.current = s;
             setAuthToken(s.token);

@@ -18,6 +18,7 @@ import { BlockTimeSheet } from '../../views/manual/BlockTimeScreen';
 import { useAppointmentActions } from '../../viewmodels/useAppointmentActions';
 import { useApprovalFlow } from '../../viewmodels/useApprovalFlow';
 import { useEarlyClose } from '../../viewmodels/useEarlyClose';
+import { useProfileHint } from '../../viewmodels/useProfileHint';
 import { useToday } from '../../viewmodels/useToday';
 
 /** Dakikada bir yenilenen "şu an" (akıştaki saat çizgisi ve "x dk sonra" için). */
@@ -46,10 +47,17 @@ export function TodayScreen() {
   const flow = useApprovalFlow();
   const act = useAppointmentActions();
   const early = useEarlyClose(() => void silentReload());
+  const hint = useProfileHint();
   const [blockOpen, setBlockOpen] = useState(false);
   const now = useNow();
 
-  useFocusEffect(useCallback(() => void silentReload(), [silentReload]));
+  const hintReload = hint.silentReload;
+  useFocusEffect(
+    useCallback(() => {
+      void silentReload();
+      void hintReload();
+    }, [silentReload, hintReload]),
+  );
 
   if (loading && !data) return <Loading />;
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
@@ -128,6 +136,32 @@ export function TodayScreen() {
           ) : null}
 
           <SetupCard />
+
+          {hint.visible ? (
+            <View style={s.hintRow}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Profilin yüzde ${hint.percent} hazır, eksik: ${hint.gaps.map((g) => g.label).join(', ')}`}
+                accessibilityHint="İşletme profilini açar"
+                onPress={() => nav.navigate('Preview')}
+                style={s.hintMain}
+              >
+                <Ionicons name="sparkles-outline" size={16} color={colors.green} />
+                <View style={{ flex: 1 }}>
+                  <Text style={s.hintTitle} numberOfLines={1}>
+                    Profilin %{hint.percent} hazır · {hint.gaps.length} eksik
+                  </Text>
+                  <Text style={typography.caption} numberOfLines={1}>
+                    {hint.gaps.map((g) => g.label).join(', ')}
+                  </Text>
+                </View>
+                <Ionicons name="arrow-forward" size={16} color={colors.green} />
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel="Profil hatırlatmasını kapat" onPress={hint.dismiss} style={s.hintClose}>
+                <Ionicons name="close" size={18} color={colors.muted} />
+              </Pressable>
+            </View>
+          ) : null}
 
           <Text style={s.section}>GÜNÜN AKIŞI</Text>
           {items.length === 0 ? (
@@ -335,5 +369,9 @@ const useStyles = makeStyles((colors) => ({
   nowText: { width: 42, fontSize: 11, fontWeight: '800' },
   nowDot: { width: 8, height: 8, borderRadius: 4, marginLeft: 2 },
   nowLine: { flex: 1, height: 1.5 },
+  hintRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingLeft: spacing.md },
+  hintMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48, paddingVertical: spacing.xs },
+  hintTitle: { fontSize: 13, fontWeight: '700', color: colors.ink },
+  hintClose: { width: 44, height: 48, alignItems: 'center', justifyContent: 'center' },
   staffRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xs },
 }));
