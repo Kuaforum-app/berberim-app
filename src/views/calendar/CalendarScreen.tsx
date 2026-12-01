@@ -105,6 +105,20 @@ export function CalendarScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
       <View style={s.stripWrap}>
+        <View style={s.weekNav}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Önceki hafta" onPress={() => cal.shiftWeek(-1)} style={s.weekBtn}>
+            <Ionicons name="chevron-back" size={18} color={colors.ink} />
+          </Pressable>
+          <Text style={s.weekLabel}>{dayLong(cal.date)}</Text>
+          {cal.date !== todayIso() ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Bugüne dön" onPress={cal.goToday} style={s.todayBtn}>
+              <Text style={s.todayBtnText}>Bugün</Text>
+            </Pressable>
+          ) : null}
+          <Pressable accessibilityRole="button" accessibilityLabel="Sonraki hafta" onPress={() => cal.shiftWeek(1)} style={s.weekBtn}>
+            <Ionicons name="chevron-forward" size={18} color={colors.ink} />
+          </Pressable>
+        </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.strip}>
           {cal.strip.map((d) => {
             const on = d === cal.date;
@@ -273,6 +287,11 @@ export function CalendarScreen() {
 
 const useStyles = makeStyles((colors) => ({
   stripWrap: { backgroundColor: colors.cream, borderBottomWidth: 1, borderBottomColor: colors.border },
+  weekNav: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm, paddingTop: spacing.sm, gap: spacing.xs },
+  weekBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  weekLabel: { fontSize: 14, fontWeight: '700', color: colors.ink, flex: 1, textAlign: 'center' },
+  todayBtn: { minHeight: 44, paddingHorizontal: spacing.sm, justifyContent: 'center' },
+  todayBtnText: { fontSize: 13, fontWeight: '700', color: colors.green },
   strip: { paddingHorizontal: spacing.md, paddingVertical: spacing.md, gap: 2 },
   day: { width: 46, paddingVertical: 6, borderRadius: radius.md, gap: 3, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   dayOn: { backgroundColor: colors.green },

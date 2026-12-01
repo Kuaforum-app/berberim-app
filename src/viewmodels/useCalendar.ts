@@ -20,11 +20,26 @@ export interface DayItem {
 export function useCalendar(initialDate?: string) {
   const { isOwner, session } = useSession();
   const [date, setDate] = useState(initialDate ?? todayIso());
+  /** Şeridin ilk günü; oklarla haftalık kayar (geçmiş günler dahil). */
+  const [stripStart, setStripStart] = useState(() => (initialDate && initialDate < todayIso() ? initialDate : todayIso()));
 
   // Bildirimden belirli bir güne gelindiğinde
   useEffect(() => {
-    if (initialDate) setDate(initialDate);
+    if (!initialDate) return;
+    setDate(initialDate);
+    setStripStart((st) => (initialDate < st || initialDate > addDays(st, 14) ? initialDate : st));
   }, [initialDate]);
+
+  /** n hafta ileri/geri: şerit kayar, seçili gün şeridin ilk günü olur. */
+  const shiftWeek = (n: number) => {
+    const st = addDays(stripStart, 7 * n);
+    setStripStart(st);
+    setDate(st);
+  };
+  const goToday = () => {
+    setStripStart(todayIso());
+    setDate(todayIso());
+  };
 
   const [staffId, setStaffId] = useState<number | null>(isOwner ? (session?.staffId ?? null) : null);
 
@@ -56,10 +71,7 @@ export function useCalendar(initialDate?: string) {
     [date, staffId, isOwner],
   );
 
-  const strip = useMemo(() => {
-    const start = todayIso();
-    return Array.from({ length: 15 }, (_, i) => addDays(start, i));
-  }, []);
+  const strip = useMemo(() => Array.from({ length: 15 }, (_, i) => addDays(stripStart, i)), [stripStart]);
 
   const items = useMemo<DayItem[]>(() => {
     const d = res.data;
@@ -91,5 +103,5 @@ export function useCalendar(initialDate?: string) {
 
   const grid = !isOwner || staffId !== null;
 
-  return { ...res, date, setDate, staffId, setStaffId, strip, items, layout, nowMinutes, grid };
+  return { ...res, date, setDate, shiftWeek, goToday, staffId, setStaffId, strip, items, layout, nowMinutes, grid };
 }
