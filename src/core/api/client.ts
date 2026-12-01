@@ -90,25 +90,39 @@ function safeParse(text: string): unknown {
   }
 }
 
-/** Access token'ı refresh token ile yeniler. Başarılı olursa yeni access token döner. */
+/** Sunucu yenileme jetonunu reddetti (süresi doldu, iptal edildi): oturum gerçekten bitti. */
+class SessionExpired extends Error {}
+
+/**
+ * Access token'ı refresh token ile yeniler. Başarılı olursa yeni access token döner.
+ * Yalnız sunucu jetonu reddederse (400/401/403) SessionExpired fırlatır; ağ hatası, zaman aşımı,
+ * 429 ve 5xx geçici sayılır (ApiError) — oturum kapanmaz.
+ */
 async function doRefresh(): Promise<string> {
-  if (!refreshToken) throw new Error('Refresh token yok');
+  if (!refreshToken) throw new SessionExpired('Refresh token yok');
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
-    const response = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken }),
-      signal: ctrl.signal,
-    });
+    let response: Response;
+    try {
+      response = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+        signal: ctrl.signal,
+      });
+    } catch {
+      throw new ApiError('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.', 0);
+    }
     const raw = await response.text();
     const data = raw.length > 0 ? safeParse(raw) : null;
     if (!response.ok) {
-      throw new Error(data && typeof data === 'object' && 'message' in data ? String(data.message) : 'Token yenilenemedi');
+      const msg = data && typeof data === 'object' && 'message' in data ? String(data.message) : 'Token yenilenemedi';
+      if (response.status === 400 || response.status === 401 || response.status === 403) throw new SessionExpired(msg);
+      throw new ApiError(msg, response.status);
     }
     const obj = data as { accessToken: string; refreshToken?: string };
-    if (!obj.accessToken) throw new Error('Yeni access token alınamadı');
+    if (!obj.accessToken) throw new SessionExpired('Yeni access token alınamadı');
     setAuthToken(obj.accessToken);
     if (obj.refreshToken) setRefreshToken(obj.refreshToken);
     // Oturum sahibi yeni jetonları cihaza yazsın (uygulama yeniden açıldığında taze jeton kullanılsın)
@@ -176,7 +190,9 @@ export async function request<T>(method: Method, path: string, options: RequestO
       // 5xx, zaman aşımı) olduğu gibi kullanıcıya gösterilir.
       try {
         await getValidAccessToken();
-      } catch {
+      } catch (e) {
+        // Ağ hatası / 429 / 5xx: oturum kapanmaz, hata olduğu gibi gösterilir; sonraki istek yeniden dener
+        if (!(e instanceof SessionExpired)) throw e;
         unauthorizedHandler?.();
         throw new ApiError('Oturumunuz sona erdi, lütfen tekrar giriş yapın.', 401);
       }
