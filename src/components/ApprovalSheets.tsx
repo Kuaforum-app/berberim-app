@@ -68,9 +68,13 @@ export function ApprovalSheets({ flow }: { flow: ApprovalFlow }) {
         visible={!!flow.rejecting}
         title="Başka saat iste"
         onClose={flow.cancelReject}
-        footer={<Button label={flow.fillSlot ? 'Reddet ve saate müşteri yaz' : 'Gönder'} onPress={() => flow.confirmReject(reason)} loading={flow.busy} />}
+        footer={<Button label={flow.fillSlot ? 'Reddet ve saate müşteri yaz' : flow.rejecting?.customerPhone ? 'Reddet ve link gönder' : 'Reddet'} onPress={() => flow.confirmReject(reason)} loading={flow.busy} />}
       >
-        <Text style={typography.caption}>Müşteriye WhatsApp’tan aynı hizmetlerle yeni saat seçme linki gönderilir. Neden yazarsan müşteri de görür, istersen boş bırak.</Text>
+        <Text style={typography.caption}>
+          {flow.rejecting?.customerPhone
+            ? 'Müşteriye WhatsApp’tan aynı hizmetlerle yeni saat seçme linki gönderilir. Neden yazarsan müşteri de görür, istersen boş bırak.'
+            : 'Bu müşterinin telefonu yok: istek reddedilir ama müşteriye link gönderilemez. Neden yazarsan müşteri randevu sayfasında görür.'}
+        </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {REASONS.map((r) => (
             <Chip key={r} label={r} selected={reason === r} onPress={() => setReason(reason === r ? '' : r)} />

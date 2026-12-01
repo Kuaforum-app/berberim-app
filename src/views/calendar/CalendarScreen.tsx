@@ -151,7 +151,7 @@ export function CalendarScreen() {
               nowMinutes={cal.nowMinutes}
               onPressAppointment={act.select}
               onPressBlock={setEditing}
-              onPressGap={() => nav.navigate('ManualAppointment', { date: cal.date })}
+              onPressGap={(start) => nav.navigate('ManualAppointment', { date: cal.date, time: start.slice(0, 5), staffId: cal.staffId ?? undefined })}
               refreshing={cal.refreshing}
               onRefresh={cal.refresh}
               header={
