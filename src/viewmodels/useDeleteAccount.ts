@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useSession } from '../context/SessionContext';
 import { confirm } from '../core/dialog';
 import { toast } from '../core/toast';
+import { appleAvailable, appleSignIn, googleAvailable, googleSignIn, SocialCancelled } from '../core/socialAuth';
 import { deleteAccount } from '../services/panelService';
 
 export const CONFIRM_WORD = 'SİL';
@@ -14,21 +15,29 @@ export function useDeleteAccount() {
   const [word, setWord] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>();
+  const [apple, setApple] = useState(false);
+  const google = googleAvailable();
 
-  const ready = password.length > 0 && (!isOwner || word.trim().toLocaleUpperCase('tr-TR') === CONFIRM_WORD);
+  useEffect(() => {
+    appleAvailable().then(setApple).catch(() => setApple(false));
+  }, []);
 
-  const remove = async () => {
-    const ok = await confirm(
+  const wordOk = !isOwner || word.trim().toLocaleUpperCase('tr-TR') === CONFIRM_WORD;
+  const ready = password.length > 0 && wordOk;
+
+  const sure = () =>
+    confirm(
       'Emin misin?',
       isOwner ? `${session?.businessName ?? 'İşletmen'} ve bütün verileri kalıcı olarak silinecek. Bu işlem geri alınamaz.` : 'Hesabın kalıcı olarak silinecek. Bu işlem geri alınamaz.',
       'Kalıcı olarak sil',
       true,
     );
-    if (!ok) return;
+
+  const send = async (auth: Parameters<typeof deleteAccount>[0]) => {
     setBusy(true);
     setError(undefined);
     try {
-      await deleteAccount(password);
+      await deleteAccount(auth);
       await signOut();
       toast(isOwner ? 'İşletmen ve hesabın silindi' : 'Hesabın silindi');
     } catch (e) {
@@ -37,5 +46,23 @@ export function useDeleteAccount() {
     }
   };
 
-  return { isOwner, password, setPassword, word, setWord, busy, error, ready, remove };
+  const remove = async () => {
+    if (await sure()) await send({ password });
+  };
+
+  /** Şifre yerine Google/Apple ile onay: önce "emin misin", sonra sağlayıcıdan o an jeton alınır (hesaba bağlı olmalı). */
+  const removeWith = async (provider: 'GOOGLE' | 'APPLE') => {
+    if (!(await sure())) return;
+    setError(undefined);
+    let idToken: string;
+    try {
+      idToken = (provider === 'GOOGLE' ? await googleSignIn() : await appleSignIn()).idToken;
+    } catch (e) {
+      if (!(e instanceof SocialCancelled)) setError(e instanceof Error ? e.message : 'Onay alınamadı');
+      return;
+    }
+    await send({ provider, idToken });
+  };
+
+  return { isOwner, password, setPassword, word, setWord, busy, error, ready, wordOk, remove, removeWith, google, apple };
 }

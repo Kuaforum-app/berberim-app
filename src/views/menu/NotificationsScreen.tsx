@@ -8,6 +8,7 @@ import { dayNumber, dayShort, hm, relativeDay, todayIso } from '../../core/forma
 import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { useNotifications } from '../../viewmodels/useNotifications';
+import { usePushPermission } from '../../viewmodels/usePushPermission';
 import type { PanelNotification } from '../../models/types';
 
 /** Bildirim kaydı: son 7 günün işletmeye giden bildirimleri (istek, iptal, hatırlatma, ekibe katılan). */
@@ -16,6 +17,7 @@ export function NotificationsScreen() {
   const s = useStyles();
   const nav = useNavigation<any>();
   const { data, loading, refreshing, error, reload, silentReload, refresh, date, setDate, days } = useNotifications();
+  const push = usePushPermission();
 
   // Sunucu yapılacakları (ACTION) zaten en üste sıralar; burada yalnız sayıyı gösteriyoruz.
   const actionCount = (data ?? []).filter((n) => n.state === 'ACTION').length;
@@ -113,6 +115,18 @@ export function NotificationsScreen() {
         </ScrollView>
       </View>
 
+      {push.denied ? (
+        <View style={s.permWarn} accessibilityRole="alert">
+          <Ionicons name="notifications-off-outline" size={20} color={colors.warning} />
+          <Text style={[typography.caption, { flex: 1 }]}>
+            Bildirim izni kapalı: uygulama kapalıyken yeni randevu isteklerini ve hatırlatmaları göremezsin.
+          </Text>
+          <Pressable accessibilityRole="button" onPress={push.openSettings} style={s.permBtn}>
+            <Text style={[typography.caption, { fontWeight: '700', color: colors.green }]}>Ayarları aç</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
       {loading && !data ? (
         <Loading />
       ) : error && !data ? (
@@ -140,6 +154,8 @@ export function NotificationsScreen() {
 }
 
 const useStyles = makeStyles((colors) => ({
+  permWarn: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: colors.warningSoft, borderBottomWidth: 1, borderBottomColor: colors.border },
+  permBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm },
   stripWrap: { backgroundColor: colors.cream, borderBottomWidth: 1, borderBottomColor: colors.border },
   strip: { paddingHorizontal: spacing.md, paddingVertical: spacing.md, gap: 2 },
   day: { width: 46, paddingVertical: 6, borderRadius: radius.md, gap: 3, minHeight: 48, alignItems: 'center', justifyContent: 'center' },

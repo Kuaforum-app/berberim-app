@@ -15,7 +15,7 @@ import { makeStyles, useTheme } from '../../context/ThemeContext';
 export function DeleteAccountScreen() {
   const { colors, typography } = useTheme();
   const s = useStyles();
-  const { isOwner, password, setPassword, word, setWord, busy, error, ready, remove } = useDeleteAccount();
+  const { isOwner, password, setPassword, word, setWord, busy, error, ready, wordOk, remove, removeWith, google, apple } = useDeleteAccount();
 
   const lost = isOwner
     ? [
@@ -52,7 +52,6 @@ export function DeleteAccountScreen() {
         <Text style={typography.caption}>Geçmiş randevular işletmenin kaydı olduğu için kalır; orada adın yerine “Eski çalışan” görünür.</Text>
       ) : null}
 
-      <PasswordField label="Şifren" value={password} onChangeText={setPassword} strength={false} error={error} />
       {isOwner ? (
         <Field
           label={`Onay için ${CONFIRM_WORD} yaz`}
@@ -61,6 +60,18 @@ export function DeleteAccountScreen() {
           autoCapitalize="characters"
           placeholder={CONFIRM_WORD}
         />
+      ) : null}
+      <PasswordField label="Şifren" value={password} onChangeText={setPassword} strength={false} error={error} />
+      {google || apple ? (
+        <View style={{ gap: spacing.sm }}>
+          <Text style={typography.caption}>Google ya da Apple ile giriş yaptıysan şifre yerine hesabınla onayla:</Text>
+          {google ? (
+            <Button label="Google ile onayla ve sil" icon="logo-google" variant="secondary" onPress={() => removeWith('GOOGLE')} disabled={!wordOk || busy} />
+          ) : null}
+          {apple ? (
+            <Button label="Apple ile onayla ve sil" icon="logo-apple" variant="secondary" onPress={() => removeWith('APPLE')} disabled={!wordOk || busy} />
+          ) : null}
+        </View>
       ) : null}
     </Screen>
   );

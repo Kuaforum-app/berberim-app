@@ -98,8 +98,9 @@ export const getServices = (): Promise<Service[]> => request('GET', '/api/panel/
 export const getStaff = (): Promise<StaffBrief[]> => request('GET', '/api/panel/staff');
 
 /** Hesabı sil (şifreyle onay). Sahipse işletme bütünüyle silinir. */
-export const deleteAccount = (password: string): Promise<void> =>
-  request('POST', '/api/panel/me/delete-account', { body: { password } });
+/** Şifreyle ya da Google/Apple'dan o an alınmış kimlik jetonuyla hesap silme. */
+export const deleteAccount = (auth: { password: string } | { provider: 'GOOGLE' | 'APPLE'; idToken: string }): Promise<void> =>
+  request('POST', '/api/panel/me/delete-account', { body: auth });
 
 /** O günün bildirim kaydı, en yenisi önce. `date` boşsa bugün. */
 export const getNotifications = (date?: string): Promise<PanelNotification[]> =>
