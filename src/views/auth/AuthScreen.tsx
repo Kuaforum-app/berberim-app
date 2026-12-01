@@ -5,6 +5,7 @@ import { Image, KeyboardAvoidingView, Linking, Pressable, ScrollView, Text, View
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccountList } from '../../components/AccountList';
+import { Gradient } from '../../components/Gradient';
 import { KindPicker } from '../../components/KindPicker';
 import { PasswordField } from '../../components/PasswordField';
 import { PhoneField } from '../../components/PhoneField';
@@ -12,7 +13,7 @@ import { Button, Field, KEYBOARD_BEHAVIOR } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { PRIVACY_URL, TERMS_URL } from '../../core/config';
 import { appleAvailable, appleButtonModule, googleAvailable } from '../../core/socialAuth';
-import { radius, spacing } from '../../core/theme';
+import { fonts, radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { type Palette } from '../../core/theme';
 import { useAuthForm } from '../../viewmodels/useAuthForm';
@@ -37,19 +38,59 @@ export function AuthScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.cream }} behavior={KEYBOARD_BEHAVIOR}>
       <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingTop: insets.top + spacing.xxl, paddingBottom: insets.bottom + spacing.xxl, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
-        <View style={s.brand}>
-          <View style={s.logo}>
-            <Image source={require('../../../assets/brand-mark.png')} style={{ width: 46, height: 46 }} accessibilityIgnoresInvertColors />
-          </View>
-          <Text style={typography.display} accessibilityLabel="HadiBakıma">
-            <Text style={{ color: colors.brand2 }}>Hadi</Text>Bakıma
+        <Gradient style={[s.hero, { marginTop: -(insets.top + spacing.xxl), paddingTop: insets.top + spacing.xxxl }]}>
+          <Image source={require('../../../assets/brand-mark-dark.png')} style={s.logo} accessibilityIgnoresInvertColors />
+          <Text style={s.heroTitle} accessibilityLabel="HadiBakıma">
+            <Text style={{ color: GOLD }}>Hadi</Text>Bakıma
           </Text>
-          <Text style={[typography.body, { color: colors.muted }]}>
+          <Text style={s.heroLead}>
             {social
-              ? `${social.provider === 'APPLE' ? 'Apple' : 'Google'} hesabınla${social.email ? ` (${social.email})` : ''} kaydoluyorsun. İşletme bilgilerini tamamla; şifre gerekmez.`
+              ? `${vm.fields.fullName.trim() ? `Merhaba ${vm.fields.fullName.trim().split(' ')[0]}! ` : ''}${social.provider === 'APPLE' ? 'Apple' : 'Google'} hesabınla${social.email ? ` (${social.email})` : ''} devam ediyorsun. Son olarak işletmeni tanıyalım; şifre gerekmez.`
               : register ? 'İşletmeni kaydet, 1 ay ücretsiz dene. Müşterilerin QR ile randevu isteği göndersin.' : 'İşletme hesabınla giriş yap, randevularını yönet.'}
           </Text>
-        </View>
+        </Gradient>
+
+        {!social && (showGoogle || apple) ? (
+          <View style={{ gap: spacing.sm }}>
+            {apple ? (
+              <View pointerEvents={socialOff ? 'none' : 'auto'} style={socialOff ? { opacity: 0.5 } : undefined}>
+                <apple.AppleAuthenticationButton
+                  buttonType={register ? apple.AppleAuthenticationButtonType.SIGN_UP : apple.AppleAuthenticationButtonType.SIGN_IN}
+                  buttonStyle={scheme === 'dark' ? apple.AppleAuthenticationButtonStyle.WHITE : apple.AppleAuthenticationButtonStyle.BLACK}
+                  cornerRadius={25}
+                  style={{ height: 50 }}
+                  onPress={() => vm.startSocial('APPLE')}
+                />
+              </View>
+            ) : null}
+            {showGoogle ? (
+              <Button
+                variant="ghost"
+                icon="logo-google"
+                label="Google ile devam et"
+                onPress={() => vm.startSocial('GOOGLE')}
+                loading={vm.socialBusy === 'GOOGLE'}
+                disabled={socialOff}
+              />
+            ) : null}
+            <Text style={[typography.caption, { textAlign: 'center' }]}>
+              Hesabın yoksa Google'daki adın ve e-postanla hemen açılır. Devam ederek{' '}
+              <Text style={s.link} onPress={() => Linking.openURL(TERMS_URL)}>
+                Kullanım Koşulları
+              </Text>
+              'nı kabul etmiş olursun; verilerin{' '}
+              <Text style={s.link} onPress={() => Linking.openURL(PRIVACY_URL)}>
+                Aydınlatma Metni
+              </Text>
+              'ne göre işlenir.
+            </Text>
+            <View style={s.orRow}>
+              <View style={s.orLine} />
+              <Text style={typography.caption}>ya da e-postayla</Text>
+              <View style={s.orLine} />
+            </View>
+          </View>
+        ) : null}
 
         {!register && accounts.length > 0 ? (
           <View style={{ gap: spacing.sm }}>
@@ -80,7 +121,9 @@ export function AuthScreen() {
               categoryError={vm.errors.category}
               audienceError={vm.errors.audience}
             />
+            {social && vm.socialNameFromProvider ? null : (
             <Field label="Ad soyad" value={vm.fields.fullName} onChangeText={vm.set('fullName')} error={vm.errors.fullName} placeholder="Örn. Ahmet Yılmaz" autoCapitalize="words" />
+            )}
             <PhoneField label="Cep telefonu" value={vm.fields.phone} onChangeText={vm.set('phone')} error={vm.errors.phone} />
           </>
         ) : null}
@@ -111,36 +154,6 @@ export function AuthScreen() {
           <Pressable accessibilityRole="button" onPress={vm.cancelSocial} hitSlop={8} style={{ alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.md }}>
             <Text style={{ color: colors.muted, fontWeight: '700' }}>Vazgeç</Text>
           </Pressable>
-        ) : null}
-        {!social && (showGoogle || apple) ? (
-          <View style={{ gap: spacing.sm }}>
-            <View style={s.orRow}>
-              <View style={s.orLine} />
-              <Text style={typography.caption}>ya da</Text>
-              <View style={s.orLine} />
-            </View>
-            {apple ? (
-              <View pointerEvents={socialOff ? 'none' : 'auto'} style={socialOff ? { opacity: 0.5 } : undefined}>
-                <apple.AppleAuthenticationButton
-                  buttonType={register ? apple.AppleAuthenticationButtonType.SIGN_UP : apple.AppleAuthenticationButtonType.SIGN_IN}
-                  buttonStyle={scheme === 'dark' ? apple.AppleAuthenticationButtonStyle.WHITE : apple.AppleAuthenticationButtonStyle.BLACK}
-                  cornerRadius={radius.md}
-                  style={{ height: 50 }}
-                  onPress={() => vm.startSocial('APPLE')}
-                />
-              </View>
-            ) : null}
-            {showGoogle ? (
-              <Button
-                variant="ghost"
-                icon="logo-google"
-                label={register ? 'Google ile kaydol' : 'Google ile giriş yap'}
-                onPress={() => vm.startSocial('GOOGLE')}
-                loading={vm.socialBusy === 'GOOGLE'}
-                disabled={socialOff}
-              />
-            ) : null}
-          </View>
         ) : null}
         {!register ? (
           <Pressable accessibilityRole="button" onPress={() => nav.navigate('ForgotPassword', { email: vm.fields.email })} hitSlop={8} style={{ alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.md }}>
@@ -176,13 +189,26 @@ export function AuthScreen() {
   );
 }
 
+// Koyu espresso başlık bandı iki modda da aynı; üstündeki yazılar sabit krem / gül altın
+const GOLD = '#ECBC9F';
+
 const useStyles = makeStyles((colors: Palette) => ({
+  hero: {
+    marginHorizontal: -spacing.xl,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.xxxl,
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+    overflow: 'hidden',
+  },
+  heroTitle: { fontFamily: fonts.display, fontSize: 34, color: '#FBF3EE', letterSpacing: -0.3 },
+  heroLead: { color: 'rgba(251, 243, 238, 0.82)', fontSize: 15, lineHeight: 22, textAlign: 'center', maxWidth: 320 },
   invite: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, padding: spacing.lg, marginTop: spacing.sm },
-  brand: { gap: spacing.sm, marginBottom: spacing.sm },
-  // Logo her iki modda beyaz kutuda: lacivert kısımları koyu zeminde kaybolur.
-  logo: { width: 60, height: 60, borderRadius: 18, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
-  tabs: { flexDirection: 'row', backgroundColor: colors.neutralSoft, borderRadius: radius.md, padding: 4 },
-  tab: { flex: 1, paddingVertical: 10, alignItems: 'center', borderRadius: radius.sm },
+  logo: { width: 88, height: 88, marginBottom: spacing.xs },
+  tabs: { flexDirection: 'row', backgroundColor: colors.neutralSoft, borderRadius: radius.pill, padding: 4 },
+  tab: { flex: 1, paddingVertical: 11, alignItems: 'center', borderRadius: radius.pill },
   tabOn: { backgroundColor: colors.surface },
   tabText: { fontWeight: '700', color: colors.muted, fontSize: 13 },
   link: { color: colors.green, fontWeight: '700' },

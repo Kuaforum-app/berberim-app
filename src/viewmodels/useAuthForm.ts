@@ -41,6 +41,8 @@ export function useAuthForm() {
   const [busy, setBusy] = useState(false);
   const [socialBusy, setSocialBusy] = useState<SocialProvider | null>(null);
   const [social, setSocial] = useState<PendingSocial | null>(null);
+  // Ad soyad sağlayıcıdan geldiyse formda tekrar sorulmaz
+  const [socialNameFromProvider, setSocialNameFromProvider] = useState(false);
 
   const set = (key: keyof AuthFields) => (value: string) => {
     setFields((f) => ({ ...f, [key]: value }));
@@ -147,6 +149,7 @@ export function useAuthForm() {
       }
       const name = (res.fullName || token.fullName || '').trim();
       if (name) setFields((f) => ({ ...f, fullName: f.fullName.trim() ? f.fullName : name }));
+      setSocialNameFromProvider(name.length >= 2);
       setSocial({ provider, idToken: token.idToken, email: res.email });
     } catch (err) {
       if (!(err instanceof SocialCancelled)) showError(err);
@@ -157,9 +160,10 @@ export function useAuthForm() {
 
   function cancelSocial() {
     setSocial(null);
+    setSocialNameFromProvider(false);
     setErrors({});
     setFormError(null);
   }
 
-  return { mode, switchMode, fields, set, errors, formError, busy, submit, social, socialBusy, startSocial, cancelSocial, category, audience, pickCategory, pickAudience };
+  return { mode, switchMode, fields, set, errors, formError, busy, submit, social, socialNameFromProvider, socialBusy, startSocial, cancelSocial, category, audience, pickCategory, pickAudience };
 }

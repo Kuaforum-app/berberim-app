@@ -44,7 +44,7 @@ async function ensureChannel(): Promise<void> {
     name: 'Randevu istekleri',
     importance: Notifications.AndroidImportance.MAX,
     vibrationPattern: [0, 250, 250, 250],
-    lightColor: '#12335C',
+    lightColor: '#3B2A24',
   });
 }
 

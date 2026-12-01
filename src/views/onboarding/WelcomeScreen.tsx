@@ -9,8 +9,8 @@ import { Gradient } from '../../components/Gradient';
 import { useSession } from '../../context/SessionContext';
 import { useReducedMotion } from '../../core/reducedMotion';
 import { setFlag, welcomeKey } from '../../core/storage/prefs';
-import { fonts, lightColors, radius, spacing } from '../../core/theme';
-import { makeStyles, useTheme } from '../../context/ThemeContext';
+import { fonts, radius, spacing } from '../../core/theme';
+import { makeStyles } from '../../context/ThemeContext';
 import { type Palette } from '../../core/theme';
 
 type Icon = React.ComponentProps<typeof Ionicons>['name'];
@@ -19,7 +19,6 @@ type Icon = React.ComponentProps<typeof Ionicons>['name'];
  * İlk girişte bir kez gösterilir. Sahibi işletme kurulumuna, çalışanı kendi profiline yönlendirir.
  */
 export function WelcomeScreen() {
-  const { colors } = useTheme();
   const s = useStyles();
   const nav = useNavigation<any>();
   const { session, isOwner } = useSession();
@@ -82,7 +81,7 @@ export function WelcomeScreen() {
               },
             ]}
           >
-            <Image source={require('../../../assets/brand-mark.png')} style={{ width: 70, height: 70 }} accessibilityIgnoresInvertColors />
+            <Image source={require('../../../assets/brand-mark-dark.png')} style={{ width: 88, height: 88 }} accessibilityIgnoresInvertColors />
           </Animated.View>
 
           <FadeIn delay={180}>
@@ -101,7 +100,7 @@ export function WelcomeScreen() {
               <FadeIn key={p.text} delay={460 + i * 120}>
                 <View style={s.point}>
                   <View style={s.pointIcon}>
-                    <Ionicons name={p.icon} size={20} color={colors.white} />
+                    <Ionicons name={p.icon} size={20} color={GOLD} />
                   </View>
                   <Text style={s.pointText}>{p.text}</Text>
                 </View>
@@ -113,7 +112,7 @@ export function WelcomeScreen() {
         <FadeIn delay={880} style={s.foot}>
           <Pressable accessibilityRole="button" style={({ pressed }) => [s.primary, pressed && { transform: [{ scale: 0.98 }] }]} onPress={() => finish(true)}>
             <Text style={s.primaryText}>{isOwner ? 'İşletmemi hazırlayalım' : 'Profilimi tamamlayalım'}</Text>
-            <Ionicons name="arrow-forward" size={20} color={lightColors.green} />
+            <Ionicons name="arrow-forward" size={20} color={GOLD_INK} />
           </Pressable>
           <Pressable accessibilityRole="button" style={s.skip} onPress={() => finish(false)}>
             <Text style={s.skipText}>Şimdilik geç</Text>
@@ -124,19 +123,21 @@ export function WelcomeScreen() {
   );
 }
 
+// Koyu espresso zeminde gül altın düğme; yazı iki modda da koyu espresso (9,4:1)
+const GOLD = '#ECBC9F';
+const GOLD_INK = '#2A1E1A';
+
 const useStyles = makeStyles((colors: Palette) => ({
   root: { flex: 1 },
   body: { flex: 1, justifyContent: 'center', paddingHorizontal: spacing.xxl, gap: spacing.lg },
   logo: {
     width: 88,
     height: 88,
-    borderRadius: 28,
-    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.sm,
   },
-  hello: { color: colors.white, fontSize: 34, fontFamily: fonts.display, letterSpacing: -0.8 },
+  hello: { color: colors.white, fontSize: 34, fontFamily: fonts.display, letterSpacing: -0.3 },
   lead: { color: colors.accent, fontSize: 17, lineHeight: 24 },
   points: { gap: spacing.md, marginTop: spacing.lg },
   point: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -144,23 +145,28 @@ const useStyles = makeStyles((colors: Palette) => ({
     width: 40,
     height: 40,
     borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.14)',
+    backgroundColor: 'rgba(236, 188, 159, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   pointText: { color: colors.white, fontSize: 15, flex: 1 },
   foot: { paddingHorizontal: spacing.xxl, paddingBottom: spacing.xl, gap: spacing.sm },
   primary: {
-    backgroundColor: colors.white,
-    borderRadius: radius.lg,
+    backgroundColor: GOLD,
+    borderRadius: radius.pill,
     paddingVertical: 17,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
   },
-  // Buton her iki modda da beyaz; uzerindeki mor sabit (koyu modun acik moru beyazda 3,45:1).
-  primaryText: { color: lightColors.green, fontSize: 17, fontWeight: '800' },
-  skip: { alignItems: 'center', paddingVertical: spacing.md },
+  primaryText: { color: GOLD_INK, fontSize: 17, fontWeight: '800' },
+  skip: {
+    alignItems: 'center',
+    paddingVertical: 15,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: 'rgba(236, 188, 159, 0.55)',
+  },
   skipText: { color: colors.accent, fontSize: 15, fontWeight: '700' },
 }));

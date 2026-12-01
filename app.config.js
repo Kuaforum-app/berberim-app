@@ -1,4 +1,4 @@
-const { withAppBuildGradle } = require('expo/config-plugins');
+const { withAppBuildGradle, withGradleProperties } = require('expo/config-plugins');
 
 /**
  * app.json'un üstüne ortama göre ayar ekler.
@@ -70,6 +70,15 @@ module.exports = ({ config }) => {
             /(ndkVersion rootProject\.ext\.ndkVersion\r?\n)/,
             `$1${line}\n`,
           );
+        }
+        return mod;
+      }),
+    );
+    // CMake 3.22.1'in Ninja'sı uzun yolu desteklemez; 3.31.6 destekler. gradle.properties de prebuild'de yeniden yazılır.
+    plugins.push((cfg) =>
+      withGradleProperties(cfg, (mod) => {
+        if (!mod.modResults.some((p) => p.type === 'property' && p.key === 'android.cmakeVersion')) {
+          mod.modResults.push({ type: 'property', key: 'android.cmakeVersion', value: '3.31.6' });
         }
         return mod;
       }),
