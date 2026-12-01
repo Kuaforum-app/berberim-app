@@ -2,6 +2,7 @@ import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { errorMessage } from '../core/error';
+import { toast } from '../core/toast';
 import { useBadge, type BadgeScope } from '../context/BadgeContext';
 
 export interface Resource<T> {
@@ -43,15 +44,24 @@ export function useResource<T>(loader: () => Promise<T>, deps: unknown[] = [], s
   /** Sekme görünmezken gelen değişiklik: odaklanınca bir kez tazelenir. */
   const stale = useRef(false);
 
-  const run = useCallback(async (silent: boolean) => {
+  const hasData = useRef(false);
+
+  /** notify: kullanıcı kendisi yeniledi; veri ekrandayken hata sessiz kalmasın (ekranlar yalnız veri yokken hata gösterir). */
+  const run = useCallback(async (silent: boolean, notify = false) => {
     const my = ++seq.current;
     if (!silent) setLoading(true);
     setError(null);
     try {
       const d = await loaderRef.current();
-      if (my === seq.current) setData(d);
+      if (my === seq.current) {
+        hasData.current = true;
+        setData(d);
+      }
     } catch (e) {
-      if (my === seq.current) setError(errorMessage(e));
+      if (my === seq.current) {
+        setError(errorMessage(e));
+        if (notify && hasData.current) toast(`Yenilenemedi: ${errorMessage(e)}`, 'information-circle');
+      }
     } finally {
       if (my === seq.current) {
         setLoading(false);
@@ -92,7 +102,7 @@ export function useResource<T>(loader: () => Promise<T>, deps: unknown[] = [], s
   const reload = useCallback(() => run(false), [run]);
   const refresh = useCallback(async () => {
     setRefreshing(true);
-    await run(true);
+    await run(true, true);
   }, [run]);
 
   const silentReload = useCallback(() => run(true), [run]);

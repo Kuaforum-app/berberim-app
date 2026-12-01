@@ -10,8 +10,13 @@ import { registerDevice } from '../services/deviceService';
 
 configureForegroundDisplay();
 
-function openFromPush(data: PushData | null) {
-  if (!data || !navigationRef.isReady()) return;
+function openFromPush(data: PushData | null, tries = 0) {
+  if (!data) return;
+  // Soğuk açılışta gezinme henüz hazır olmayabilir: 10 sn'ye kadar 250 ms arayla bekle (eskiden yönlendirme kayboluyordu).
+  if (!navigationRef.isReady()) {
+    if (tries < 40) setTimeout(() => openFromPush(data, tries + 1), 250);
+    return;
+  }
   if (data.type === 'REQUEST') navigationRef.navigate('Tabs', { screen: 'Requests' });
   else if (data.type === 'STAFF_JOINED') navigationRef.navigate('Staff');
   // REMINDER / CANCELED: o günün takvimi; hatırlatmada randevu penceresi de açılır ("Hatırlat" tek dokunuş).
