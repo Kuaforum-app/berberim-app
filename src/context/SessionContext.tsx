@@ -202,6 +202,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(async () => {
     await dropPush();
+    // Sunucu bu cihazın jeton zincirini kapatsın; ağ hatası olsa da yerelde çıkış yapılır.
+    const rt = current.current?.refreshToken;
+    if (rt) await authService.logout(rt).catch(() => undefined);
     if (current.current) await forgetAccount(current.current.staffId);
     await apply(null);
   }, [apply, dropPush]);

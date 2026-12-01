@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useCallback } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { Empty, ErrorView, ListScreen, Loading } from '../../components/ui';
-import { dayNumber, dayShort, hm, relativeDay, todayIso } from '../../core/format';
-import { radius, spacing } from '../../core/theme';
+import { Button, Empty, ErrorView, ListScreen, Loading, SectionTitle } from '../../components/ui';
+import { addDays, dayLong, hm, todayIso } from '../../core/format';
+import { spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { useNotifications } from '../../viewmodels/useNotifications';
 import { usePushPermission } from '../../viewmodels/usePushPermission';
@@ -16,11 +16,10 @@ export function NotificationsScreen() {
   const { colors, typography } = useTheme();
   const s = useStyles();
   const nav = useNavigation<any>();
-  const { data, loading, refreshing, error, reload, silentReload, refresh, date, setDate, days } = useNotifications();
+  const vm = useNotifications();
+  const { pending, history, loading, refreshing, error, reload, silentReload, refresh } = vm;
   const push = usePushPermission();
 
-  // Sunucu yapılacakları (ACTION) zaten en üste sıralar; burada yalnız sayıyı gösteriyoruz.
-  const actionCount = (data ?? []).filter((n) => n.state === 'ACTION').length;
 
   useFocusEffect(useCallback(() => {
     void silentReload();
@@ -72,7 +71,10 @@ export function NotificationsScreen() {
         onPress={onPress}
         style={({ pressed }) => [s.row, pressed && { backgroundColor: colors.neutralSoft }]}
       >
-        <Text style={s.time}>{hm(item.createdAt)}</Text>
+        <View style={s.timeCol}>
+          <Text style={s.time}>{hm(item.createdAt)}</Text>
+          {dayTag(item.createdAt) ? <Text style={s.day}>{dayTag(item.createdAt)}</Text> : null}
+        </View>
         <Ionicons name={iconName} size={18} color={iconColor} />
         <View style={s.content}>
           <Text style={[typography.body, { fontWeight: '700' }]} numberOfLines={1}>{item.title}</Text>
@@ -90,31 +92,6 @@ export function NotificationsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
-      <View style={s.stripWrap}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.strip}>
-          {days.map((d) => {
-            const on = d === date;
-            return (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: on }}
-                key={d}
-                onPress={() => setDate(d)}
-                style={[s.day, on && s.dayOn]}
-              >
-                <Text style={[s.dayName, on && { color: colors.onBrand }]}>{dayShort(d)}</Text>
-                <Text style={[s.dayNum, on && { color: colors.onBrand }]}>{dayNumber(d)}</Text>
-                {d === todayIso() ? (
-                  <View style={[s.dot, on && { backgroundColor: colors.onBrand }]} />
-                ) : (
-                  <View style={s.dotEmpty} />
-                )}
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      </View>
-
       {push.denied ? (
         <View style={s.permWarn} accessibilityRole="alert">
           <Ionicons name="notifications-off-outline" size={20} color={colors.warning} />
@@ -127,46 +104,62 @@ export function NotificationsScreen() {
         </View>
       ) : null}
 
-      {loading && !data ? (
+      {loading ? (
         <Loading />
-      ) : error && !data ? (
+      ) : error && !vm.hasData ? (
         <ErrorView message={error} onRetry={reload} />
       ) : (
         <ListScreen
-          data={data ?? []}
+          data={history}
           renderItem={renderItem}
-          keyExtractor={(n) => String(n.id)}
+          keyExtractor={(n) => `h${n.id}`}
           refreshing={refreshing}
           onRefresh={refresh}
+          footer={
+            history.length === 0 ? (
+              <Empty icon="time-outline" title="Geçmiş boş" text="Son 30 günde biten iş ya da bilgi bildirimi yok." />
+            ) : vm.moreAvailable ? (
+              <Button label="Daha eski bildirimler" variant="secondary" small onPress={vm.loadMore} loading={vm.loadingMore} />
+            ) : (
+              <Text style={[typography.caption, { textAlign: 'center' }]}>Bildirimler 90 gün saklanır.</Text>
+            )
+          }
         >
-          <View style={{ gap: spacing.md }}>
-            <Text style={s.title}>{relativeDay(date)}</Text>
-            <Text style={typography.caption}>Bildirimler 90 gün saklanır.</Text>
-            {actionCount > 0 ? <Text style={[s.state, { color: colors.brand2 }]}>{actionCount} iş seni bekliyor</Text> : null}
-            {(data ?? []).length === 0 && (
-              <Empty icon="notifications-off-outline" title="Bu gün bildirim yok" />
-            )}
-          </View>
+          <SectionTitle title={pending.length > 0 ? `BEKLEYEN · ${pending.length}` : 'BEKLEYEN'} />
+          {pending.length === 0 ? (
+            <View style={s.allDone}>
+              <Ionicons name="checkmark-circle" size={20} color={colors.green} />
+              <Text style={typography.caption}>Bekleyen iş yok, hepsi halledilmiş.</Text>
+            </View>
+          ) : (
+            <View>{pending.map((item) => <View key={`p${item.id}`}>{renderItem({ item })}</View>)}</View>
+          )}
+          <View style={{ height: spacing.sm }} />
+          <SectionTitle title="GEÇMİŞ" />
         </ListScreen>
       )}
     </View>
   );
 }
 
+/** Bugün değilse saatin altına "Dün" ya da "28 Kas Cum" gibi kısa gün. */
+function dayTag(createdAt: string): string | null {
+  const d = createdAt.slice(0, 10);
+  const today = todayIso();
+  if (d === today) return null;
+  if (d === addDays(today, -1)) return 'Dün';
+  const [num, month] = dayLong(d).split(' ');
+  return `${num} ${month.slice(0, 3)}`;
+}
+
 const useStyles = makeStyles((colors) => ({
   permWarn: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: colors.warningSoft, borderBottomWidth: 1, borderBottomColor: colors.border },
   permBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm },
-  stripWrap: { backgroundColor: colors.cream, borderBottomWidth: 1, borderBottomColor: colors.border },
-  strip: { paddingHorizontal: spacing.md, paddingVertical: spacing.md, gap: 2 },
-  day: { width: 46, paddingVertical: 6, borderRadius: radius.md, gap: 3, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  dayOn: { backgroundColor: colors.green },
-  dayName: { fontSize: 11, fontWeight: '600', color: colors.muted },
-  dayNum: { fontSize: 15, fontWeight: '700', color: colors.ink },
-  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.green },
-  dotEmpty: { height: 5 },
-  title: { fontSize: 20, fontWeight: '800', color: colors.ink, letterSpacing: -0.2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm + 2, minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.border },
-  time: { width: 46, fontSize: 13, fontWeight: '800', color: colors.ink },
+  timeCol: { width: 50, gap: 1 },
+  time: { fontSize: 13, fontWeight: '800', color: colors.ink },
+  day: { fontSize: 11, fontWeight: '600', color: colors.muted },
+  allDone: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
   content: { flex: 1, gap: 2 },
   state: { fontSize: 12, fontWeight: '700' },
 }));

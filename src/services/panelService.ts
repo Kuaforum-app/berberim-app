@@ -102,6 +102,14 @@ export const getStaff = (): Promise<StaffBrief[]> => request('GET', '/api/panel/
 export const deleteAccount = (auth: { password: string } | { provider: 'GOOGLE' | 'APPLE'; idToken: string }): Promise<void> =>
   request('POST', '/api/panel/me/delete-account', { body: auth });
 
+/** Bekleyen: son 7 günün hâlâ iş bekleyen (ACTION) bildirimleri, en yenisi önce. */
+export const getPendingNotifications = (): Promise<PanelNotification[]> => request('GET', '/api/panel/notifications?state=ACTION&days=7');
+
+/** Geçmiş: ACTION olmayanlar, son 30 gün, en yenisi önce; `before` = önceki sayfanın son createdAt'i. */
+export const getNotificationHistory = (before?: string): Promise<PanelNotification[]> =>
+  request('GET', `/api/panel/notifications?history=true&days=30&limit=${HISTORY_PAGE}${before ? `&before=${encodeURIComponent(before)}` : ''}`);
+export const HISTORY_PAGE = 50;
+
 /** O günün bildirim kaydı, en yenisi önce. `date` boşsa bugün. */
 export const getNotifications = (date?: string): Promise<PanelNotification[]> =>
   request('GET', `/api/panel/notifications${date ? `?date=${date}` : ''}`);

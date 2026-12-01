@@ -141,6 +141,8 @@ export interface Service {
   sortOrder: number;
   /** Kombo hizmetin içindeki hizmetler (ör. "Saç + Sakal" → [Saç, Sakal]); kombo değilse [] (eski sunucuda yok). */
   includesServiceIds?: number[];
+  /** Uzmanlık fotoğrafı (müşteri sitesinde "Uzmanlık alanlarımız"); yoksa null (eski sunucuda alan yok). */
+  imageUrl?: string | null;
 }
 
 export interface StaffBrief {
@@ -296,6 +298,8 @@ export interface ServicePayload {
   active?: boolean | null;
   /** Gönderilmezse değişmez; [] kombo olmaktan çıkarır. */
   includesServiceIds?: number[];
+  /** Uzmanlık fotoğrafı: gönderilmezse değişmez, "" kaldırır (null kaldırmaz). Yalnız bu işletmenin /uploads adresi. */
+  imageUrl?: string;
 }
 
 export interface UpdateBusinessPayload {

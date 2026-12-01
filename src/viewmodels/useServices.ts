@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { useBadge } from '../context/BadgeContext';
 import { partsTotal, suggestedPackagePrice, type PackageSuggestion } from '../core/combo';
 import { confirm, notify } from '../core/dialog';
+import { pickMedia } from '../services/mediaPicker';
+import { uploadFile } from '../services/panelService';
 import type { Service } from '../models/types';
 import * as owner from '../services/ownerService';
 import { useAction } from './useAction';
@@ -21,9 +23,11 @@ interface Draft {
   isPackage: boolean;
   /** Paket fiyatı elle değiştirildi mi (değilse içerik değişince öneri fiyatı güncellenir) */
   priceTouched?: boolean;
+  /** Uzmanlık fotoğrafı (müşteri sitesinde görünür); yoksa null */
+  imageUrl: string | null;
 }
 
-const empty: Draft = { id: null, name: '', description: '', price: '', duration: '30', active: true, includes: [], isPackage: false };
+const empty: Draft = { id: null, name: '', description: '', price: '', duration: '30', active: true, includes: [], isPackage: false, imageUrl: null };
 
 /** Hizmet listesi + ekleme/düzenleme/pasife alma (sadece sahip). */
 export function useServices() {
@@ -39,7 +43,7 @@ export function useServices() {
     // Tek işlem olarak girilmiş "Saç + sakal" → aynı hizmet pakete çevrilir (id, fiyat, açıklama korunur)
     const old = sug?.convertId != null ? services.find((x) => x.id === sug.convertId) : undefined;
     if (old && sug) {
-      setDraft({ id: old.id, name: old.name, description: old.description ?? '', price: old.price > 0 ? String(old.price) : String(suggestedPackagePrice(sug.sum)), duration: sug.minutes > 0 ? String(sug.minutes) : old.durationMinutes ? String(old.durationMinutes) : '', active: old.active, includes: sug.includes, isPackage: true, priceTouched: old.price > 0 });
+      setDraft({ id: old.id, name: old.name, description: old.description ?? '', price: old.price > 0 ? String(old.price) : String(suggestedPackagePrice(sug.sum)), duration: sug.minutes > 0 ? String(sug.minutes) : old.durationMinutes ? String(old.durationMinutes) : '', active: old.active, includes: sug.includes, isPackage: true, priceTouched: old.price > 0, imageUrl: old.imageUrl ?? null });
       return;
     }
     setDraft({
@@ -62,6 +66,7 @@ export function useServices() {
       includes: s.includesServiceIds ?? [],
       isPackage: (s.includesServiceIds ?? []).length > 0,
       priceTouched: true,
+      imageUrl: s.imageUrl ?? null,
     });
   const patch = (p: Partial<Draft>) => setDraft((d) => (d ? { ...d, ...p, ...(p.price !== undefined ? { priceTouched: true } : {}) } : d));
   /** Pakete tek işlem ekle/çıkar; fiyat elle değişmediyse öneri fiyatı ve süre yeniden hesaplanır. */
@@ -85,7 +90,7 @@ export function useServices() {
     if (!Number.isFinite(price) || price < 0) return notify('Fiyat', 'Geçerli bir fiyat girin.');
     const dur = draft.duration.trim() ? Math.round(Number(draft.duration)) : null;
     if (dur !== null && (!Number.isFinite(dur) || dur < 5 || dur > 480)) return notify('Süre', 'Tahmini süre 5-480 dakika arasında olmalı (boş bırakılabilir).');
-    const payload = { name: draft.name.trim(), description: draft.description.trim() || null, price, durationMinutes: dur, active: draft.active, includesServiceIds: draft.isPackage ? draft.includes : [] };
+    const payload = { name: draft.name.trim(), description: draft.description.trim() || null, price, durationMinutes: dur, active: draft.active, includesServiceIds: draft.isPackage ? draft.includes : [], imageUrl: draft.imageUrl ?? '' };
     const ok = await run(() => (draft.id == null ? owner.createService(payload) : owner.updateService(draft.id, payload)), 'Kaydedilemedi');
     if (ok) {
       setDraft(null);
@@ -107,5 +112,22 @@ export function useServices() {
     await res.reload();
   }
 
-  return { ...res, services, draft, openNew, openPackage, openEdit, patch, toggleInclude, close: () => setDraft(null), save, remove, busy };
+  const [photoBusy, setPhotoBusy] = useState(false);
+  /** Galeriden 4:5 kırpılmış fotoğraf seçip yükler; adres taslağa yazılır, "Kaydet" ile hizmete bağlanır. */
+  async function pickPhoto() {
+    const [file] = await pickMedia({ aspect: [4, 5] });
+    if (!file) return;
+    setPhotoBusy(true);
+    try {
+      const { url } = await uploadFile(file);
+      patch({ imageUrl: url });
+    } catch (e) {
+      notify('Fotoğraf yüklenemedi', e instanceof Error ? e.message : 'Tekrar dene.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+  const removePhoto = () => patch({ imageUrl: null });
+
+  return { ...res, services, draft, pickPhoto, removePhoto, photoBusy, openNew, openPackage, openEdit, patch, toggleInclude, close: () => setDraft(null), save, remove, busy };
 }

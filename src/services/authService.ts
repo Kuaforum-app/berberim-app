@@ -1,6 +1,11 @@
 import { applyNewTokens, request } from '../core/api/client';
 import type { AuthResponse, InvitePreview, JoinPayload, RegisterBusinessPayload, SocialAuthResponse, SocialProvider, SocialRegisterPayload } from '../models/types';
 
+/** Sunucuda bu cihazın yenileme jetonunu iptal eder (çıkış). Hata yerel çıkışı durdurmaz; çağıran yakalar. */
+export function logout(refreshToken: string): Promise<void> {
+  return request('POST', '/api/auth/logout', { auth: false, body: { refreshToken } });
+}
+
 export function login(email: string, password: string): Promise<AuthResponse> {
   return request('POST', '/api/auth/login', { auth: false, body: { email: email.trim(), password } });
 }

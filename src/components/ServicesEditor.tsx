@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 
 import { useTheme } from '../context/ThemeContext';
 import { isPackage, packageSuggestions, partsTotal } from '../core/combo';
 import { minutesText, money } from '../core/format';
 import { radius, spacing } from '../core/theme';
+import { mediaUrl } from '../core/api/client';
 import type { Service } from '../models/types';
 import type { useServices } from '../viewmodels/useServices';
 import { Button, Chip, Empty, Field, SectionTitle, Sheet, Switcher } from './ui';
@@ -143,6 +144,7 @@ export function ServicesEditor({
               <PackagePrice vm={vm} />
               <Field label="Tahmini süre (dk)" value={d.duration} onChangeText={(v) => vm.patch({ duration: v.replace(/\D/g, '') })} keyboardType="number-pad" placeholder="45" hint="İçindeki işlemlerin süreleri toplanarak önerilir." />
               <Field label="Açıklama (isteğe bağlı)" value={d.description} onChangeText={(v) => vm.patch({ description: v })} multiline />
+              <ServicePhoto vm={vm} />
               {d.id != null ? <Switcher label="Aktif" value={d.active} onChange={(v) => vm.patch({ active: v })} hint="Kapalıysa müşteriler görmez." /> : null}
             </>
           ) : (
@@ -151,6 +153,7 @@ export function ServicesEditor({
               <Field label="Fiyat (₺)" value={d.price} onChangeText={(v) => vm.patch({ price: v })} keyboardType="decimal-pad" placeholder="300" />
               <Field label="Tahmini süre (dk)" value={d.duration} onChangeText={(v) => vm.patch({ duration: v.replace(/\D/g, '') })} keyboardType="number-pad" placeholder="30" hint="İsteğe bağlı. Onay ekranında öneri olarak çıkar." />
               <Field label="Açıklama (isteğe bağlı)" value={d.description} onChangeText={(v) => vm.patch({ description: v })} multiline />
+              <ServicePhoto vm={vm} />
               {d.id != null ? <Switcher label="Aktif" value={d.active} onChange={(v) => vm.patch({ active: v })} hint="Kapalıysa müşteriler görmez." /> : null}
             </>
           )
@@ -215,5 +218,29 @@ function PackagePrice({ vm }: { vm: ReturnType<typeof useServices> }) {
       }
       style={save < 0 ? { borderColor: colors.warning } : undefined}
     />
+  );
+}
+
+/** Uzmanlık fotoğrafı: müşteri sitesinde "Uzmanlık alanlarımız" kartında ve hizmet seçiminde görünür. */
+function ServicePhoto({ vm }: { vm: ReturnType<typeof useServices> }) {
+  const { colors, typography } = useTheme();
+  const url = vm.draft?.imageUrl;
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={typography.caption}>Fotoğraf (isteğe bağlı) · müşteri sayfasında "Uzmanlık alanlarımız" bölümünde görünür</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+        {url ? (
+          <Image source={{ uri: mediaUrl(url) }} style={{ width: 64, height: 80, borderRadius: radius.md, backgroundColor: colors.soft }} accessibilityLabel="Hizmet fotoğrafı" />
+        ) : (
+          <View style={{ width: 64, height: 80, borderRadius: radius.md, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name="image-outline" size={24} color={colors.muted} />
+          </View>
+        )}
+        <View style={{ flex: 1, gap: 6 }}>
+          <Button label={url ? 'Değiştir' : 'Fotoğraf ekle'} icon="camera-outline" variant="secondary" small onPress={vm.pickPhoto} loading={vm.photoBusy} />
+          {url ? <Button label="Kaldır" variant="ghost" small onPress={vm.removePhoto} disabled={vm.photoBusy} /> : null}
+        </View>
+      </View>
+    </View>
   );
 }
