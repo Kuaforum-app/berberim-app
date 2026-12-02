@@ -23,6 +23,7 @@ import { useEarlyClose } from '../../viewmodels/useEarlyClose';
 import { useMyGaps } from '../../viewmodels/useMyGaps';
 import { useProfileHint } from '../../viewmodels/useProfileHint';
 import { useToday } from '../../viewmodels/useToday';
+import { DayStats } from './DayStats';
 import { NextStrip } from './NextStrip';
 
 /** Dakikada bir yenilenen "şu an" (akıştaki saat çizgisi ve "x dk sonra" için). */
@@ -103,6 +104,15 @@ export function TodayScreen() {
           <MenuButton color={colors.ink} />
         </View>
 
+        {/* Günün özeti: sahip işletmenin, personel kendisinin sayıları (sunucu öyle gönderir) */}
+        <DayStats
+          total={data.todayCount}
+          completed={data.completedToday}
+          pending={data.pendingCount}
+          earned={data.todayRevenue}
+          onPending={() => nav.navigate('Requests')}
+        />
+
         {/* Sıradaki iş (kişinin kendisi) ve bugün kalan boş aralıkları */}
         {closedToday ? null : <NextStrip info={next} onOpen={act.select} />}
         {closedToday || gaps.gaps.length > 0 ? (
@@ -124,15 +134,6 @@ export function TodayScreen() {
         ) : null}
 
         <View style={s.body}>
-          {data.pendingCount > 0 ? (
-            <Pressable accessibilityRole="button" onPress={() => nav.navigate('Requests')} style={s.pendingLink} hitSlop={6}>
-              <Text style={[s.pendingText, { color: colors.brand2 }]}>
-                {data.pendingCount} istek onay bekliyor
-              </Text>
-              <Ionicons name="arrow-forward" size={16} color={colors.brand2} />
-            </Pressable>
-          ) : null}
-
           {session && !session.subscriptionActive ? (
             <Text style={[s.notice, { color: colors.danger, backgroundColor: colors.dangerSoft }]}>Aboneliğin sona erdi; yeni randevu istekleri alınamıyor.</Text>
           ) : trialDays !== null ? (
@@ -219,7 +220,7 @@ export function TodayScreen() {
             </>
           ) : null}
           <Text style={[typography.caption, { marginTop: spacing.lg }]}>
-            {[`%${Math.round(data.occupancyPercent)} dolu`, `${data.todayCount} randevu`, `${money(data.expectedTodayRevenue)} beklenen`, closedNote === 'yarın kapalı' ? 'yarın kapalı' : null]
+            {[`%${Math.round(data.occupancyPercent)} dolu`, `${money(data.expectedTodayRevenue)} beklenen`, closedNote === 'yarın kapalı' ? 'yarın kapalı' : null]
               .filter(Boolean)
               .join(' · ')}
           </Text>
@@ -374,8 +375,6 @@ const useStyles = makeStyles((colors) => ({
   },
   pillMore: { color: colors.muted, backgroundColor: colors.neutralSoft },
   body: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, gap: spacing.sm },
-  pendingLink: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 },
-  pendingText: { fontSize: 14, fontWeight: '700' },
   notice: { fontSize: 13, padding: spacing.sm, borderRadius: radius.sm, overflow: 'hidden' },
   section: { fontSize: 11, fontWeight: '700', letterSpacing: 1, color: colors.muted, marginTop: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.sm + 2, minHeight: 52 },
