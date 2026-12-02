@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBadge } from '../context/BadgeContext';
 import { useSession } from '../context/SessionContext';
 import { addDays, isValidPhone, suggestDuration, todayIso } from '../core/format';
+import { mergeIntoPackages } from '../core/combo';
 import { notify } from '../core/dialog';
 import type { CustomerSummary, DayAvailability } from '../models/types';
 import * as panel from '../services/panelService';
@@ -132,7 +133,9 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
     };
   }, [name]);
 
-  const toggleService = (id: number) => setServiceIds((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+  // Paketin parçaları tek tek seçilince pakete çevrilir (ör. saç + sakal → "Saç + sakal" paketi)
+  const toggleService = (id: number) =>
+    setServiceIds((c) => (c.includes(id) ? c.filter((x) => x !== id) : mergeIntoPackages(services.data ?? [], [...c, id])));
 
   const pickCustomer = (c: CustomerSummary) => {
     setName(c.name);

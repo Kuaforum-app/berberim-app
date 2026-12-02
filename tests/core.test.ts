@@ -75,3 +75,63 @@ test('şifre: 100 karakterden uzun kabul edilmez, boş şifre puan almaz', () =>
   assert.equal(checkPassword('a1' + 'x9'.repeat(50)).ok, false);
   assert.equal(checkPassword('').score, 0);
 });
+
+// ---- Paket (kombo): parçalar tek tek seçilince pakete çevrilir ----
+import { mergeIntoPackages } from '../src/core/combo.ts';
+
+const SVC = [
+  { id: 1, name: 'Saç kesimi', price: 300, durationMinutes: 30 },
+  { id: 2, name: 'Sakal', price: 150, durationMinutes: 15 },
+  { id: 3, name: 'Yıkama', price: 100, durationMinutes: 10 },
+  { id: 10, name: 'Saç + sakal', price: 400, durationMinutes: 45, includesServiceIds: [1, 2] },
+  { id: 11, name: 'Saç + sakal + yıkama', price: 500, durationMinutes: 55, includesServiceIds: [1, 2, 3] },
+];
+
+test('mergeIntoPackages: saç + sakal seçilince pakete çevrilir', () => {
+  assert.deepEqual(mergeIntoPackages(SVC, [1, 2]), [10]);
+  assert.deepEqual(mergeIntoPackages(SVC, [1]), [1]);
+});
+
+test('mergeIntoPackages: en büyük paket önce, fazla hizmet korunur', () => {
+  assert.deepEqual(mergeIntoPackages(SVC, [3, 1, 2]), [11]);
+  assert.deepEqual(mergeIntoPackages(SVC.filter((s) => s.id !== 11), [3, 1, 2]), [3, 10]);
+});
+
+test('mergeIntoPackages: paket pahalıysa ya da pasifse çevrilmez', () => {
+  const pricey = SVC.map((s) => (s.id === 10 ? { ...s, price: 999 } : s)).filter((s) => s.id !== 11);
+  assert.deepEqual(mergeIntoPackages(pricey, [1, 2]), [1, 2]);
+  const off = SVC.map((s) => (s.id >= 10 ? { ...s, active: false } : s));
+  assert.deepEqual(mergeIntoPackages(off, [1, 2]), [1, 2]);
+});
+
+import { upgradeOffers } from '../src/core/combo.ts';
+
+const SVC2 = [
+  { id: 1, name: 'Saç kesimi', price: 300, durationMinutes: 30 },
+  { id: 2, name: 'Sakal', price: 150, durationMinutes: 15 },
+  { id: 3, name: 'Fön', price: 150, durationMinutes: 15 },
+  { id: 4, name: 'Cilt bakımı', price: 250, durationMinutes: 30 },
+  { id: 10, name: 'Saç + sakal', price: 400, durationMinutes: 45, includesServiceIds: [1, 2] },
+  { id: 11, name: 'Saç + sakal + fön', price: 500, durationMinutes: 60, includesServiceIds: [1, 2, 3] },
+  { id: 12, name: 'Saç + sakal + cilt', price: 600, durationMinutes: 75, includesServiceIds: [1, 2, 4] },
+  { id: 13, name: 'Saç + sakal + fön + cilt', price: 650, durationMinutes: 90, includesServiceIds: [1, 2, 3, 4] },
+];
+
+test('mergeIntoPackages: seçili paket + eksik parça → büyük paket', () => {
+  assert.deepEqual(mergeIntoPackages(SVC2, [10, 3]), [11]);
+  assert.deepEqual(mergeIntoPackages(SVC2, [10, 3, 4]), [13]);
+});
+
+test('upgradeOffers: saç + sakal paketine fön, cilt, ikisi birden önerilir', () => {
+  const o = upgradeOffers(SVC2, [10]);
+  assert.deepEqual(o.map((x) => x.addNames), ['Fön', 'Cilt bakımı', 'Fön + Cilt bakımı']);
+  assert.deepEqual(o.map((x) => x.diff), [100, 200, 250]);
+  assert.equal(o[0].separate, 150);
+});
+
+test('upgradeOffers: tek hizmette yalnız tek ekleme; personeli olmayan paket önerilmez; boş seçim', () => {
+  assert.deepEqual(upgradeOffers(SVC2, [1]).map((x) => x.packageId), [10]);
+  assert.deepEqual(upgradeOffers(SVC2, [10], (id) => id !== 11).map((x) => x.packageId), [12, 13]);
+  assert.deepEqual(upgradeOffers(SVC2, []), []);
+  assert.deepEqual(upgradeOffers(SVC2, [13]), []);
+});

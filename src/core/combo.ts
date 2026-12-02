@@ -25,6 +25,82 @@ export function comboConflict(services: ComboService[], selectedIds: number[], i
   });
 }
 
+/**
+ * Seçilen tek işlemler bir paketin içindekilerin hepsini kapsıyorsa onları pakete çevirir
+ * ("Saç kesimi" + "Sakal" → "Saç + sakal"). En çok parça içeren paket önce alınır; paket ayrı ayrı
+ * toplamdan pahalıysa çevrilmez. Değişen bir şey yoksa aynı dizi döner.
+ */
+export function mergeIntoPackages(services: ComboService[], selectedIds: number[]): number[] {
+  const pkgs = services
+    .filter((s) => isPackage(s) && s.active !== false)
+    .sort((a, b) => (b.includesServiceIds?.length ?? 0) - (a.includesServiceIds?.length ?? 0));
+  let ids = selectedIds;
+  for (const p of pkgs) {
+    const parts = p.includesServiceIds ?? [];
+    // Seçili paketin içindekiler de sayılır: "Saç + sakal" paketi + "Fön" → "Saç + sakal + fön"
+    const covered = expandSelection(services, ids);
+    if (ids.includes(p.id) || !parts.every((id) => covered.includes(id))) continue;
+    if (p.price > partsTotal(services, parts).price) continue;
+    // Pakete tamamen sığan seçimler (tek işlem ya da küçük paket) düşer, paket eklenir. En az iki
+    // seçimi birleştirmiyorsa çevirme yok (zaten seçili büyük paketin içindeki küçük paket eklenmesin).
+    const keep = ids.filter((id) => !expandSelection(services, [id]).every((x) => parts.includes(x)));
+    if (ids.length - keep.length < 2) continue;
+    ids = [...keep, p.id];
+  }
+  return ids;
+}
+
+/** Seçimdeki paketleri içindeki tek işlemlere açar (tekrarsız). */
+export function expandSelection(services: ComboService[], selectedIds: number[]): number[] {
+  const out: number[] = [];
+  for (const id of selectedIds) {
+    const s = services.find((x) => x.id === id);
+    for (const part of s && isPackage(s) ? (s.includesServiceIds ?? []) : [id]) if (!out.includes(part)) out.push(part);
+  }
+  return out;
+}
+
+export interface UpgradeOffer {
+  packageId: number;
+  /** Eklenecek hizmetlerin adları ("Fön", "Fön + Cilt bakımı") */
+  addNames: string;
+  /** Şimdiki seçime göre fiyat farkı */
+  diff: number;
+  /** Eklenenler ayrı ayrı alınsa tutar */
+  separate: number;
+}
+
+/**
+ * Satış önerisi: seçimin TAMAMINI içeren ve üstüne bir şey ekleyen aktif paketler. En az ekleme
+ * isteyen önce, sonra en ucuz fark; en fazla `max` tane. Tek hizmet seçiliyken yalnız tek hizmet
+ * ekleyen paketler önerilir. `canBook` verilirse (ör. bu paketi yapan personel var mı) ona uymayan düşer.
+ */
+export function upgradeOffers(
+  services: ComboService[],
+  selectedIds: number[],
+  canBook: (id: number) => boolean = () => true,
+  max = 3,
+): UpgradeOffer[] {
+  const base = expandSelection(services, selectedIds);
+  if (base.length === 0) return [];
+  const current = selectedIds.reduce((t, id) => t + (services.find((s) => s.id === id)?.price ?? 0), 0);
+  const name = (id: number) => services.find((s) => s.id === id)?.name;
+  return services
+    .filter((p) => isPackage(p) && p.active !== false && !selectedIds.includes(p.id) && canBook(p.id))
+    .map((p) => ({ p, extra: (p.includesServiceIds ?? []).filter((id) => !base.includes(id)) }))
+    .filter(({ p, extra }) => base.every((id) => p.includesServiceIds?.includes(id)) && extra.length > 0 && (base.length > 1 || extra.length === 1))
+    .map(({ p, extra }) => ({
+      packageId: p.id,
+      addNames: extra.map(name).filter(Boolean).join(' + '),
+      diff: p.price - current,
+      separate: partsTotal(services, extra).price,
+      n: extra.length,
+    }))
+    .sort((a, b) => a.n - b.n || a.diff - b.diff)
+    .slice(0, max)
+    .map(({ n: _n, ...o }) => o);
+}
+
 /** Paketin içindeki hizmetler ayrı ayrı alınsa toplam fiyat ve süre. */
 export function partsTotal(services: ComboService[], ids: number[]): { price: number; minutes: number } {
   const parts = ids.map((id) => services.find((s) => s.id === id)).filter((s): s is ComboService => !!s);
