@@ -2,7 +2,7 @@
 
 Berber ve kişisel bakım işletmeleri için mobil uygulama. İşletme kaydolur (14 gün deneme), profilini ve fotoğraf/videolarını yönetir,
 müşterilerin QR/link ile gönderdiği **randevu isteklerini** onaylar (süreyi berber belirler), takvimini ve çalışanlarını yönetir.
-Müşteri tarafı ayrı PWA'dır (`D:\hadibakima-web`).
+Müşteri tarafı ayrı PWA'dır (`D:\Projeler\hadibakima\web`).
 
 ## Çalıştırma
 1. Backend'i başlat (`tools\dogrula.bat` ya da `mvnw spring-boot:run`), port 8080.
@@ -16,7 +16,7 @@ Müşteri tarafı ayrı PWA'dır (`D:\hadibakima-web`).
 Expo Go'da uzaktan bildirim ve `hadibakima://` linkleri çalışmaz. Gerçek cihaz/emülatör testi için bir kez development build kurulur
 (`eas.json` hazır: `development` = test APK'sı, `preview` = test edenlere dağıtılacak APK, `production` = Google Play).
 
-**1. Aşama — uygulamanın kendi sürümü** (D:\hadibakima-app klasöründe terminal):
+**1. Aşama — uygulamanın kendi sürümü** (D:\Projeler\hadibakima\app klasöründe terminal):
 1. `npm i -g eas-cli` → `eas login` → `eas init` (Expo'da proje açılır, app.json'a `extra.eas.projectId` yazılır).
 2. `npx expo install expo-dev-client`
 3. `eas build --profile development --platform android` (bulutta ~10-15 dk). Bitince emülatör açıkken `eas build:run -p android --latest` APK'yı kurar.
