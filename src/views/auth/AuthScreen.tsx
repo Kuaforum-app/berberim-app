@@ -50,48 +50,6 @@ export function AuthScreen() {
           </Text>
         </Gradient>
 
-        {!social && (showGoogle || apple) ? (
-          <View style={{ gap: spacing.sm }}>
-            {apple ? (
-              <View pointerEvents={socialOff ? 'none' : 'auto'} style={socialOff ? { opacity: 0.5 } : undefined}>
-                <apple.AppleAuthenticationButton
-                  buttonType={register ? apple.AppleAuthenticationButtonType.SIGN_UP : apple.AppleAuthenticationButtonType.SIGN_IN}
-                  buttonStyle={scheme === 'dark' ? apple.AppleAuthenticationButtonStyle.WHITE : apple.AppleAuthenticationButtonStyle.BLACK}
-                  cornerRadius={25}
-                  style={{ height: 50 }}
-                  onPress={() => vm.startSocial('APPLE')}
-                />
-              </View>
-            ) : null}
-            {showGoogle ? (
-              <Button
-                variant="ghost"
-                icon="logo-google"
-                label="Google ile devam et"
-                onPress={() => vm.startSocial('GOOGLE')}
-                loading={vm.socialBusy === 'GOOGLE'}
-                disabled={socialOff}
-              />
-            ) : null}
-            <Text style={[typography.caption, { textAlign: 'center' }]}>
-              Hesabın yoksa Google'daki adın ve e-postanla hemen açılır. Devam ederek{' '}
-              <Text style={s.link} onPress={() => Linking.openURL(TERMS_URL)}>
-                Kullanım Koşulları
-              </Text>
-              'nı kabul etmiş olursun; verilerin{' '}
-              <Text style={s.link} onPress={() => Linking.openURL(PRIVACY_URL)}>
-                Aydınlatma Metni
-              </Text>
-              'ne göre işlenir.
-            </Text>
-            <View style={s.orRow}>
-              <View style={s.orLine} />
-              <Text style={typography.caption}>ya da e-postayla</Text>
-              <View style={s.orLine} />
-            </View>
-          </View>
-        ) : null}
-
         {!register && accounts.length > 0 ? (
           <View style={{ gap: spacing.sm }}>
             <Text style={typography.eyebrow}>BU TELEFONDAKİ HESAPLAR</Text>
@@ -160,6 +118,36 @@ export function AuthScreen() {
             <Text style={{ color: colors.green, fontWeight: '700' }}>Şifremi unuttum</Text>
           </Pressable>
         ) : null}
+        {!social && (showGoogle || apple) ? (
+          <View style={{ gap: spacing.sm }}>
+            <View style={s.orRow}>
+              <View style={s.orLine} />
+              <Text style={typography.caption}>ya da</Text>
+              <View style={s.orLine} />
+            </View>
+            {apple ? (
+              <View pointerEvents={socialOff ? 'none' : 'auto'} style={socialOff ? { opacity: 0.5 } : undefined}>
+                <apple.AppleAuthenticationButton
+                  buttonType={register ? apple.AppleAuthenticationButtonType.SIGN_UP : apple.AppleAuthenticationButtonType.SIGN_IN}
+                  buttonStyle={scheme === 'dark' ? apple.AppleAuthenticationButtonStyle.WHITE : apple.AppleAuthenticationButtonStyle.BLACK}
+                  cornerRadius={25}
+                  style={{ height: 50 }}
+                  onPress={() => vm.startSocial('APPLE')}
+                />
+              </View>
+            ) : null}
+            {showGoogle ? (
+              <Button
+                variant="ghost"
+                icon="logo-google"
+                label="Google ile devam et"
+                onPress={() => vm.startSocial('GOOGLE')}
+                loading={vm.socialBusy === 'GOOGLE'}
+                disabled={socialOff}
+              />
+            ) : null}
+          </View>
+        ) : null}
         {/* Çalışan: işletmeden aldığı kodla kendi hesabını açar */}
         {social ? null : (
         <Pressable accessibilityRole="button" onPress={() => nav.navigate('Join')} style={({ pressed }) => [s.invite, pressed && { opacity: 0.85 }]}>
@@ -171,9 +159,9 @@ export function AuthScreen() {
           <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </Pressable>
         )}
-        {register ? (
+        {social ? null : (
           <Text style={[typography.caption, { textAlign: 'center' }]}>
-            Kaydolarak{' '}
+            {register || showGoogle || apple ? 'Devam ederek ' : 'Giriş yaparak '}
             <Text style={s.link} onPress={() => Linking.openURL(TERMS_URL)}>
               Kullanım Koşulları
             </Text>
@@ -183,7 +171,7 @@ export function AuthScreen() {
             </Text>
             'ne göre işlenir.
           </Text>
-        ) : null}
+        )}
       </ScrollView>
     </KeyboardAvoidingView>
   );
