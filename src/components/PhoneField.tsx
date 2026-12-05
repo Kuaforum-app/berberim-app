@@ -8,8 +8,8 @@ import { COUNTRIES, composePhone, formatNational, parsePhone, type Country } fro
 import { radius, spacing } from '../core/theme';
 
 /**
- * Telefon alanı: solda ülke kodu seçici (varsayılan 🇹🇷 +90), sağda yazarken biçimlenen numara (553 180 41 87).
- * value / onChangeText: "+90 553 180 41 87" biçiminde tam numara (boşsa "").
+ * Telefon alanı: solda ülke kodu seçici (varsayılan 🇹🇷 +90), sağda yazarken biçimlenen numara (5XX XXX XX XX).
+ * value / onChangeText: "+90 5XX XXX XX XX" biçiminde tam numara (boşsa "").
  */
 export function PhoneField({
   label,
@@ -40,7 +40,7 @@ export function PhoneField({
   }, [value]);
 
   const digits = parsed.country.iso === country.iso ? parsed.digits : '';
-  const placeholder = country.iso === 'TR' ? (landline ? '553 180 41 87 / 216 123 45 67' : '553 180 41 87') : formatNational(country, '1234567890');
+  const placeholder = country.iso === 'TR' ? (landline ? '5XX XXX XX XX / 216 123 45 67' : '5XX XXX XX XX') : formatNational(country, '1234567890');
 
   const change = (text: string) => {
     let d = text.replace(/\D/g, '');

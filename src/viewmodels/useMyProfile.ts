@@ -90,7 +90,7 @@ export function useMyProfile() {
       return false;
     }
     if (form.phoneNumber.trim() && !isValidPhoneValue(form.phoneNumber)) {
-      notify('Telefon', 'Telefon numarası geçersiz (ör. 553 180 41 87).');
+      notify('Telefon', 'Telefon numarası geçersiz (ör. 5XX XXX XX XX).');
       return false;
     }
     if (!form.useBusinessHours && form.workEndTime <= form.workStartTime) {

@@ -68,7 +68,7 @@ export function useJoin(initialCode?: string) {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) e.email = 'Geçerli bir e-posta yaz.';
     const pw = checkPassword(password);
     if (!pw.ok) e.password = pw.problem ?? 'Şifre yeterince güvenli değil.';
-    if (phone.trim() && !isValidPhone(phone)) e.phone = 'Telefon numarası geçersiz (ör. 553 180 41 87).';
+    if (phone.trim() && !isValidPhone(phone)) e.phone = 'Telefon numarası geçersiz (ör. 5XX XXX XX XX).';
     setErrors(e);
     setFormError(null);
     if (Object.keys(e).length || !invite) return;

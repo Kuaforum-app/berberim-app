@@ -14,10 +14,10 @@ import { checkPassword } from '../src/core/password.ts';
 const DE = COUNTRIES.find((c) => c.iso === 'DE')!;
 
 test('telefon: TR numarası her yazılış biçiminden aynı haneye çözülür', () => {
-  for (const v of ['5531804187', '05531804187', '0553 180 41 87', '+90 553 180 41 87', '0090 553 180 41 87']) {
+  for (const v of ['5321234567', '05321234567', '0532 123 45 67', '+90 532 123 45 67', '0090 532 123 45 67']) {
     const p = parsePhone(v);
     assert.equal(p.country.iso, 'TR', v);
-    assert.equal(p.digits, '5531804187', v);
+    assert.equal(p.digits, '5321234567', v);
   }
 });
 
@@ -28,20 +28,20 @@ test('telefon: yabancı numara ülke koduna göre ayrılır', () => {
 });
 
 test('telefon: sunucuya giden ve ekranda görünen biçim', () => {
-  assert.equal(formatNational(TURKEY, '5531804187'), '553 180 41 87');
-  assert.equal(composePhone(TURKEY, '553 180 41 87'), '+90 553 180 41 87');
+  assert.equal(formatNational(TURKEY, '5321234567'), '532 123 45 67');
+  assert.equal(composePhone(TURKEY, '532 123 45 67'), '+90 532 123 45 67');
   assert.equal(composePhone(TURKEY, ''), '');
-  assert.equal(displayPhone('+90 553 180 41 87'), '0553 180 41 87');
+  assert.equal(displayPhone('+90 532 123 45 67'), '0532 123 45 67');
   assert.equal(displayPhone('+49 15123456789'), '+49 151 234 567 89');
   assert.equal(displayPhone(null), '');
   assert.equal(composePhone(DE, '15123456789'), '+49 151 234 567 89');
 });
 
 test('telefon: geçerlilik — TR cep zorunlu, sabit hat yalnız izin verilince', () => {
-  assert.equal(isValidPhoneValue('0553 180 41 87'), true);
+  assert.equal(isValidPhoneValue('0532 123 45 67'), true);
   assert.equal(isValidPhoneValue('0212 555 12 34'), false);
   assert.equal(isValidPhoneValue('0212 555 12 34', { landline: true }), true);
-  assert.equal(isValidPhoneValue('553 180 41'), false, 'eksik hane');
+  assert.equal(isValidPhoneValue('532 180 41'), false, 'eksik hane');
   assert.equal(isValidPhoneValue('+49 151 2345'), true, 'yabancı 6+ hane');
   assert.equal(isValidPhoneValue('+49 12345'), false, 'yabancı 6 haneden kısa');
 });

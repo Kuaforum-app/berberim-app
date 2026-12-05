@@ -1,6 +1,6 @@
 /**
- * Telefon: ülke kodu + yerel numara. Varsayılan Türkiye (+90), TR numarası "553 180 41 87" biçiminde yazılır.
- * Sunucuya "+90 553 180 41 87" gider; sunucu TR cep numarasını 5531804187, yabancıyı +4915123456789 olarak saklar.
+ * Telefon: ülke kodu + yerel numara. Varsayılan Türkiye (+90), TR numarası "5XX XXX XX XX" biçiminde yazılır.
+ * Sunucuya "+90 5XX XXX XX XX" gider; sunucu TR cep numarasını 5XXXXXXXXX, yabancıyı +4915123456789 olarak saklar.
  */
 export interface Country {
   iso: string;
@@ -42,7 +42,7 @@ export const COUNTRIES: Country[] = [
 
 export const TURKEY = COUNTRIES[0];
 
-/** "5531804187" → "553 180 41 87"; diğer ülkeler 3'lü gruplar. */
+/** "5XXXXXXXXX" → "5XX XXX XX XX"; diğer ülkeler 3'lü gruplar. */
 export function formatNational(country: Country, digits: string): string {
   const d = digits.slice(0, country.max);
   if (country.iso === 'TR') {
@@ -51,7 +51,7 @@ export function formatNational(country: Country, digits: string): string {
   return d.replace(/(\d{3})(?=\d)/g, '$1 ');
 }
 
-/** Kayıtlı değeri ülke + yerel haneye ayırır ("+90 553…", "0553…", "5531804187", "+4915…"). */
+/** Kayıtlı değeri ülke + yerel haneye ayırır ("+90 5…", "05…", "5XXXXXXXXX", "+4915…"). */
 export function parsePhone(value: string | null | undefined): { country: Country; digits: string } {
   const raw = (value ?? '').trim();
   let d = raw.replace(/\D/g, '');
@@ -65,7 +65,7 @@ export function parsePhone(value: string | null | undefined): { country: Country
   return { country: TURKEY, digits: d };
 }
 
-/** Sunucuya gidecek biçim: "+90 553 180 41 87" (boşsa ""). */
+/** Sunucuya gidecek biçim: "+90 5XX XXX XX XX" (boşsa ""). */
 export function composePhone(country: Country, digits: string): string {
   const d = digits.replace(/\D/g, '');
   return d ? `+${country.code} ${formatNational(country, d)}` : '';
@@ -81,7 +81,7 @@ export function isValidPhoneValue(value: string, opts: { landline?: boolean } = 
   return digits.length >= 6 && digits.length <= 13;
 }
 
-/** Ekranda gösterim: TR "0553 180 41 87", yabancı "+49 151 234 567 89". */
+/** Ekranda gösterim: TR "05XX XXX XX XX", yabancı "+49 151 234 567 89". */
 export function displayPhone(value: string | null | undefined): string {
   if (!value) return '';
   const { country, digits } = parsePhone(value);

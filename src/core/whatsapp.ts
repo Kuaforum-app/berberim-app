@@ -3,7 +3,7 @@ import { Linking } from 'react-native';
 import { dayLong, hm, relativeDay } from './format';
 import { parsePhone } from './phone';
 
-/** wa.me bağlantısı: numara uluslararası rakamlarla ("905531804187"), metin hazır yazılı. Numara yoksa null. */
+/** wa.me bağlantısı: numara uluslararası rakamlarla ("905XXXXXXXXX"), metin hazır yazılı. Numara yoksa null. */
 export function whatsappUrl(phone: string | null | undefined, text: string): string | null {
   const { country, digits } = parsePhone(phone);
   if (digits.length < 6) return null;

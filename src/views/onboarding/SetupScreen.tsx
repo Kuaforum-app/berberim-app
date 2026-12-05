@@ -96,7 +96,7 @@ export function SetupScreen() {
     if (key === 'info') {
       const f = info.form;
       if (!f) return;
-      if (!isValidPhoneValue(f.phoneNumber, { landline: true })) return notify('Telefon', 'Müşterilerin ulaşabileceği geçerli bir telefon numarası yaz (ör. 553 180 41 87).');
+      if (!isValidPhoneValue(f.phoneNumber, { landline: true })) return notify('Telefon', 'Müşterilerin ulaşabileceği geçerli bir telefon numarası yaz (ör. 5XX XXX XX XX).');
       if (!f.address.trim()) return notify('Adres', 'İşletmenin adresini yaz; müşteri yol tarifini buradan alır.');
       if (await info.save()) goTo(step! + 1);
       return;

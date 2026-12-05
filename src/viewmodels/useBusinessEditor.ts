@@ -87,7 +87,7 @@ export function useBusinessEditor() {
       return false;
     }
     if (form.phoneNumber.trim() && !isValidPhoneValue(form.phoneNumber, { landline: true })) {
-      notify('Telefon', 'Telefon numarası geçersiz (ör. 553 180 41 87 ya da 216 123 45 67).');
+      notify('Telefon', 'Telefon numarası geçersiz (ör. 5XX XXX XX XX ya da 216 123 45 67).');
       return false;
     }
     if (form.workEndTime <= form.workStartTime) {

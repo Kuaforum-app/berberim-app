@@ -81,7 +81,7 @@ export function useAuthForm() {
     if (registering) {
       if (fields.businessName.trim().length < 2) e.businessName = 'İşletme adını girin.';
       if (fields.fullName.trim().length < 2) e.fullName = 'Adınızı ve soyadınızı girin.';
-      if (!isValidPhone(fields.phone)) e.phone = 'Geçerli bir cep telefonu gir (ör. 553 180 41 87).';
+      if (!isValidPhone(fields.phone)) e.phone = 'Geçerli bir cep telefonu gir (ör. 5XX XXX XX XX).';
       if (!category) e.category = 'İşletme türünü seç.';
       if (!audience) e.audience = 'Kime hizmet verdiğini seç.';
     }
