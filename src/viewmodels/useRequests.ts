@@ -11,7 +11,7 @@ export function useRequests() {
   const res = useResource(async () => {
     const from = todayIso();
     const list = await panel.getAppointments(from, addDays(from, 60));
-    return list.filter((a) => a.status === 'PENDING').sort((x, y) => x.startTime.localeCompare(y.startTime));
+    return list.filter((a) => a.status === 'PENDING' && !a.proposedStartTime).sort((x, y) => x.startTime.localeCompare(y.startTime));
   });
   useEffect(() => {
     if (res.data) setPending(res.data.length);

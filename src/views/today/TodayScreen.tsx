@@ -89,7 +89,9 @@ function FlowRow({
 }) {
   const { colors, typography } = useTheme();
   const s = useStyles();
-  const pending = a.status === 'PENDING';
+  // Saat önerisi müşteride: işletme onaylamaz, müşteri yanıtını bekler
+  const proposed = a.status === 'PENDING' && !!a.proposedStartTime;
+  const pending = a.status === 'PENDING' && !proposed;
   const done = a.status === 'COMPLETED' || a.status === 'NO_SHOW';
   const stripeColor = pending ? colors.pending : next ? colors.brand2 : done ? colors.done : colors.border;
   const service = a.services.map((x) => x.name).join(' + ');
@@ -111,6 +113,7 @@ function FlowRow({
             {a.customerName}
           </Text>
           {pending && <Pill label="Onay bekliyor" tone="pending" />}
+          {proposed && <Pill label="Müşteri yanıtı bekleniyor" tone="accent" />}
         </View>
         <Text style={typography.caption} numberOfLines={1}>
           {service} · {minutesText(a.durationMinutes)}{showStaff && a.staffName ? ` · ${a.staffName}` : ''}

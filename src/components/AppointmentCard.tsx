@@ -22,7 +22,7 @@ const MAX_FONT = 1.3;
 export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, onReject }: Props) {
   const { colors, typography } = useTheme();
   const s = useStyles();
-  const pending = item.status === 'PENDING';
+  const pending = item.status === 'PENDING' && !item.proposedStartTime;
   const timeText = pending ? `${hm(item.startTime)} civarı` : `${hm(item.startTime)} – ${hm(item.endTime)}`;
 
   const phoneHandled = useRef(false);

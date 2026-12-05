@@ -63,6 +63,9 @@ export function DayGrid({ layout, nowMinutes, dateKey, onPressAppointment, onPre
     if (ev.endMin <= nowMinutes || st === 'COMPLETED' || st === 'NO_SHOW') {
       return { box: { backgroundColor: colors.neutralSoft, opacity: 0.55 }, text: colors.muted, prefix: st === 'NO_SHOW' ? 'Gelmedi · ' : '' };
     }
+    if (st === 'PENDING' && ev.appointment?.proposedStartTime) {
+      return { box: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.border, borderStyle: 'dashed' }, text: colors.muted, prefix: 'Müşteri yanıtı bekleniyor · ' };
+    }
     if (st === 'PENDING') {
       return { box: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.brand2, borderStyle: 'dashed' }, text: colors.brand2, prefix: 'Onay bekliyor · ' };
     }
@@ -134,7 +137,7 @@ export function DayGrid({ layout, nowMinutes, dateKey, onPressAppointment, onPre
             const services = a.services.map((x) => x.name).join(' + ');
             const first = ev.key === nextKey ? `${toHm(ev.startMin)} · sıradaki` : range;
             const isPast = ev.endMin <= nowMinutes || a.status === 'COMPLETED' || a.status === 'NO_SHOW';
-            const isPending = a.status === 'PENDING';
+            const isPending = a.status === 'PENDING' && !a.proposedStartTime;
             const isNext = ev.key === nextKey;
 
             let stripeColor = colors.border;
