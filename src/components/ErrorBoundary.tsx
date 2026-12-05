@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius, typography } from '../core/theme';
+import { reportError } from '../core/sentry';
 
 type Props = { children: React.ReactNode };
 type State = { error: Error | null };
@@ -19,6 +20,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
+    reportError(error, { componentStack: info.componentStack });
     if (__DEV__) {
       console.error('[cokme]', error, info.componentStack);
     }

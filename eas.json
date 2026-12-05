@@ -21,7 +21,8 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://hadibakima.com",
         "EXPO_PUBLIC_WEB_URL": "https://hadibakima.com",
-        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "295242368109-etdvtrbsatrlaqa5mv0hiifceld0lfv3.apps.googleusercontent.com"
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "295242368109-etdvtrbsatrlaqa5mv0hiifceld0lfv3.apps.googleusercontent.com",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://b147621bc385016a3a7cc88f2a0425f7@o4512517928452096.ingest.de.sentry.io/4512546820915280"
       }
     },
     "production": {
@@ -30,7 +31,8 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://hadibakima.com",
         "EXPO_PUBLIC_WEB_URL": "https://hadibakima.com",
-        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "295242368109-etdvtrbsatrlaqa5mv0hiifceld0lfv3.apps.googleusercontent.com"
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "295242368109-etdvtrbsatrlaqa5mv0hiifceld0lfv3.apps.googleusercontent.com",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://b147621bc385016a3a7cc88f2a0425f7@o4512517928452096.ingest.de.sentry.io/4512546820915280"
       }
     }
   },

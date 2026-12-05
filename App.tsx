@@ -6,6 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ErrorBoundary } from './src/components/ErrorBoundary';
+import { initSentry } from './src/core/sentry';
 import { ToastHost } from './src/components/Toast';
 import { DialogHost } from './src/components/DialogHost';
 import { BadgeProvider } from './src/context/BadgeContext';
@@ -13,6 +14,7 @@ import { SessionProvider } from './src/context/SessionContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
 
 // Açılış ekranı oturum okunana kadar kalsın (aksi hâlde koyu temada önce açık renkli boş ekran parlıyordu).
+initSentry();
 SplashScreen.preventAutoHideAsync().catch(() => {});
 import { API_BASE_URL, CONFIG_ERROR } from './src/core/config';
 import { colors, typography } from './src/core/theme';
