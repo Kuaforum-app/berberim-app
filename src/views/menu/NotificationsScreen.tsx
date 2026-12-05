@@ -77,7 +77,7 @@ export function NotificationsScreen() {
         </View>
         <Ionicons name={iconName} size={20} color={iconColor} />
         <View style={s.content}>
-          <Text style={[typography.body, { fontWeight: '600' }]} numberOfLines={1}>{item.title}</Text>
+          <Text style={typography.subtitle} numberOfLines={1}>{item.title}</Text>
           {item.body ? <Text style={typography.caption} numberOfLines={2}>{item.body}</Text> : null}
           {item.stateLabel ? (
             <Pill label={item.state === 'DONE' ? 'Tamamlandı' : item.stateLabel} tone={item.state === 'ACTION' ? 'accent' : item.state === 'DONE' ? 'done' : 'pending'} />
@@ -150,7 +150,7 @@ function dayTag(createdAt: string): string | null {
 const useStyles = makeStyles((colors) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.border },
   timeCol: { width: 50, gap: 1 },
-  time: { fontSize: 13, fontWeight: '700', color: colors.ink },
+  time: { fontSize: 13, fontWeight: '600', color: colors.ink },
   day: { fontSize: 11, fontWeight: '600', color: colors.muted },
   allDone: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
   content: { flex: 1, gap: 2 },

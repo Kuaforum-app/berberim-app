@@ -180,12 +180,12 @@ function ServiceRow({ s, onPress, sub, saving }: { s: Service; onPress: () => vo
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Text style={[typography.body, { fontWeight: '600' }]}>{s.name}</Text>
+          <Text style={typography.subtitle}>{s.name}</Text>
           <Text style={typography.caption}>{meta || 'Süre belirtilmedi'}</Text>
         </View>
         <View style={{ alignItems: 'flex-end', gap: 2 }}>
           {s.price > 0 ? (
-            <Text style={{ fontSize: 14, fontWeight: '600', color: colors.ink }}>{money(s.price)}</Text>
+            <Text style={typography.subtitle}>{money(s.price)}</Text>
           ) : (
             // Müşteri sitesinde "Fiyat sorunuz" görünür; sahibe girmesi hatırlatılır.
             <Text style={[typography.caption, { color: colors.warning, fontWeight: '600' }]}>Fiyat girilmemiş</Text>

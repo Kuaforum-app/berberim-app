@@ -60,7 +60,7 @@ export function QrScreen() {
       </View>
       <View style={s.sectionWrapper}>
         <SectionTitle title="Randevu linkiniz" />
-        <Text selectable style={[typography.body, { fontWeight: '600', color: colors.brand2 }]}>
+        <Text selectable style={[typography.subtitle, { color: colors.brand2 }]}>
           {url}
         </Text>
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>

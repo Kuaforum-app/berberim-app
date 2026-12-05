@@ -190,7 +190,7 @@ const useStyles = makeStyles((colors, { typography }) => ({
   dayOn: { backgroundColor: colors.brand2 },
   dayName: { ...typography.eyebrow, color: colors.muted },
   dayNum: { ...typography.valueSm, color: colors.ink },
-  dayReason: { fontSize: 9, fontWeight: '700', color: colors.muted },
+  dayReason: { fontSize: 11, fontWeight: '600', color: colors.muted },
   suggestions: { gap: 0 },
   suggestion: { paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 2 },
   errorRow: { gap: 6 },

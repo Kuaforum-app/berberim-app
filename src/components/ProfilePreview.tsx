@@ -119,7 +119,7 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
                     {st.fullName.split(' ')[0]}
                   </Text>
                   {st.title ? (
-                    <Text style={[typography.caption, { fontSize: 12 }]} numberOfLines={1}>
+                    <Text style={typography.caption} numberOfLines={1}>
                       {st.title}
                     </Text>
                   ) : null}
@@ -165,7 +165,7 @@ function GalleryTile({ uri, size }: { uri?: string; size: { width: number; heigh
     return (
       <View style={[s.tile, size, s.tileBroken]} accessibilityRole="image" accessibilityLabel="Fotoğraf yüklenemedi">
         <Ionicons name="image-outline" size={20} color={colors.muted} />
-        <Text style={[typography.caption, { fontSize: 10, textAlign: 'center', marginTop: 2 }]}>Yüklenemedi</Text>
+        <Text style={[typography.caption, { fontSize: 11, textAlign: 'center', marginTop: 2 }]}>Yüklenemedi</Text>
       </View>
     );
   }
@@ -213,7 +213,7 @@ function Stat({ value, label }: { value: number; label: string }) {
   return (
     <View style={s.stat}>
       <Text style={{ fontSize: 18, fontWeight: '600', color: colors.ink }}>{value}</Text>
-      <Text style={[typography.caption, { fontSize: 12 }]}>{label}</Text>
+      <Text style={typography.caption}>{label}</Text>
     </View>
   );
 }

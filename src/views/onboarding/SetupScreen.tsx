@@ -176,7 +176,7 @@ export function SetupScreen() {
               <View style={[s.dot, i < step && s.dotDone, i === step && s.dotNow]}>
                 {i < step ? <Ionicons name="checkmark" size={14} color={colors.onBrand} /> : <Text style={[s.dotText, i === step && { color: colors.onBrand }]}>{i + 1}</Text>}
               </View>
-              <Text style={[s.dotLabel, i === step && { color: colors.ink, fontWeight: '800' }]}>{x.short}</Text>
+              <Text style={[s.dotLabel, i === step && { color: colors.ink, fontWeight: '600' }]}>{x.short}</Text>
             </View>
           ))}
         </View>

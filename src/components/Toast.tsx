@@ -69,5 +69,5 @@ const useStyles = makeStyles((colors) => ({
     shadowOffset: { width: 0, height: 6 },
     elevation: 6,
   },
-  text: { color: colors.onBrand, fontSize: 15, fontWeight: '700', flex: 1 },
+  text: { color: colors.onBrand, fontSize: 15, fontWeight: '600', flex: 1 },
 }));

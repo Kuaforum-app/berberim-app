@@ -127,5 +127,5 @@ function TimeStepper({ label, value, onChange, min = '00:00', max = '23:59' }: {
 const useStyles = makeStyles((colors) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   btn: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
-  value: { minWidth: 64, textAlign: 'center', fontSize: 20, fontWeight: '800', color: colors.ink },
+  value: { minWidth: 64, textAlign: 'center', fontSize: 20, fontWeight: '600', color: colors.ink },
 }));

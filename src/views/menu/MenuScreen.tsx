@@ -50,7 +50,7 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
           <Avatar name={session?.fullName ?? ''} size={40} />
           <View style={{ flex: 1 }}>
-            <Text style={[typography.body, { fontWeight: '600' }]}>{session?.fullName}</Text>
+            <Text style={typography.subtitle}>{session?.fullName}</Text>
             <Text style={typography.caption}>
               {session?.businessName} · {isOwner ? 'İşletme sahibi' : 'Çalışan'}
             </Text>
@@ -83,7 +83,7 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
               <Ionicons name={i.icon} size={20} color={colors.brand2} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[typography.body, { fontWeight: '600' }]}>{i.title}</Text>
+              <Text style={typography.subtitle}>{i.title}</Text>
               <Text style={typography.caption} numberOfLines={1}>{i.sub}</Text>
             </View>
             <Ionicons name="chevron-forward-outline" size={16} color={colors.placeholder} />

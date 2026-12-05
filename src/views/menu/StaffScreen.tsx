@@ -49,7 +49,7 @@ export function StaffScreen() {
                   <Text style={s.codeSmall}>{i.displayCode}</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[typography.body, { fontWeight: '600' }]}>{i.fullName ?? 'İsimsiz davet'}</Text>
+                  <Text style={typography.subtitle}>{i.fullName ?? 'İsimsiz davet'}</Text>
                   <Text style={typography.caption}>Katılmayı bekliyor · {daysLeft(i.expiresAt)} gün geçerli</Text>
                 </View>
               </View>
@@ -67,7 +67,7 @@ export function StaffScreen() {
           <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
             <Avatar name={st.fullName} url={st.avatarUrl} size={36} />
             <View style={{ flex: 1 }}>
-              <Text style={[typography.body, { fontWeight: '600' }]}>{st.fullName}</Text>
+              <Text style={typography.subtitle}>{st.fullName}</Text>
               <Text style={typography.caption}>
                 {[st.role === 'OWNER' ? 'İşletme sahibi' : st.title, st.email].filter(Boolean).join(' · ')}
               </Text>
@@ -136,9 +136,9 @@ export function StaffScreen() {
 
 const useStyles = makeStyles((colors) => ({
   codeBox: { backgroundColor: colors.soft, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  codeSmall: { color: colors.brand2, fontWeight: '700', fontSize: 16, letterSpacing: 2 },
+  codeSmall: { color: colors.brand2, fontWeight: '600', fontSize: 16, letterSpacing: 2 },
   codeBig: { backgroundColor: colors.soft, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.brand2, borderStyle: 'dashed', paddingVertical: spacing.xl, paddingHorizontal: spacing.xxl },
-  codeBigText: { color: colors.brand2, fontWeight: '700', fontSize: 38, letterSpacing: 6 },
+  codeBigText: { color: colors.brand2, fontWeight: '600', fontSize: 38, letterSpacing: 6 },
   note: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   row: { paddingVertical: spacing.md, minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.border },
 }));

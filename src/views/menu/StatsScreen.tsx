@@ -87,8 +87,8 @@ export function StatsScreen() {
             {data.months.map((m) => (
               <View key={m.month} style={s.monthRow}>
                 <View style={s.monthHead}>
-                  <Text style={[typography.body, { fontWeight: '600', flex: 1 }]}>{ayEtiketi(m.month)}</Text>
-                  <Text style={[typography.body, { fontWeight: '600' }]}>{money(m.revenue)}</Text>
+                  <Text style={[typography.subtitle, { flex: 1 }]}>{ayEtiketi(m.month)}</Text>
+                  <Text style={typography.subtitle}>{money(m.revenue)}</Text>
                 </View>
                 <View style={s.track}>
                   <View style={[s.bar, { width: enYuksek > 0 ? `${Math.round((m.revenue / enYuksek) * 100)}%` : '0%' }]} />
@@ -108,9 +108,9 @@ export function StatsScreen() {
               <View style={s.sectionContent}>
                 {data.staff.map((st, idx) => (
                   <View key={st.staffId} style={[s.row, idx !== data.staff.length - 1 && s.rowDivider]}>
-                    <Text style={[typography.body, { fontWeight: '600', flex: 1 }]} numberOfLines={1}>{st.fullName}</Text>
+                    <Text style={[typography.subtitle, { flex: 1 }]} numberOfLines={1}>{st.fullName}</Text>
                     <View style={s.rowEnd}>
-                      <Text style={[typography.body, { fontWeight: '600' }]}>{money(st.revenue)}</Text>
+                      <Text style={typography.subtitle}>{money(st.revenue)}</Text>
                       <Text style={typography.caption}>{st.completedCount} randevu</Text>
                     </View>
                   </View>
@@ -126,8 +126,8 @@ export function StatsScreen() {
               <View style={s.sectionContent}>
                 {data.topServices.map((svc, idx) => (
                   <View key={svc.serviceId} style={[s.row, idx !== data.topServices.length - 1 && s.rowDivider]}>
-                    <Text style={[typography.body, { fontWeight: '600', flex: 1 }]} numberOfLines={1}>{svc.name}</Text>
-                    <Text style={[typography.body, { fontWeight: '600' }]}>{svc.count}</Text>
+                    <Text style={[typography.subtitle, { flex: 1 }]} numberOfLines={1}>{svc.name}</Text>
+                    <Text style={typography.subtitle}>{svc.count}</Text>
                   </View>
                 ))}
               </View>

@@ -84,7 +84,7 @@ function Tabs() {
         ),
         tabBarActiveTintColor: colors.green,
         tabBarInactiveTintColor: colors.muted,
-        tabBarLabelStyle: { fontWeight: '700', fontSize: 12 },
+        tabBarLabelStyle: { fontWeight: '600', fontSize: 12 },
         tabBarIcon: ({ focused, color, size }) => <Ionicons name={ICONS[route.name][focused ? 0 : 1]} size={size} color={color} />,
       })}
     >

@@ -41,7 +41,7 @@ export function AppointmentActionSheets({ act }: { act: ReturnType<typeof useApp
               {hm(a.startTime)} – {hm(a.endTime)} · {a.services.map((x) => x.name).join(', ')}
             </Text>
             {a.proposedStartTime ? (
-              <Text style={[typography.caption, { color: colors.brand2, fontWeight: '600', fontSize: 13 }]}>
+              <Text style={[typography.caption, { color: colors.brand2, fontWeight: '600' }]}>
                 Yeni saat önerildi: {relativeDay(a.proposedStartTime.slice(0, 10))} {hm(a.proposedStartTime)}
                 {a.proposedStaffName && a.proposedStaffId !== a.staffId ? ` · ${a.proposedStaffName}` : ''} · müşteri yanıtı bekleniyor
               </Text>

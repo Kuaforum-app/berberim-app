@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { ToastHost } from './src/components/Toast';
+import { DialogHost } from './src/components/DialogHost';
 import { BadgeProvider } from './src/context/BadgeContext';
 import { SessionProvider } from './src/context/SessionContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
@@ -72,6 +73,7 @@ export default function App() {
             <BadgeProvider>
               <RootNavigator />
               <ToastHost />
+              <DialogHost />
               <ThemedStatusBar />
             </BadgeProvider>
           </SessionProvider>

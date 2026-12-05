@@ -38,5 +38,5 @@ export function VerifyEmailCard() {
 const useStyles = makeStyles((colors) => ({
   head: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },
   icon: { width: 42, height: 42, borderRadius: radius.md, backgroundColor: colors.warningSoft, alignItems: 'center', justifyContent: 'center' },
-  code: { fontSize: 22, letterSpacing: 8, fontWeight: '700', textAlign: 'center' },
+  code: { fontSize: 22, letterSpacing: 8, fontWeight: '600', textAlign: 'center' },
 }));
