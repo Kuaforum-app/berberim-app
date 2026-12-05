@@ -3,15 +3,12 @@ import React from 'react';
 import { Text, View } from 'react-native';
 
 import { PasswordField } from '../../components/PasswordField';
-import { Button, Field, Screen } from '../../components/ui';
-import { radius, spacing } from '../../core/theme';
+import { Button, Field, Screen, Note } from '../../components/ui';
+import { spacing } from '../../core/theme';
 import { CONFIRM_WORD, useDeleteAccount } from '../../viewmodels/useDeleteAccount';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 
-/**
- * Hesap silme (Google Play / App Store ve KVKK gereği uygulama içinden yapılabilmeli).
- * Çalışan: kişisel bilgileri silinir, hesabı kapanır. Sahip: işletme bütünüyle silinir.
- */
+
 export function DeleteAccountScreen() {
   const { colors, typography } = useTheme();
   const s = useStyles();
@@ -31,13 +28,7 @@ export function DeleteAccountScreen() {
     <Screen
       footer={<Button label="Hesabımı kalıcı olarak sil" icon="trash-outline" variant="danger" onPress={remove} loading={busy} disabled={!ready} />}
     >
-      <View style={s.warn}>
-        <Ionicons name="warning-outline" size={22} color={colors.danger} />
-        <View style={{ flex: 1, gap: 4 }}>
-          <Text style={[typography.subtitle, { color: colors.danger }]}>Bu işlem geri alınamaz</Text>
-          <Text style={typography.caption}>Silinen bilgiler geri getirilemez.</Text>
-        </View>
-      </View>
+      <Note icon="warning-outline" tone="danger" text="Bu işlem geri alınamaz. Silinen bilgiler geri getirilemez." />
 
       <Text style={typography.subtitle}>Silinecekler</Text>
       <View style={{ gap: spacing.sm }}>
@@ -49,7 +40,7 @@ export function DeleteAccountScreen() {
         ))}
       </View>
       {!isOwner ? (
-        <Text style={typography.caption}>Geçmiş randevular işletmenin kaydı olduğu için kalır; orada adın yerine “Eski çalışan” görünür.</Text>
+        <Text style={typography.caption}>Geçmiş randevular işletmenin kaydı olduğu için kalır; orada adın yerine "Eski çalışan" görünür.</Text>
       ) : null}
 
       {isOwner ? (
@@ -78,6 +69,5 @@ export function DeleteAccountScreen() {
 }
 
 const useStyles = makeStyles((colors) => ({
-  warn: { flexDirection: 'row', gap: spacing.sm, backgroundColor: colors.dangerSoft, borderRadius: radius.lg, padding: spacing.lg, alignItems: 'flex-start' },
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 }));

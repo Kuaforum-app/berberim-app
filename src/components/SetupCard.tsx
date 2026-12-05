@@ -56,10 +56,10 @@ function SetupCardInner({ onHide }: { onHide: () => void }) {
   );
 }
 
-const useStyles = makeStyles((colors) => ({
+const useStyles = makeStyles((colors, { typography }) => ({
   card: { borderRadius: radius.lg, overflow: 'hidden', padding: spacing.lg, gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   icon: { width: 42, height: 42, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
-  count: { color: colors.white, fontSize: 18, fontWeight: '800' },
-  hide: { color: colors.accent, fontSize: 12, fontWeight: '700' },
+  count: { ...typography.valueLg, color: colors.white },
+  hide: { ...typography.eyebrow, color: colors.accent },
 }));

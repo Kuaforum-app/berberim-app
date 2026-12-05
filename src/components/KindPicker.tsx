@@ -1,11 +1,11 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 
-import { makeStyles } from '../context/ThemeContext';
+import { makeStyles, useTheme } from '../context/ThemeContext';
 import { AUDIENCE_OPTIONS, CATEGORY_OPTIONS } from '../core/businessKind';
-import type { Palette } from '../core/theme';
 import type { BusinessAudience, BusinessCategory } from '../models/types';
 import { Chip } from './ui';
+import { spacing } from '../core/theme';
 
 /**
  * İşletme türü (Kuaför / Güzellik salonu / Masaj ve spa) ve kitlesi (Kadın / Erkek / Kadın ve erkek).
@@ -26,6 +26,7 @@ export function KindPicker({
   categoryError?: string;
   audienceError?: string;
 }) {
+  const { typography } = useTheme();
   const s = useStyles();
   return (
     <>
@@ -51,9 +52,9 @@ export function KindPicker({
   );
 }
 
-const useStyles = makeStyles((colors: Palette) => ({
-  group: { gap: 6 },
-  label: { fontSize: 14, fontWeight: '700', color: colors.ink },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  error: { color: colors.danger, fontSize: 13 },
+const useStyles = makeStyles((colors, { typography }) => ({
+  group: { gap: spacing.xs },
+  label: { ...typography.eyebrow },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  error: { ...typography.caption, color: colors.danger },
 }));

@@ -3,7 +3,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useCallback } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { Button, Empty, ErrorView, ListScreen, Loading, SectionTitle } from '../../components/ui';
+import { Button, Empty, ErrorView, ListScreen, Loading, SectionTitle, Note, Pill } from '../../components/ui';
 import { addDays, dayLong, hm, todayIso } from '../../core/format';
 import { spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
@@ -39,11 +39,11 @@ export function NotificationsScreen() {
         break;
       case 'REMINDER':
         iconName = 'alarm-outline';
-        iconColor = colors.green;
+        iconColor = colors.brand2;
         break;
       case 'STAFF_JOINED':
         iconName = 'person-add-outline';
-        iconColor = colors.green;
+        iconColor = colors.brand2;
         break;
       default:
         iconName = 'notifications-outline';
@@ -75,15 +75,12 @@ export function NotificationsScreen() {
           <Text style={s.time}>{hm(item.createdAt)}</Text>
           {dayTag(item.createdAt) ? <Text style={s.day}>{dayTag(item.createdAt)}</Text> : null}
         </View>
-        <Ionicons name={iconName} size={18} color={iconColor} />
+        <Ionicons name={iconName} size={20} color={iconColor} />
         <View style={s.content}>
-          <Text style={[typography.body, { fontWeight: '700' }]} numberOfLines={1}>{item.title}</Text>
+          <Text style={[typography.body, { fontWeight: '600' }]} numberOfLines={1}>{item.title}</Text>
           {item.body ? <Text style={typography.caption} numberOfLines={2}>{item.body}</Text> : null}
           {item.stateLabel ? (
-            <Text style={[s.state, item.state === 'ACTION' ? { color: colors.brand2 } : item.state === 'DONE' ? { color: colors.green } : { color: colors.muted }]}>
-              {item.state === 'DONE' ? '✓ ' : ''}
-              {item.stateLabel}
-            </Text>
+            <Pill label={item.state === 'DONE' ? 'Tamamlandı' : item.stateLabel} tone={item.state === 'ACTION' ? 'accent' : item.state === 'DONE' ? 'done' : 'pending'} />
           ) : null}
         </View>
       </Pressable>
@@ -93,15 +90,13 @@ export function NotificationsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
       {push.denied ? (
-        <View style={s.permWarn} accessibilityRole="alert">
-          <Ionicons name="notifications-off-outline" size={20} color={colors.warning} />
-          <Text style={[typography.caption, { flex: 1 }]}>
-            Bildirim izni kapalı: uygulama kapalıyken yeni randevu isteklerini ve hatırlatmaları göremezsin.
-          </Text>
-          <Pressable accessibilityRole="button" onPress={push.openSettings} style={s.permBtn}>
-            <Text style={[typography.caption, { fontWeight: '700', color: colors.green }]}>Ayarları aç</Text>
-          </Pressable>
-        </View>
+        <Note
+          icon="notifications-off-outline"
+          tone="warning"
+          text="Bildirim izni kapalı: uygulama kapalıyken yeni randevu isteklerini ve hatırlatmaları göremezsin."
+          actionLabel="Ayarları aç"
+          onPress={push.openSettings}
+        />
       ) : null}
 
       {loading ? (
@@ -128,7 +123,7 @@ export function NotificationsScreen() {
           <SectionTitle title={pending.length > 0 ? `BEKLEYEN · ${pending.length}` : 'BEKLEYEN'} />
           {pending.length === 0 ? (
             <View style={s.allDone}>
-              <Ionicons name="checkmark-circle" size={20} color={colors.green} />
+              <Ionicons name="checkmark-circle-outline" size={20} color={colors.done} />
               <Text style={typography.caption}>Bekleyen iş yok, hepsi halledilmiş.</Text>
             </View>
           ) : (
@@ -152,14 +147,11 @@ function dayTag(createdAt: string): string | null {
   return `${num} ${month.slice(0, 3)}`;
 }
 
-const useStyles = makeStyles((colors) => ({
-  permWarn: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: colors.warningSoft, borderBottomWidth: 1, borderBottomColor: colors.border },
-  permBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm + 2, minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.border },
+const useStyles = makeStyles((colors, { typography }) => ({
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.border },
   timeCol: { width: 50, gap: 1 },
-  time: { fontSize: 13, fontWeight: '800', color: colors.ink },
+  time: { fontSize: 13, fontWeight: '700', color: colors.ink },
   day: { fontSize: 11, fontWeight: '600', color: colors.muted },
   allDone: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
   content: { flex: 1, gap: 2 },
-  state: { fontSize: 12, fontWeight: '700' },
 }));

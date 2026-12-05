@@ -48,7 +48,7 @@ export function MyProfileScreen() {
     <Screen footer={<Button label={fromSetup ? 'Kaydet ve devam et' : 'Kaydet'} icon="save-outline" onPress={save} loading={vm.busy} />}>
       <Pressable accessibilityRole="button" onPress={vm.changeAvatar} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
         <Avatar name={p.fullName} url={p.avatarUrl} size={68} />
-        <Text style={{ color: colors.green, fontWeight: '700' }}>Fotoğrafı değiştir</Text>
+        <Text style={[typography.link, { color: colors.brand2 }]}>Fotoğrafı değiştir</Text>
       </Pressable>
 
       {/* Mesai en üstte: en sık değişen ayar */}
@@ -74,7 +74,7 @@ export function MyProfileScreen() {
           />
         </>
       ) : null}
-      <Text style={typography.caption}>İzin günlerim</Text>
+      <Text style={typography.eyebrow}>İzin günlerim</Text>
       <View style={s.wrap}>
         {WEEKDAYS.map((d) => (
           <Chip key={d.value} label={d.short} selected={f.offDays.includes(d.value)} onPress={() => vm.toggleOff(d.value)} />
@@ -101,7 +101,7 @@ export function MyProfileScreen() {
           <View key={u} style={[s.tile, grid.tile]}>
             <Image source={{ uri: mediaUrl(u) ?? undefined }} style={StyleSheet.absoluteFill} resizeMode="cover" />
             <Pressable accessibilityRole="button" accessibilityLabel="Fotoğrafı sil" style={s.remove} onPress={() => vm.removeWork(u)} hitSlop={10}>
-              <Ionicons name="close" size={16} color={colors.white} />
+              <Ionicons name="close-outline" size={16} color={colors.white} />
             </Pressable>
           </View>
         ))}
@@ -134,9 +134,9 @@ export function MyProfileScreen() {
   );
 }
 
-const useStyles = makeStyles((colors) => ({
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+const useStyles = makeStyles((colors, { typography }) => ({
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tile: { borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.neutralSoft },
-  remove: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' },
+  remove: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center' },
 }));

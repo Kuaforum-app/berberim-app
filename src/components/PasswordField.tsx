@@ -29,9 +29,9 @@ export function PasswordField({
   const s = useStyles();
   const [show, setShow] = useState(false);
   const c = checkPassword(value);
-  const barColor = [colors.border, colors.danger, colors.warning, colors.green, colors.greenDark][c.score];
+  const barColor = [colors.border, colors.danger, colors.warning, colors.done, colors.done][c.score];
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: spacing.xs }}>
       <Text style={s.label}>{label}</Text>
       <View style={[s.row, error ? { borderColor: colors.danger } : null]}>
         <TextInput
@@ -51,7 +51,7 @@ export function PasswordField({
       </View>
       {error ? <Text style={s.error}>{error}</Text> : null}
       {strength ? (
-        <View style={{ gap: 6 }}>
+        <View style={{ gap: spacing.xs }}>
           <View style={s.bars}>
             {[1, 2, 3, 4].map((i) => (
               <View key={i} style={[s.bar, { backgroundColor: i <= c.score ? barColor : colors.border }]} />
@@ -60,7 +60,7 @@ export function PasswordField({
           </View>
           {c.rules.map((r) => (
             <View key={r.text} style={s.rule}>
-              <Ionicons name={r.ok ? 'checkmark-circle' : 'ellipse-outline'} size={15} color={r.ok ? colors.green : colors.muted} />
+              <Ionicons name={r.ok ? 'checkmark-circle-outline' : 'ellipse-outline'} size={16} color={r.ok ? colors.done : colors.muted} />
               <Text style={[typography.caption, r.ok && { color: colors.ink }]}>{r.text}</Text>
             </View>
           ))}
@@ -70,14 +70,14 @@ export function PasswordField({
   );
 }
 
-const useStyles = makeStyles((colors) => ({
-  label: { fontSize: 13, fontWeight: '700', color: colors.ink },
-  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md },
-  input: { flex: 1, paddingHorizontal: spacing.lg, paddingVertical: 12, fontSize: 16, color: colors.ink },
+const useStyles = makeStyles((colors, { typography }) => ({
+  label: { ...typography.eyebrow },
+  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, minHeight: 48 },
+  input: { flex: 1, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, ...typography.body },
   eye: { paddingHorizontal: spacing.md },
-  error: { color: colors.danger, fontSize: 13 },
-  bars: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  bar: { flex: 1, height: 5, borderRadius: 3 },
-  strength: { fontSize: 12, fontWeight: '800', marginLeft: spacing.sm, minWidth: 64, textAlign: 'right' },
-  rule: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  error: { ...typography.caption, color: colors.danger },
+  bars: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  bar: { flex: 1, height: 6, borderRadius: radius.sm },
+  strength: { ...typography.eyebrow, marginLeft: spacing.sm, minWidth: 64, textAlign: 'right' },
+  rule: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
 }));

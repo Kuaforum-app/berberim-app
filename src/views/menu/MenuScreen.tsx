@@ -5,7 +5,7 @@ import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { AccountSheet } from '../../components/AccountList';
 import { ThemePicker } from '../../components/ThemePicker';
-import { Avatar } from '../../components/ui';
+import { Avatar, SectionTitle } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { PRIVACY_URL, TERMS_URL } from '../../core/config';
 import { confirm } from '../../core/dialog';
@@ -50,7 +50,7 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
           <Avatar name={session?.fullName ?? ''} size={40} />
           <View style={{ flex: 1 }}>
-            <Text style={[typography.body, { fontWeight: '700' }]}>{session?.fullName}</Text>
+            <Text style={[typography.body, { fontWeight: '600' }]}>{session?.fullName}</Text>
             <Text style={typography.caption}>
               {session?.businessName} · {isOwner ? 'İşletme sahibi' : 'Çalışan'}
             </Text>
@@ -58,17 +58,17 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
           <Pressable accessibilityRole="button" style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6 }} onPress={() => setAccountsOpen(true)}>
-            <Ionicons name="swap-horizontal" size={16} color={colors.green} />
-            <Text style={{ fontSize: 14, fontWeight: '700', color: colors.green }}>Hesap değiştir{accounts.length > 1 ? ` (${accounts.length})` : ''}</Text>
+            <Ionicons name="swap-horizontal-outline" size={16} color={colors.brand2} />
+            <Text style={[typography.caption, { fontWeight: '600', color: colors.brand2 }]}>Hesap değiştir{accounts.length > 1 ? ` (${accounts.length})` : ''}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6 }} onPress={logout}>
             <Ionicons name="log-out-outline" size={16} color={colors.danger} />
-            <Text style={{ fontSize: 14, fontWeight: '700', color: colors.danger }}>Çıkış yap</Text>
+            <Text style={[typography.caption, { fontWeight: '600', color: colors.danger }]}>Çıkış yap</Text>
           </Pressable>
         </View>
       </View>
       <AccountSheet visible={accountsOpen} onClose={() => setAccountsOpen(false)} />
-      <Text style={s.section}>AYARLAR</Text>
+      <SectionTitle title="AYARLAR" />
       {items
         .filter((i) => !i.owner || isOwner)
         .map((i, index, arr) => (
@@ -80,16 +80,16 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
             style={({ pressed }) => [s.row, index !== arr.length - 1 && s.rowDivider, pressed && { backgroundColor: colors.neutralSoft }]}
           >
             <View style={{ width: 24, alignItems: 'center' }}>
-              <Ionicons name={i.icon} size={20} color={colors.green} />
+              <Ionicons name={i.icon} size={20} color={colors.brand2} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[typography.body, { fontWeight: '600' }]}>{i.title}</Text>
               <Text style={typography.caption} numberOfLines={1}>{i.sub}</Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={colors.placeholder} />
+            <Ionicons name="chevron-forward-outline" size={16} color={colors.placeholder} />
           </Pressable>
         ))}
-      <Text style={s.section}>GÖRÜNÜM</Text>
+      <SectionTitle title="GÖRÜNÜM" />
       <ThemePicker />
       <View style={s.legal}>
         <Text style={s.legalLink} accessibilityRole="link" onPress={() => Linking.openURL(PRIVACY_URL)}>
@@ -108,10 +108,9 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
   );
 }
 
-const useStyles = makeStyles((colors) => ({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm + 2, minHeight: 52 },
+const useStyles = makeStyles((colors, { typography }) => ({
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, minHeight: 52 },
   rowDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
-  section: { fontSize: 11, fontWeight: '700', letterSpacing: 1, color: colors.muted, marginTop: spacing.md },
   legal: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.sm },
   legalLink: { color: colors.muted, fontSize: 13, textDecorationLine: 'underline', paddingVertical: 12 },
 }));

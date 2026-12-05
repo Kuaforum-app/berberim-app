@@ -154,13 +154,13 @@ export function SetupScreen() {
       footer={
         <View style={s.foot}>
           {step > 0 ? (
-            <Button label="Geri" icon="arrow-back" variant="ghost" onPress={() => goTo(step - 1)} style={{ flex: 1 }} />
+            <Button label="Geri" icon="arrow-back-outline" variant="ghost" onPress={() => goTo(step - 1)} style={{ flex: 1 }} />
           ) : (
             <Button label="Sonra" variant="ghost" onPress={goHome} style={{ flex: 1 }} />
           )}
           <Button
             label={nextLabel}
-            icon={step === LAST ? 'checkmark-done' : 'arrow-forward'}
+            icon={step === LAST ? 'checkmark-done-outline' : 'arrow-forward-outline'}
             onPress={next}
             loading={current.key === 'info' && info.busy}
             style={{ flex: 2 }}
@@ -180,7 +180,7 @@ export function SetupScreen() {
             </View>
           ))}
         </View>
-        <ProgressBar value={(step + 1) / STEPS.length} color={colors.green} track={colors.border} height={6} />
+        <ProgressBar value={(step + 1) / STEPS.length} color={colors.brand2} track={colors.border} height={6} />
       </View>
 
       {/* Adım içeriği: ileri giderken sağdan, geri dönerken soldan kayar */}
@@ -228,13 +228,13 @@ function StepPane({ dir, children }: { dir: 1 | -1; children: React.ReactNode })
   );
 }
 
-const useStyles = makeStyles((colors) => ({
+const useStyles = makeStyles((colors, { typography }) => ({
   foot: { flexDirection: 'row', gap: spacing.sm },
   dots: { flexDirection: 'row', justifyContent: 'space-between' },
   dotItem: { alignItems: 'center', gap: 4, flex: 1 },
   dot: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.neutralSoft, alignItems: 'center', justifyContent: 'center' },
-  dotDone: { backgroundColor: colors.green },
-  dotNow: { backgroundColor: colors.green, transform: [{ scale: 1.1 }] },
-  dotText: { color: colors.muted, fontWeight: '800', fontSize: 13 },
-  dotLabel: { fontSize: 12, color: colors.muted, fontWeight: '600' },
+  dotDone: { backgroundColor: colors.brand2 },
+  dotNow: { backgroundColor: colors.brand2, transform: [{ scale: 1.1 }] },
+  dotText: { ...typography.valueSm, color: colors.muted },
+  dotLabel: { ...typography.eyebrow, color: colors.muted },
 }));

@@ -33,7 +33,7 @@ export function PhoneField({
   const [country, setCountry] = useState<Country>(parsed.country);
   const [open, setOpen] = useState(false);
 
-  // Dışarıdan farklı ülkeli bir değer gelirse (kayıtlı profil yüklenince) seçiciyi güncelle
+  // Dışarıdan farklı ülkelı bir değer gelirse (kayıtlı profil yüklenince) seçiciyi güncelle
   useEffect(() => {
     if (value && parsed.country.iso !== country.iso) setCountry(parsed.country);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -53,13 +53,13 @@ export function PhoneField({
   };
 
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: spacing.xs }}>
       <Text style={s.label}>{label}</Text>
       <View style={[s.row, error ? { borderColor: colors.danger } : null]}>
         <Pressable accessibilityRole="button" onPress={() => setOpen(true)} style={s.cc} accessibilityLabel="Ülke kodu seç" hitSlop={4}>
-          <Text style={{ fontSize: 18 }}>{country.flag}</Text>
+          <Text style={s.flag}>{country.flag}</Text>
           <Text style={s.ccText}>+{country.code}</Text>
-          <Ionicons name="chevron-down" size={14} color={colors.muted} />
+          <Ionicons name="chevron-down-outline" size={16} color={colors.muted} />
         </Pressable>
         <TextInput
           style={s.input}
@@ -102,7 +102,7 @@ function CountryPicker({ visible, selected, onPick, onClose }: { visible: boolea
         <View style={s.sheetHead}>
           <Text style={typography.heading}>Ülke kodu</Text>
           <Pressable accessibilityRole="button" onPress={onClose} hitSlop={10} accessibilityLabel="Kapat">
-            <Ionicons name="close" size={24} color={colors.ink} />
+            <Ionicons name="close-outline" size={24} color={colors.ink} />
           </Pressable>
         </View>
         <TextInput style={s.search} value={q} onChangeText={setQ} placeholder="Ülke ya da kod ara" placeholderTextColor={colors.placeholder} />
@@ -112,7 +112,7 @@ function CountryPicker({ visible, selected, onPick, onClose }: { visible: boolea
           keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => (
             <Pressable accessibilityRole="button" onPress={() => onPick(item)} style={[s.item, item.iso === selected.iso && { backgroundColor: colors.soft }]}>
-              <Text style={{ fontSize: 22 }}>{item.flag}</Text>
+              <Text style={s.flag}>{item.flag}</Text>
               <Text style={[typography.body, { flex: 1 }]}>{item.name}</Text>
               <Text style={[typography.subtitle, { color: colors.muted }]}>+{item.code}</Text>
             </Pressable>
@@ -123,16 +123,17 @@ function CountryPicker({ visible, selected, onPick, onClose }: { visible: boolea
   );
 }
 
-const useStyles = makeStyles((colors) => ({
-  label: { fontSize: 13, fontWeight: '700', color: colors.ink },
-  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, overflow: 'hidden' },
-  cc: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: spacing.md, paddingVertical: 12, borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: colors.cream },
-  ccText: { fontSize: 16, fontWeight: '700', color: colors.ink },
-  input: { flex: 1, paddingHorizontal: spacing.md, paddingVertical: 12, fontSize: 16, color: colors.ink, letterSpacing: 0.5 },
-  error: { color: colors.danger, fontSize: 13 },
+const useStyles = makeStyles((colors, { typography }) => ({
+  label: { ...typography.eyebrow },
+  row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, overflow: 'hidden', minHeight: 48 },
+  cc: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.md, borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: colors.soft, minWidth: 96 },
+  flag: { fontSize: 20 },
+  ccText: { ...typography.subtitle },
+  input: { flex: 1, paddingHorizontal: spacing.md, paddingVertical: spacing.md, ...typography.body, letterSpacing: 0.5, minHeight: 48 },
+  error: { ...typography.caption, color: colors.danger },
   backdrop: { flex: 1, backgroundColor: colors.overlay },
-  sheet: { backgroundColor: colors.cream, borderTopLeftRadius: 22, borderTopRightRadius: 22, maxHeight: '75%', padding: spacing.lg, gap: spacing.md },
+  sheet: { backgroundColor: colors.cream, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: '75%', padding: spacing.lg, gap: spacing.md },
   sheetHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  search: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: 10, fontSize: 16, color: colors.ink },
-  item: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 12, paddingHorizontal: spacing.sm, borderRadius: radius.md },
+  search: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, ...typography.body },
+  item: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, paddingHorizontal: spacing.sm, borderRadius: radius.md, minHeight: 48 },
 }));

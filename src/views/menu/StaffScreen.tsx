@@ -36,7 +36,7 @@ export function StaffScreen() {
       }
     >
       <Text style={typography.caption}>
-        Yeni personeli “Davet et” ile ekle: ona bir kod gönderirsin, o da uygulamada kendi şifresiyle hesabını açar ve doğrudan işletmene bağlanır. Her çalışan yalnızca kendi takvimini görür.
+        Yeni personeli "Davet et" ile ekleyin: bir kod gönderirsiniz, o da uygulamada şifresiyle hesabını açar ve işletmenize bağlanır.
       </Text>
 
       {inv.pending.length > 0 ? (
@@ -49,7 +49,7 @@ export function StaffScreen() {
                   <Text style={s.codeSmall}>{i.displayCode}</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[typography.body, { fontWeight: '700' }]}>{i.fullName ?? 'İsimsiz davet'}</Text>
+                  <Text style={[typography.body, { fontWeight: '600' }]}>{i.fullName ?? 'İsimsiz davet'}</Text>
                   <Text style={typography.caption}>Katılmayı bekliyor · {daysLeft(i.expiresAt)} gün geçerli</Text>
                 </View>
               </View>
@@ -67,7 +67,7 @@ export function StaffScreen() {
           <View style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center' }}>
             <Avatar name={st.fullName} url={st.avatarUrl} size={36} />
             <View style={{ flex: 1 }}>
-              <Text style={[typography.body, { fontWeight: '700' }]}>{st.fullName}</Text>
+              <Text style={[typography.body, { fontWeight: '600' }]}>{st.fullName}</Text>
               <Text style={typography.caption}>
                 {[st.role === 'OWNER' ? 'İşletme sahibi' : st.title, st.email].filter(Boolean).join(' · ')}
               </Text>
@@ -109,19 +109,19 @@ export function StaffScreen() {
         {inv.created ? (
           <View style={{ gap: spacing.md, alignItems: 'center' }}>
             <Text style={[typography.caption, { textAlign: 'center' }]}>
-              {inv.created.fullName ? `${inv.created.fullName} bu kodla` : 'Personel bu kodla'} uygulamada “Davet koduyla katıl” diyerek hesabını açar.
+              {inv.created.fullName ? `${inv.created.fullName} bu kodla` : 'Personel bu kodla'} uygulamada "Davet koduyla katıl" diyerek hesabını açar.
             </Text>
             <View style={s.codeBig}>
               <Text style={s.codeBigText}>{inv.created.displayCode}</Text>
             </View>
             <View style={s.note}>
               <Ionicons name="time-outline" size={16} color={colors.muted} />
-              <Text style={typography.caption}>7 gün geçerli, tek kullanımlık. Katılınca sana bildirim gelir.</Text>
+              <Text style={typography.caption}>7 gün geçerli, tek kullanımlık. Katılınca size bildirim gelir.</Text>
             </View>
           </View>
         ) : (
           <>
-            <Text style={typography.caption}>Kime gönderiyorsun? İsim yazarsan katılırken hazır gelir (isteğe bağlı).</Text>
+            <Text style={typography.caption}>Kime gönderiyorsunuz? İsim yazarsanız katılırken hazır gelir (isteğe bağlı).</Text>
             <Field label="Personelin adı (isteğe bağlı)" value={inv.name} onChangeText={inv.setName} placeholder="Örn. Can Demir" autoCapitalize="words" />
           </>
         )}
@@ -134,11 +134,11 @@ export function StaffScreen() {
   );
 }
 
-const useStyles = makeStyles((colors) => ({
+const useStyles = makeStyles((colors, { typography }) => ({
   codeBox: { backgroundColor: colors.soft, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  codeSmall: { color: colors.green, fontWeight: '800', fontSize: 16, letterSpacing: 2 },
-  codeBig: { backgroundColor: colors.soft, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.green, borderStyle: 'dashed', paddingVertical: spacing.xl, paddingHorizontal: spacing.xxl },
-  codeBigText: { color: colors.green, fontWeight: '800', fontSize: 38, letterSpacing: 6 },
-  note: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  row: { paddingVertical: spacing.sm + 2, minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.border },
+  codeSmall: { color: colors.brand2, fontWeight: '700', fontSize: 16, letterSpacing: 2 },
+  codeBig: { backgroundColor: colors.soft, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.brand2, borderStyle: 'dashed', paddingVertical: spacing.xl, paddingHorizontal: spacing.xxl },
+  codeBigText: { color: colors.brand2, fontWeight: '700', fontSize: 38, letterSpacing: 6 },
+  note: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  row: { paddingVertical: spacing.md, minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.border },
 }));

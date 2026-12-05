@@ -10,7 +10,7 @@ import { useBlockTime, SURELER } from '../../viewmodels/useBlockTime';
 
 const ADIMLAR = ['gun', 'saat', 'sure'] as const;
 
-export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; date?: string; onClose: () => void; onDone?: () => void }) {
+export function BlockTimeSheet({ visible, date, onClose, onDone }: { visible: boolean; date?: string; onClose: () => void; onDone?: () => void }) {
   const { colors, typography } = useTheme();
   const vm = useBlockTime(date, onClose);
   const s = useStyles();
@@ -40,7 +40,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
       >
         <View style={s.successContainer}>
           <View style={s.successCircle}>
-            <Ionicons name="checkmark" size={28} color={colors.onBrand} />
+            <Ionicons name="checkmark-outline" size={28} color={colors.onBrand} />
           </View>
           <Text style={[s.successTitle, { color: colors.ink }]}>Saatler kapatıldı</Text>
           <View style={s.successCard}>
@@ -49,7 +49,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
               {vm.sonuc.from} - {vm.sonuc.to}
             </Text>
             <Text style={[typography.caption, s.successDesc, { color: colors.muted }]}>
-              Bu aralık randevuya kapatıldı. Müşterilerin bu saatleri seçemez.
+              Bu aralık randevuya kapatıldı. Müşteriler bu saatleri seçemez.
             </Text>
           </View>
         </View>
@@ -97,7 +97,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
     >
       {/* Adım göstergesi */}
       <View style={s.stepIndicator}>
-        <Text style={[typography.caption, { color: colors.muted }]}>Adım {adimNo}/3</Text>
+        <Text style={[typography.eyebrow, { color: colors.muted }]}>Adım {adimNo}/3</Text>
         <View style={s.stepDots}>
           {ADIMLAR.map((adim, idx) => (
             <View
@@ -228,7 +228,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
   );
 }
 
-const useStyles = makeStyles((colors) => ({
+const useStyles = makeStyles((colors, { typography }) => ({
   stepIndicator: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -245,10 +245,10 @@ const useStyles = makeStyles((colors) => ({
     borderRadius: 4,
   },
   stepDotDone: {
-    backgroundColor: colors.green,
+    backgroundColor: colors.brand2,
   },
   stepDotActive: {
-    backgroundColor: colors.green,
+    backgroundColor: colors.brand2,
   },
   stepDotEmpty: {
     backgroundColor: colors.border,
@@ -274,8 +274,7 @@ const useStyles = makeStyles((colors) => ({
     gap: spacing.xs,
   },
   summaryTime: {
-    fontSize: 26,
-    fontWeight: '800',
+    ...typography.valueLg,
     letterSpacing: -0.5,
   },
   footerButton: {
@@ -296,14 +295,13 @@ const useStyles = makeStyles((colors) => ({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: colors.green,
+    backgroundColor: colors.brand2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   successTitle: {
     textAlign: 'center',
-    fontSize: 20,
-    fontWeight: '800',
+    ...typography.title,
   },
   successCard: {
     width: '100%',
@@ -313,8 +311,7 @@ const useStyles = makeStyles((colors) => ({
   },
   successTime: {
     textAlign: 'center',
-    fontSize: 26,
-    fontWeight: '800',
+    ...typography.valueLg,
     letterSpacing: -0.5,
   },
   successDesc: {

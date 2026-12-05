@@ -158,7 +158,7 @@ export function Button({ label, onPress, variant = 'primary', icon, loading, dis
   const { colors } = useTheme();
   const s = useStyles();
   const palette = {
-    primary: { bg: colors.green, fg: colors.onBrand, border: colors.green },
+    primary: { bg: colors.brand2, fg: colors.onBrand, border: colors.brand2 },
     secondary: { bg: colors.soft, fg: colors.greenDark, border: colors.soft },
     danger: { bg: colors.dangerSoft, fg: colors.danger, border: colors.dangerSoft },
     ghost: { bg: 'transparent', fg: colors.ink, border: colors.border },
@@ -183,7 +183,7 @@ export function Button({ label, onPress, variant = 'primary', icon, loading, dis
       ) : (
         <>
           {icon ? <Ionicons name={icon} size={small ? 16 : 18} color={palette.fg} /> : null}
-          <Text style={[s.buttonText, small && { fontSize: 14 }, { color: palette.fg }]}>{label}</Text>
+          <Text style={[s.buttonText, small && { fontSize: 13 }, { color: palette.fg }]}>{label}</Text>
         </>
       )}
     </Pressable>
@@ -432,7 +432,7 @@ export function Avatar({ name, url, size = 44 }: { name: string; url?: string | 
     <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.soft }} />
   ) : (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: colors.greenDark, fontWeight: '800', fontSize: size * 0.38 }}>{initials || '?'}</Text>
+      <Text style={{ color: colors.greenDark, fontWeight: '600', fontSize: size * 0.38 }}>{initials || '?'}</Text>
     </View>
   );
 }
@@ -474,10 +474,10 @@ const useStyles = makeStyles((colors) => ({
   link: { color: colors.brand2, fontWeight: '600', fontSize: 13 },
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, paddingHorizontal: spacing.lg, borderRadius: radius.pill, borderWidth: 1 },
   buttonSmall: { minHeight: 40, paddingHorizontal: spacing.lg },
-  buttonText: { fontSize: 15, fontWeight: '700' },
+  buttonText: { fontSize: 15, fontWeight: '600' },
   iconBtn: { padding: 10 },
-  label: { fontSize: 12, fontWeight: '700', color: colors.ink },
-  input: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: 10, fontSize: 15, color: colors.ink },
+  label: { fontSize: 13, fontWeight: '600', color: colors.ink },
+  input: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.md, fontSize: 15, color: colors.ink },
   errorText: { color: colors.danger, fontSize: 13 },
   chip: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.ink },
@@ -488,7 +488,7 @@ const useStyles = makeStyles((colors) => ({
   stepBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
   stepValue: { fontSize: 28, fontFamily: fonts.display, color: colors.ink },
   badge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
-  badgeText: { fontSize: 12, fontWeight: '700' },
+  badgeText: { fontSize: 11, fontWeight: '600' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xxl, minHeight: 240 },
   empty: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxxl, paddingHorizontal: spacing.xl },
   emptyIcon: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },

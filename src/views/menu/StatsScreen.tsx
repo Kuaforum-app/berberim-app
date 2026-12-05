@@ -39,7 +39,7 @@ export function StatsScreen() {
               onPress={() => setDonem(seg.key)}
               style={({ pressed }) => [s.segment, on && { backgroundColor: colors.surface }, pressed && { opacity: 0.7 }]}
             >
-              <Text style={[typography.caption, on && { color: colors.ink, fontWeight: '600' }]}>{seg.label}</Text>
+              <Text style={[typography.eyebrow, on && { color: colors.ink }]}>{seg.label}</Text>
             </Pressable>
           );
         })}
@@ -87,8 +87,8 @@ export function StatsScreen() {
             {data.months.map((m) => (
               <View key={m.month} style={s.monthRow}>
                 <View style={s.monthHead}>
-                  <Text style={[typography.body, { fontWeight: '700', flex: 1 }]}>{ayEtiketi(m.month)}</Text>
-                  <Text style={[typography.body, { fontWeight: '700' }]}>{money(m.revenue)}</Text>
+                  <Text style={[typography.body, { fontWeight: '600', flex: 1 }]}>{ayEtiketi(m.month)}</Text>
+                  <Text style={[typography.body, { fontWeight: '600' }]}>{money(m.revenue)}</Text>
                 </View>
                 <View style={s.track}>
                   <View style={[s.bar, { width: enYuksek > 0 ? `${Math.round((m.revenue / enYuksek) * 100)}%` : '0%' }]} />
@@ -108,9 +108,9 @@ export function StatsScreen() {
               <View style={s.sectionContent}>
                 {data.staff.map((st, idx) => (
                   <View key={st.staffId} style={[s.row, idx !== data.staff.length - 1 && s.rowDivider]}>
-                    <Text style={[typography.body, { fontWeight: '700', flex: 1 }]} numberOfLines={1}>{st.fullName}</Text>
+                    <Text style={[typography.body, { fontWeight: '600', flex: 1 }]} numberOfLines={1}>{st.fullName}</Text>
                     <View style={s.rowEnd}>
-                      <Text style={[typography.body, { fontWeight: '700' }]}>{money(st.revenue)}</Text>
+                      <Text style={[typography.body, { fontWeight: '600' }]}>{money(st.revenue)}</Text>
                       <Text style={typography.caption}>{st.completedCount} randevu</Text>
                     </View>
                   </View>
@@ -126,8 +126,8 @@ export function StatsScreen() {
               <View style={s.sectionContent}>
                 {data.topServices.map((svc, idx) => (
                   <View key={svc.serviceId} style={[s.row, idx !== data.topServices.length - 1 && s.rowDivider]}>
-                    <Text style={[typography.body, { fontWeight: '700', flex: 1 }]} numberOfLines={1}>{svc.name}</Text>
-                    <Text style={[typography.body, { fontWeight: '700' }]}>{svc.count}</Text>
+                    <Text style={[typography.body, { fontWeight: '600', flex: 1 }]} numberOfLines={1}>{svc.name}</Text>
+                    <Text style={[typography.body, { fontWeight: '600' }]}>{svc.count}</Text>
                   </View>
                 ))}
               </View>
@@ -151,22 +151,22 @@ function YogunGunler({ days }: { days: { dayOfWeek: number; count: number }[] })
       <SectionTitle title="Yoğun günler" />
       <View style={s.sectionContent}>
         {max === 0 ? (
-          <Text style={typography.caption}>Henüz veri yok. Tamamlanan randevular biriktikçe en yoğun günün burada görünür.</Text>
+          <Text style={typography.caption}>Henüz veri yok. Tamamlanan randevular biriktikçe en yoğun gün görünür.</Text>
         ) : (
           <>
             <Text style={typography.caption}>
-              En yoğun gün: <Text style={{ color: colors.ink, fontWeight: '700' }}>{GUN_UZUN[enYogun!.dayOfWeek - 1]}</Text>
+              En yoğun gün: <Text style={{ color: colors.ink, fontWeight: '600' }}>{GUN_UZUN[enYogun!.dayOfWeek - 1]}</Text>
             </Text>
             <View style={s.days} accessible accessibilityLabel={sirali.map((d) => `${GUN_UZUN[d.dayOfWeek - 1]} ${d.count} randevu`).join(', ')}>
               {sirali.map((d) => {
                 const top = d === enYogun;
                 return (
                   <View key={d.dayOfWeek} style={s.dayCol}>
-                    <Text style={[typography.caption, top && { color: colors.ink, fontWeight: '700' }]}>{d.count}</Text>
+                    <Text style={[typography.caption, top && { color: colors.ink, fontWeight: '600' }]}>{d.count}</Text>
                     <View style={s.dayTrack}>
-                      <View style={[s.dayBar, { height: `${Math.max(4, Math.round((d.count / max) * 100))}%`, backgroundColor: top ? colors.green : colors.border }]} />
+                      <View style={[s.dayBar, { height: `${Math.max(4, Math.round((d.count / max) * 100))}%`, backgroundColor: top ? colors.brand2 : colors.border }]} />
                     </View>
-                    <Text style={[typography.caption, top && { color: colors.ink, fontWeight: '700' }]}>{GUN_KISA[d.dayOfWeek - 1]}</Text>
+                    <Text style={[typography.eyebrow, top && { color: colors.ink }]}>{GUN_KISA[d.dayOfWeek - 1]}</Text>
                   </View>
                 );
               })}
@@ -187,9 +187,9 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
       accessibilityLabel={label}
       accessibilityState={{ selected: on }}
       onPress={onPress}
-      style={({ pressed }) => [s.chip, on && { backgroundColor: colors.green, borderColor: colors.green }, pressed && { opacity: 0.8 }]}
+      style={({ pressed }) => [s.chip, on && { backgroundColor: colors.brand2, borderColor: colors.brand2 }, pressed && { opacity: 0.8 }]}
     >
-      <Text style={[typography.caption, on && { color: colors.onBrand, fontWeight: '600' }]} numberOfLines={1}>
+      <Text style={[typography.eyebrow, on && { color: colors.onBrand }]} numberOfLines={1}>
         {label}
       </Text>
     </Pressable>
@@ -197,10 +197,11 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
 }
 
 function Stat({ value, label, last }: { value: string; label: string; last?: boolean }) {
+  const { colors, typography } = useTheme();
   const s = useStyles();
   return (
     <View style={[s.stat, !last && s.statDivider]}>
-      <Text style={s.statValue} numberOfLines={1} adjustsFontSizeToFit>
+      <Text style={[s.statValue, { color: colors.ink }]} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>
       <Text style={s.statLabel} numberOfLines={1}>
@@ -210,7 +211,7 @@ function Stat({ value, label, last }: { value: string; label: string; last?: boo
   );
 }
 
-const useStyles = makeStyles((colors) => ({
+const useStyles = makeStyles((colors, { typography }) => ({
   head: { gap: spacing.sm },
   segmentRow: {
     flexDirection: 'row',
@@ -248,20 +249,17 @@ const useStyles = makeStyles((colors) => ({
   stat: {
     flex: 1,
     paddingHorizontal: spacing.md,
-    gap: 1
+    gap: spacing.xs
   },
   statDivider: {
     borderRightWidth: 1,
     borderRightColor: colors.border
   },
   statValue: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: colors.ink
+    ...typography.valueLg,
   },
   statLabel: {
-    fontSize: 11,
-    color: colors.muted
+    ...typography.eyebrow,
   },
   // Bölüm içerikleri
   sectionContent: {
@@ -269,7 +267,7 @@ const useStyles = makeStyles((colors) => ({
   },
   // Aylara göre
   monthRow: {
-    gap: 4,
+    gap: spacing.xs,
     paddingVertical: spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: colors.border
@@ -288,14 +286,14 @@ const useStyles = makeStyles((colors) => ({
   bar: {
     height: 6,
     borderRadius: radius.pill,
-    backgroundColor: colors.green
+    backgroundColor: colors.brand2
   },
   // Ortak satır (ekip, hizmetler)
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingVertical: spacing.sm + 2,
+    paddingVertical: spacing.md,
     minHeight: 52
   },
   rowDivider: {
@@ -314,7 +312,7 @@ const useStyles = makeStyles((colors) => ({
   dayCol: {
     flex: 1,
     alignItems: 'center',
-    gap: 4
+    gap: spacing.xs
   },
   dayTrack: {
     height: 72,

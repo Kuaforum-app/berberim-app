@@ -32,7 +32,7 @@ export function QrScreen() {
       {session && !session.businessPublished ? (
         <View style={[s.tip, { backgroundColor: colors.dangerSoft }]}>
           <Ionicons name="eye-off-outline" size={18} color={colors.danger} />
-          <Text style={{ flex: 1, color: colors.danger }}>Sayfan şu an müşterilere kapalı. Açılması için destekle iletişime geç.</Text>
+          <Text style={{ flex: 1, color: colors.danger }}>Sayfanız şu an müşterilere kapalı. Açılması için destekle iletişime geçin.</Text>
         </View>
       ) : null}
       <View style={s.qrCard}>
@@ -54,13 +54,13 @@ export function QrScreen() {
               onError={() => setQrState('error')}
             />
           )}
-          {qrState === 'loading' ? <ActivityIndicator style={{ position: 'absolute', alignSelf: 'center', top: '45%' }} color={colors.green} /> : null}
+          {qrState === 'loading' ? <ActivityIndicator style={{ position: 'absolute', alignSelf: 'center', top: '45%' }} color={colors.brand2} /> : null}
         </View>
-        <Text style={[typography.caption, { textAlign: 'center' }]}>Müşteri bu kodu telefonla okutunca profilini görür ve randevu isteği gönderir.</Text>
+        <Text style={[typography.caption, { textAlign: 'center' }]}>Müşteri bu kodu okutunca profilini görür ve randevu isteği gönderir.</Text>
       </View>
       <View style={s.sectionWrapper}>
-        <SectionTitle title="Randevu linkin" />
-        <Text selectable style={[typography.body, { fontWeight: '700', color: colors.green }]}>
+        <SectionTitle title="Randevu linkiniz" />
+        <Text selectable style={[typography.body, { fontWeight: '600', color: colors.brand2 }]}>
           {url}
         </Text>
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
@@ -73,7 +73,7 @@ export function QrScreen() {
             onPress={async () => {
               await Clipboard.setStringAsync(url);
               markShared();
-              notify('Kopyalandı', 'Linki Instagram biyografine ya da WhatsApp’a yapıştırabilirsin.');
+              notify('Kopyalandı', 'Linki Instagram biyografine ya da WhatsApp\'a yapıştırabilirsiniz.');
             }}
           />
           <Button label="Paylaş" icon="share-outline" small style={{ flex: 1 }} onPress={() => {
@@ -85,7 +85,7 @@ export function QrScreen() {
       <WhatsappWelcome name={name} url={url} />
       <View style={s.tip}>
         <Ionicons name="bulb-outline" size={18} color={colors.warning} />
-        <Text style={{ flex: 1, color: colors.warning }}>QR kodu ekranından görüntüleyip işletmeye asmak için çıktı alabilir ya da ekran görüntüsü alıp matbaaya gönderebilirsin.</Text>
+        <Text style={{ flex: 1, color: colors.warning }}>QR kodu ekranından görüntüleyip işletmeye asmak için çıktı alabilir ya da ekran görüntüsü alıp matbaaya gönderebilirsiniz.</Text>
       </View>
     </Screen>
   );
@@ -106,9 +106,9 @@ function WhatsappWelcome({ name, url }: { name: string; url: string }) {
     notify('Kopyalandı', `${what} WhatsApp Business'a yapıştırmaya hazır.`);
   };
   const steps = [
-    'WhatsApp Business’ı aç → Araçlar (Ayarlar → İşletme araçları).',
-    'Karşılama mesajı → aç → mesajı sil, kopyaladığın metni yapıştır → Kaydet.',
-    'İstersen Hızlı yanıtlar → yeni → kısayol “/randevu” → ikinci metni yapıştır.',
+    'WhatsApp Business\'ı aç → Araçlar (Ayarlar → İşletme araçları).',
+    'Karşılama mesajı → aç → mesajı sil, kopyaladığınız metni yapıştır → Kaydet.',
+    'İsterseniz Hızlı yanıtlar → yeni → kısayol "/randevu" → ikinci metni yapıştır.',
   ];
   return (
     <View style={s.sectionWrapper}>
@@ -122,7 +122,7 @@ function WhatsappWelcome({ name, url }: { name: string; url: string }) {
       <Button label="Karşılama mesajını kopyala" icon="copy-outline" small onPress={() => void copy(welcome, 'Karşılama mesajı')} />
       {steps.map((t, i) => (
         <View key={i} style={{ flexDirection: 'row', gap: spacing.sm }}>
-          <Text style={[typography.caption, { color: colors.green, fontWeight: '800', width: 18 }]}>{i + 1}.</Text>
+          <Text style={[typography.eyebrow, { color: colors.brand2, width: 18 }]}>{i + 1}.</Text>
           <Text style={[typography.caption, { flex: 1 }]}>{t}</Text>
         </View>
       ))}
@@ -131,10 +131,10 @@ function WhatsappWelcome({ name, url }: { name: string; url: string }) {
   );
 }
 
-const useStyles = makeStyles((colors) => ({
+const useStyles = makeStyles((colors, { typography }) => ({
   qrCard: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
   qr: { width: 240, height: 240, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: spacing.sm, overflow: 'hidden' },
-  businessName: { fontSize: 20, fontWeight: '800', color: colors.ink, letterSpacing: -0.2 },
+  businessName: { ...typography.title, letterSpacing: -0.2 },
   sectionWrapper: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.md, gap: spacing.sm },
-  tip: { flexDirection: 'row', gap: 8, backgroundColor: colors.warningSoft, padding: spacing.md, borderRadius: radius.md },
+  tip: { flexDirection: 'row', gap: spacing.xs, backgroundColor: colors.warningSoft, padding: spacing.md, borderRadius: radius.md },
 }));

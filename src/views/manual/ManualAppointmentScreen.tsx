@@ -19,7 +19,6 @@ const GUN_DURUMU: Record<'FULL' | 'CLOSED' | 'ENDED' | 'UNAVAILABLE', string> = 
   UNAVAILABLE: 'Kapalı',
 };
 
-
 export function ManualAppointmentScreen() {
   const { colors, typography } = useTheme();
   const s = useStyles();
@@ -29,24 +28,31 @@ export function ManualAppointmentScreen() {
   useUnsavedGuard(vm.isDirty);
 
   return (
-    <Screen footer={<Button label="Randevuyu ekle" icon="checkmark" onPress={vm.submit} loading={vm.busy} />}>
+    <Screen footer={<Button label="Randevuyu ekle" icon="checkmark-outline" onPress={vm.submit} loading={vm.busy} />}>
       {vm.isOwner && vm.staff.length > 1 ? (
-        <Section title="Çalışan">
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <View style={s.section}>
+          <SectionTitle title="Çalışan" />
+          <View style={s.chipRow}>
             {vm.staff.map((st) => (
-              <Chip key={st.id} label={st.fullName} selected={vm.staffId === st.id} onPress={() => vm.setStaffId(st.id)} />
+              <Chip
+                key={st.id}
+                label={st.fullName}
+                selected={vm.staffId === st.id}
+                onPress={() => vm.setStaffId(st.id)}
+              />
             ))}
           </View>
-        </Section>
+        </View>
       ) : null}
 
-      <Section title="Hizmet">
+      <View style={s.section}>
+        <SectionTitle title="Hizmet" />
         {vm.servicesLoading && vm.services.length === 0 ? (
           <Text style={typography.caption}>Hizmetler yükleniyor…</Text>
         ) : vm.services.length === 0 ? (
           <Text style={typography.caption}>Önce Menü → Hizmetler bölümünden hizmet ekleyin.</Text>
         ) : (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <View style={s.chipRow}>
             {vm.services.filter((x) => x.active).map((sv) => (
               <Chip
                 key={sv.id}
@@ -58,15 +64,17 @@ export function ManualAppointmentScreen() {
             ))}
           </View>
         )}
-        {vm.price > 0 ? <Text style={typography.caption}>Toplam: {money(vm.price)}</Text> : null}
-      </Section>
+        {vm.price > 0 && <Text style={typography.caption}>Toplam: {money(vm.price)}</Text>}
+      </View>
 
-      <Section title="Süre">
+      <View style={s.section}>
+        <SectionTitle title="Süre" />
         <DurationStepper value={vm.duration} onChange={vm.setDuration} />
-      </Section>
+      </View>
 
       {/* Gün: takvim ekranındaki şeridin aynısı. Saat listesiyle karışmasın diye çip değil. */}
-      <Section title="Gün">
+      <View style={s.section}>
+        <SectionTitle title="Gün" />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.strip} style={s.stripWrap}>
           {vm.days.map((d) => {
             const on = d === vm.date;
@@ -93,15 +101,16 @@ export function ManualAppointmentScreen() {
             );
           })}
         </ScrollView>
-      </Section>
+      </View>
 
-      <Section title={`Saat · ${relativeDay(vm.date)}`}>
+      <View style={s.section}>
+        <SectionTitle title={`Saat · ${relativeDay(vm.date)}`} />
         {vm.customOpen ? null : vm.staffId == null ? (
           <Text style={typography.caption}>Boş saatleri görmek için çalışan seçin.</Text>
         ) : vm.slots === null ? (
           <Text style={typography.caption}>Boş saatler yükleniyor…</Text>
         ) : vm.slotsError ? (
-          <View style={{ gap: 6 }}>
+          <View style={s.errorRow}>
             <Text style={[typography.caption, { color: colors.danger }]}>Saatler alınamadı. İnternet bağlantını kontrol et.</Text>
             <Chip label="Tekrar dene" onPress={vm.retrySlots} />
           </View>
@@ -112,13 +121,13 @@ export function ManualAppointmentScreen() {
               : 'Bu gün bu süre için boş saat kalmadı. Süreyi kısalt, başka gün seç ya da saati elle yaz.'}
           </Text>
         ) : (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <View style={s.chipRow}>
             {vm.slots.map((t) => (
               <Chip key={t} label={hm(t)} selected={vm.slot === t} onPress={() => vm.setSlot(t)} />
             ))}
           </View>
         )}
-        <View style={{ flexDirection: 'row' }}>
+        <View style={s.chipRow}>
           <Chip
             label={vm.customOpen ? 'Listeden seç' : 'Başka saat yaz'}
             selected={false}
@@ -135,14 +144,15 @@ export function ManualAppointmentScreen() {
             hint="Mesai dışı veya kapalı gün için. Aynı saatte başka randevu varsa eklenmez."
           />
         ) : null}
-      </Section>
+      </View>
 
       {/* Müşteri bilgisi isteğe bağlı: kapıdan gelen müşteri için ad yazmadan eklenir */}
       {vm.customerOpen ? (
-        <Section title="Müşteri (isteğe bağlı)">
+        <View style={s.section}>
+          <SectionTitle title="Müşteri (isteğe bağlı)" />
           <Field label="Ad soyad" value={vm.name} onChangeText={vm.setName} placeholder="Müşterinin adı" autoCapitalize="words" />
           {vm.suggestions.length > 0 ? (
-            <View style={{ gap: 0 }}>
+            <View style={s.suggestions}>
               {vm.suggestions.map((c) => (
                 <Pressable
                   key={c.phone + c.name}
@@ -161,9 +171,9 @@ export function ManualAppointmentScreen() {
           ) : null}
           <PhoneField label="Telefon (isteğe bağlı)" value={vm.phone} onChangeText={vm.setPhone} />
           <Field label="Not (isteğe bağlı)" value={vm.note} onChangeText={vm.setNote} placeholder="Örn. sakal şekli" multiline />
-        </Section>
+        </View>
       ) : (
-        <View style={{ flexDirection: 'row' }}>
+        <View style={s.chipRow}>
           <Chip label="+ Müşteri adı / telefon / not ekle" onPress={() => vm.setCustomerOpen(true)} />
         </View>
       )}
@@ -171,23 +181,17 @@ export function ManualAppointmentScreen() {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <View style={{ gap: spacing.sm }}>
-      <SectionTitle title={title} />
-      {children}
-    </View>
-  );
-}
-
-const useStyles = makeStyles((colors) => ({
-  // Gun secimi: takvim ekranindaki seridin aynisi. Ince alt cizgi, kutu yok.
+const useStyles = makeStyles((colors, { typography }) => ({
+  section: { gap: spacing.sm },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   stripWrap: { borderBottomWidth: 1, borderBottomColor: colors.border },
   strip: { gap: 2, paddingVertical: spacing.sm },
   day: { width: 46, minHeight: 48, paddingVertical: 6, borderRadius: radius.md, gap: 3, alignItems: 'center', justifyContent: 'center' },
-  dayOn: { backgroundColor: colors.green },
-  dayName: { fontSize: 11, fontWeight: '600', color: colors.muted },
-  dayNum: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  dayOn: { backgroundColor: colors.brand2 },
+  dayName: { ...typography.eyebrow, color: colors.muted },
+  dayNum: { ...typography.valueSm, color: colors.ink },
   dayReason: { fontSize: 9, fontWeight: '700', color: colors.muted },
-  suggestion: { paddingVertical: spacing.sm + 2, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 2 },
+  suggestions: { gap: 0 },
+  suggestion: { paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 2 },
+  errorRow: { gap: 6 },
 }));

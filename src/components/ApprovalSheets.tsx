@@ -4,7 +4,8 @@ import { Text, View } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { hm, minutesText, money, shiftTime, relativeDay } from '../core/format';
 import type { ApprovalFlow } from '../viewmodels/useApprovalFlow';
-import { Button, Chip, DurationStepper, Field, Sheet, Switcher } from './ui';
+import { Button, Chip, DurationStepper, Field, Sheet, Switcher, SectionTitle, Note } from './ui';
+import { spacing } from '../core/theme';
 
 const REASONS = ['Bu saat dolu', 'O gün kapalıyız', 'Bu hizmeti vermiyoruz', 'Başka saat daha uygun'];
 
@@ -23,11 +24,11 @@ export function ApprovalSheets({ flow }: { flow: ApprovalFlow }) {
         visible={!!a}
         title="İsteği onayla"
         onClose={flow.cancelApprove}
-        footer={<Button label="Onayla" icon="checkmark" onPress={flow.confirmApprove} loading={flow.busy} />}
+        footer={<Button label="Onayla" icon="checkmark-outline" onPress={flow.confirmApprove} loading={flow.busy} />}
       >
         {a ? (
           <>
-            <View style={{ gap: 2 }}>
+            <View style={{ gap: spacing.xs }}>
               <Text style={typography.subtitle}>{a.customerName}</Text>
               <Text style={typography.caption}>
                 {relativeDay(a.startTime.slice(0, 10))} · {hm(a.startTime)} · {a.services.map((x) => x.name).join(', ')}
@@ -36,10 +37,8 @@ export function ApprovalSheets({ flow }: { flow: ApprovalFlow }) {
             </View>
             {flow.isOwner && flow.staffOptions.length > 0 ? (
               <>
-                <Text style={[typography.body, { fontWeight: '700' }]}>
-                  Personel{a.staffAssigned === false ? ' (müşteri "fark etmez" dedi, sen seç)' : ''}
-                </Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                <SectionTitle title="Personel" />
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
                   {flow.staffOptions.map((o) => (
                     <Chip
                       key={o.id}
@@ -51,11 +50,11 @@ export function ApprovalSheets({ flow }: { flow: ApprovalFlow }) {
                   ))}
                 </View>
                 {flow.staffOptions.every((o) => o.free === false) ? (
-                  <Text style={{ color: colors.danger }}>Bu saatte bu süre için boş personel yok. Süreyi kısaltın ya da isteği reddedin.</Text>
+                  <Note tone="danger" text="Bu saatte boş personel yok. Süreyi kısaltın ya da reddedin." />
                 ) : null}
               </>
             ) : null}
-            <Text style={[typography.body, { fontWeight: '700' }]}>Randevu süresi</Text>
+            <SectionTitle title="Randevu süresi" />
             <DurationStepper value={flow.duration} onChange={flow.setDuration} />
             <Text style={[typography.caption, { textAlign: 'center' }]}>
               {hm(a.startTime)} – {shiftTime(hm(a.startTime), flow.duration)} ({minutesText(flow.duration)}) · Önerilen: {minutesText(a.suggestedDurationMinutes)}
@@ -72,10 +71,10 @@ export function ApprovalSheets({ flow }: { flow: ApprovalFlow }) {
       >
         <Text style={typography.caption}>
           {flow.rejecting?.customerPhone
-            ? 'Müşteriye WhatsApp’tan aynı hizmetlerle yeni saat seçme linki gönderilir. Neden yazarsan müşteri de görür, istersen boş bırak.'
-            : 'Bu müşterinin telefonu yok: istek reddedilir ama müşteriye link gönderilemez. Neden yazarsan müşteri randevu sayfasında görür.'}
+            ? 'Müşteriye WhatsApp\'tan yeni saat seçme linki gönderilir. Neden yazarsan müşteri de görür.'
+            : 'Bu müşterinin telefonu yok: istek reddedilir, link gönderilemez. Neden yazarsan randevu sayfasında görür.'}
         </Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
           {REASONS.map((r) => (
             <Chip key={r} label={r} selected={reason === r} onPress={() => setReason(reason === r ? '' : r)} />
           ))}

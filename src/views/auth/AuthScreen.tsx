@@ -9,13 +9,12 @@ import { Gradient } from '../../components/Gradient';
 import { KindPicker } from '../../components/KindPicker';
 import { PasswordField } from '../../components/PasswordField';
 import { PhoneField } from '../../components/PhoneField';
-import { Avatar, Button, Field, KEYBOARD_BEHAVIOR } from '../../components/ui';
+import { Avatar, Button, Field, KEYBOARD_BEHAVIOR, Note, SectionTitle } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { PRIVACY_URL, TERMS_URL } from '../../core/config';
 import { appleAvailable, appleButtonModule, googleAvailable } from '../../core/socialAuth';
-import { fonts, radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
-import { type Palette } from '../../core/theme';
+import { type Palette, radius, spacing } from '../../core/theme';
 import { useAuthForm } from '../../viewmodels/useAuthForm';
 
 export function AuthScreen() {
@@ -39,11 +38,11 @@ export function AuthScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.cream }} behavior={KEYBOARD_BEHAVIOR}>
-      <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingTop: insets.top + spacing.xxl, paddingBottom: insets.bottom + spacing.xxl, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingTop: insets.top + spacing.xxl, paddingBottom: insets.bottom + spacing.xxxl, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
         <Gradient style={[s.hero, { marginTop: -(insets.top + spacing.xxl), paddingTop: insets.top + spacing.xxxl }]}>
           <Image source={require('../../../assets/brand-mark-dark.png')} style={s.logo} accessibilityIgnoresInvertColors />
           <Text style={s.heroTitle} accessibilityLabel="HadiBakıma">
-            <Text style={{ color: GOLD }}>Hadi</Text>Bakıma
+            <Text style={{ color: colors.accent }}>Hadi</Text>Bakıma
           </Text>
           <Text style={s.heroLead}>
             {social
@@ -54,7 +53,7 @@ export function AuthScreen() {
 
         {showRecent && (
           <View style={{ gap: spacing.sm }}>
-            <Text style={typography.eyebrow}>SON GİRİŞ YAPANLAR</Text>
+            <SectionTitle title="Son giriş yapanlar" />
             {recentProfiles.map((p) => (
               <View key={p.staffId} style={s.recentRow}>
                 <Pressable
@@ -76,7 +75,7 @@ export function AuthScreen() {
                   onPress={() => forgetRecentProfile(p.staffId)}
                   style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
                 >
-                  <Ionicons name="close" size={18} color={colors.muted} />
+                  <Ionicons name="close-outline" size={18} color={colors.muted} />
                 </Pressable>
               </View>
             ))}
@@ -85,7 +84,7 @@ export function AuthScreen() {
 
         {!register && !vm.picked && accounts.length > 0 ? (
           <View style={{ gap: spacing.sm }}>
-            <Text style={typography.eyebrow}>BU TELEFONDAKİ HESAPLAR</Text>
+            <SectionTitle title="Bu telefondaki hesaplar" />
             <AccountList />
             <Text style={[typography.caption, { textAlign: 'center' }]}>ya da başka bir hesapla giriş yap</Text>
           </View>
@@ -144,26 +143,23 @@ export function AuthScreen() {
         )}
 
         {vm.formError ? (
-          <View style={s.errorBox}>
-            <Ionicons name="alert-circle" size={18} color={colors.danger} />
-            <Text style={{ color: colors.danger, flex: 1 }}>{vm.formError}</Text>
-          </View>
+          <Note icon="alert-circle-outline" tone="danger" text={vm.formError} />
         ) : null}
 
         <Button label={register ? 'Hesabı oluştur' : 'Giriş yap'} onPress={vm.submit} loading={vm.busy} disabled={vm.socialBusy !== null} />
         {social ? (
           <Pressable accessibilityRole="button" onPress={vm.cancelSocial} hitSlop={8} style={{ alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.md }}>
-            <Text style={{ color: colors.muted, fontWeight: '700' }}>Vazgeç</Text>
+            <Text style={{ color: colors.muted, fontWeight: '600' }}>Vazgeç</Text>
           </Pressable>
         ) : null}
         {!register ? (
           <Pressable accessibilityRole="button" onPress={() => nav.navigate('ForgotPassword', { email: vm.fields.email })} hitSlop={8} style={{ alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.md }}>
-            <Text style={{ color: colors.green, fontWeight: '700' }}>Şifremi unuttum</Text>
+            <Text style={{ color: colors.brand2, fontWeight: '600' }}>Şifremi unuttum</Text>
           </Pressable>
         ) : null}
         {vm.picked && (
           <Pressable accessibilityRole="button" onPress={vm.clearPicked} hitSlop={8} style={{ alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.md }}>
-            <Text style={{ color: colors.green, fontWeight: '700' }}>Başka hesapla giriş yap</Text>
+            <Text style={{ color: colors.brand2, fontWeight: '600' }}>Başka hesapla giriş yap</Text>
           </Pressable>
         )}
         {!social && (showGoogle || apple) && !vm.picked ? (
@@ -199,12 +195,12 @@ export function AuthScreen() {
         {/* Çalışan: işletmeden aldığı kodla kendi hesabını açar */}
         {social || vm.picked ? null : (
         <Pressable accessibilityRole="button" onPress={() => nav.navigate('Join')} style={({ pressed }) => [s.invite, pressed && { opacity: 0.85 }]}>
-          <Ionicons name="ticket-outline" size={22} color={colors.green} />
+          <Ionicons name="ticket-outline" size={22} color={colors.brand2} />
           <View style={{ flex: 1 }}>
             <Text style={typography.subtitle}>Bir işletmede mi çalışıyorsun?</Text>
             <Text style={typography.caption}>Davet koduyla katıl</Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+          <Ionicons name="chevron-forward-outline" size={18} color={colors.muted} />
         </Pressable>
         )}
         {social ? null : (
@@ -213,11 +209,11 @@ export function AuthScreen() {
             <Text style={s.link} onPress={() => Linking.openURL(TERMS_URL)}>
               Kullanım Koşulları
             </Text>
-            'nı kabul etmiş olursun. Verilerin{' '}
+            {'nı kabul etmiş olursun. Verilerin '}
             <Text style={s.link} onPress={() => Linking.openURL(PRIVACY_URL)}>
               Gizlilik ve Aydınlatma Metni
             </Text>
-            'ne göre işlenir.
+            {'ne göre işlenir.'}
           </Text>
         )}
       </ScrollView>
@@ -225,31 +221,27 @@ export function AuthScreen() {
   );
 }
 
-// Koyu espresso başlık bandı iki modda da aynı; üstündeki yazılar sabit krem / gül altın
-const GOLD = '#ECBC9F';
-
-const useStyles = makeStyles((colors: Palette) => ({
+const useStyles = makeStyles((colors: Palette, { typography }) => ({
   hero: {
     marginHorizontal: -spacing.xl,
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.xxxl,
     alignItems: 'center',
     gap: spacing.sm,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
+    borderBottomLeftRadius: radius.xl,
+    borderBottomRightRadius: radius.xl,
     overflow: 'hidden',
   },
-  heroTitle: { fontFamily: fonts.display, fontSize: 34, color: '#FBF3EE', letterSpacing: -0.3 },
+  heroTitle: { ...typography.display, fontSize: 34, color: colors.onBrand, letterSpacing: -0.3 },
   heroLead: { color: 'rgba(251, 243, 238, 0.82)', fontSize: 15, lineHeight: 22, textAlign: 'center', maxWidth: 320 },
   invite: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, padding: spacing.lg, marginTop: spacing.sm },
   logo: { width: 88, height: 88, marginBottom: spacing.xs },
   tabs: { flexDirection: 'row', backgroundColor: colors.neutralSoft, borderRadius: radius.pill, padding: 4 },
   tab: { flex: 1, paddingVertical: 11, alignItems: 'center', borderRadius: radius.pill },
   tabOn: { backgroundColor: colors.surface },
-  tabText: { fontWeight: '700', color: colors.muted, fontSize: 13 },
-  link: { color: colors.green, fontWeight: '700' },
+  tabText: { fontWeight: '600', color: colors.muted, fontSize: 13 },
+  link: { color: colors.brand2, fontWeight: '600' },
   orRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   orLine: { flex: 1, height: 1, backgroundColor: colors.border },
-  errorBox: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: colors.dangerSoft, padding: spacing.md, borderRadius: radius.md },
   recentRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingVertical: spacing.xs, paddingLeft: spacing.md, paddingRight: spacing.xs },
 }));
