@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { COUNTRIES, composePhone, displayPhone, formatNational, isValidPhoneValue, parsePhone, TURKEY } from '../src/core/phone.ts';
+import { COUNTRIES, cleanPhoneInput, composePhone, displayPhone, formatNational, isValidPhoneValue, parsePhone, TURKEY } from '../src/core/phone.ts';
 import { checkPassword } from '../src/core/password.ts';
 
 const DE = COUNTRIES.find((c) => c.iso === 'DE')!;
@@ -134,4 +134,12 @@ test('upgradeOffers: tek hizmette yalnız tek ekleme; personeli olmayan paket ö
   assert.deepEqual(upgradeOffers(SVC2, [10], (id) => id !== 11).map((x) => x.packageId), [12, 13]);
   assert.deepEqual(upgradeOffers(SVC2, []), []);
   assert.deepEqual(upgradeOffers(SVC2, [13]), []);
+});
+
+test('cleanPhoneInput: yabancı numarada baştaki 0 atılır, ülke kodu yazılırsa ülke seçilir', () => {
+  const nl = COUNTRIES.find((c) => c.iso === 'NL')!;
+  assert.equal(cleanPhoneInput(nl, '06 12345678'), '+31 612 345 678');
+  assert.equal(cleanPhoneInput(TURKEY, '+31 6 12345678'), '+31 612 345 678');
+  assert.equal(cleanPhoneInput(TURKEY, '0031612345678'), '+31 612 345 678');
+  assert.equal(cleanPhoneInput(TURKEY, '0532 123 45 67'), '+90 532 123 45 67');
 });

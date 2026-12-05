@@ -72,6 +72,23 @@ export function composePhone(country: Country, digits: string): string {
 }
 
 /**
+ * Yazılan/yapıştırılan metni tam değere çevirir. "+31 6…" ya da "0031 6…" yazılırsa ülke kendiliğinden seçilir;
+ * ülke kodu tekrar yazılırsa ve baştaki 0 (ör. Hollanda "06…", Türkiye "05…") atılır, fazla hane kesilir.
+ */
+export function cleanPhoneInput(country: Country, text: string): string {
+  const raw = text.trim();
+  let d = raw.replace(/\D/g, '');
+  if (raw.startsWith('+') || d.startsWith('00')) {
+    if (d.startsWith('00')) d = d.slice(2);
+    const p = parsePhone(`+${d}`);
+    return composePhone(p.country, p.digits.replace(/^0/, '').slice(0, p.country.max));
+  }
+  if (d.startsWith(country.code) && d.length > country.max) d = d.slice(country.code.length);
+  if (d.startsWith('0')) d = d.slice(1);
+  return composePhone(country, d.slice(0, country.max));
+}
+
+/**
  * Geçerlilik: TR'de cep (5 ile başlayan 10 hane) ya da landline=true ise sabit hat da (2/3/4 ile başlayan 10 hane);
  * diğer ülkelerde 6-13 hane.
  */

@@ -4,7 +4,7 @@ import { FlatList, Modal, Pressable, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { makeStyles, useTheme } from '../context/ThemeContext';
-import { COUNTRIES, composePhone, formatNational, parsePhone, type Country } from '../core/phone';
+import { COUNTRIES, cleanPhoneInput, composePhone, formatNational, parsePhone, type Country } from '../core/phone';
 import { radius, spacing } from '../core/theme';
 
 /**
@@ -42,15 +42,8 @@ export function PhoneField({
   const digits = parsed.country.iso === country.iso ? parsed.digits : '';
   const placeholder = country.iso === 'TR' ? (landline ? '5XX XXX XX XX / 216 123 45 67' : '5XX XXX XX XX') : formatNational(country, '1234567890');
 
-  const change = (text: string) => {
-    let d = text.replace(/\D/g, '');
-    // TR'de başa yazılan 0 ya da 90'ı at (0553… / 90553… yapıştırılırsa)
-    if (country.iso === 'TR') {
-      if (d.startsWith('90') && d.length > 10) d = d.slice(2);
-      if (d.startsWith('0')) d = d.slice(1);
-    }
-    onChangeText(composePhone(country, d.slice(0, country.max)));
-  };
+  const change = (text: string) => onChangeText(cleanPhoneInput(country, text));
+
 
   return (
     <View style={{ gap: spacing.xs }}>
