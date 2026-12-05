@@ -50,6 +50,10 @@
     "plugins": [
       "expo-secure-store",
       [
+        "@sentry/react-native/expo",
+        { "organization": "bunyamin-banazili", "project": "hadibakima-mobil", "url": "https://de.sentry.io/" }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
