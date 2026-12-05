@@ -56,7 +56,7 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
                 <Image source={{ uri: logo }} style={s.logo} onError={() => setLogoFailed(true)} accessibilityLabel="Profil fotoğrafı" />
               ) : (
                 <View style={[s.logo, s.logoEmpty]}>
-                  <Ionicons name="storefront" size={28} color={colors.green} />
+                  <Ionicons name="storefront" size={28} color={colors.brand2} />
                 </View>
               )}
             </View>
@@ -100,7 +100,7 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
                   <Text style={typography.body}>{sv.name}</Text>
                   {sv.durationMinutes ? <Text style={typography.caption}>~{sv.durationMinutes} dk</Text> : null}
                 </View>
-                <Text style={{ color: colors.green, fontWeight: '800' }}>{money(sv.price)}</Text>
+                <Text style={{ color: colors.brand2, fontWeight: '600' }}>{money(sv.price)}</Text>
               </View>
             ))
           )}
@@ -115,7 +115,7 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
               {staff.map((st) => (
                 <View key={st.id} style={s.member}>
                   <Avatar name={st.fullName} url={st.avatarUrl} size={52} />
-                  <Text style={[typography.caption, { color: colors.ink, fontWeight: '700' }]} numberOfLines={1}>
+                  <Text style={[typography.caption, { color: colors.ink, fontWeight: '600' }]} numberOfLines={1}>
                     {st.fullName.split(' ')[0]}
                   </Text>
                   {st.title ? (
@@ -185,8 +185,8 @@ function Section({ title, children, onEdit }: { title: string; children: React.R
         <Text style={[typography.subtitle, { flex: 1 }]}>{title}</Text>
         {onEdit ? (
           <Pressable accessibilityRole="button" accessibilityLabel={`${title} düzenle`} onPress={onEdit} hitSlop={12} style={({ pressed }) => [s.editLink, pressed && { opacity: 0.6 }]}>
-            <Ionicons name="create-outline" size={16} color={colors.green} />
-            <Text style={{ color: colors.green, fontWeight: '700' }}>Düzenle</Text>
+            <Ionicons name="create-outline" size={16} color={colors.brand2} />
+            <Text style={{ color: colors.brand2, fontWeight: '600' }}>Düzenle</Text>
           </Pressable>
         ) : null}
       </View>
@@ -201,7 +201,7 @@ function Row({ icon, text, empty }: { icon: keyof typeof Ionicons.glyphMap; text
   const has = !!text?.trim();
   return (
     <View style={s.row}>
-      <Ionicons name={icon} size={18} color={has ? colors.green : colors.muted} />
+      <Ionicons name={icon} size={18} color={has ? colors.brand2 : colors.muted} />
       <Text style={[typography.body, { flex: 1 }, !has && { color: colors.muted }]}>{has ? text : empty}</Text>
     </View>
   );
@@ -212,7 +212,7 @@ function Stat({ value, label }: { value: number; label: string }) {
   const s = useStyles();
   return (
     <View style={s.stat}>
-      <Text style={{ fontSize: 18, fontWeight: '800', color: colors.ink }}>{value}</Text>
+      <Text style={{ fontSize: 18, fontWeight: '600', color: colors.ink }}>{value}</Text>
       <Text style={[typography.caption, { fontSize: 12 }]}>{label}</Text>
     </View>
   );

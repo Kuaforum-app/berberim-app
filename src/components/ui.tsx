@@ -51,7 +51,7 @@ export function Screen({ children, refreshing, onRefresh, footer, padded = true 
         style={s.flex}
         contentContainerStyle={[padded && { padding: spacing.lg }, { paddingBottom: footer ? spacing.lg : insets.bottom + spacing.xxxl, gap: spacing.md }, s.readable]}
         keyboardShouldPersistTaps="handled"
-        refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.green} /> : undefined}
+        refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.brand2} /> : undefined}
       >
         {children}
       </ScrollView>
@@ -90,7 +90,7 @@ export function ListScreen<T>({ data, renderItem, keyExtractor, children, refres
         ListFooterComponent={footer ? <View style={{ paddingBottom: insets.bottom + spacing.xxxl }}>{footer}</View> : undefined}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[padded && { padding: spacing.lg }, { gap: spacing.md }, s.readable]}
-        refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.green} /> : undefined}
+        refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.brand2} /> : undefined}
       />
     </KeyboardAvoidingView>
   );
@@ -250,7 +250,7 @@ export function Chip({
       disabled={disabled || !onPress}
       style={({ pressed }) => [
         s.chip,
-        selected && { backgroundColor: colors.green, borderColor: colors.green },
+        selected && { backgroundColor: colors.brand2, borderColor: colors.brand2 },
         (disabled || (muted && !selected)) && { opacity: 0.4 },
         pressed && !selected && { backgroundColor: colors.soft },
       ]}
@@ -276,7 +276,7 @@ export function Switcher({ label, value, onChange, hint }: { label: string; valu
         <Text style={typography.subtitle}>{label}</Text>
         {hint ? <Text style={typography.caption}>{hint}</Text> : null}
       </View>
-      <View style={[s.track, value && { backgroundColor: colors.green }]}>
+      <View style={[s.track, value && { backgroundColor: colors.brand2 }]}>
         <View style={[s.thumb, value && { alignSelf: 'flex-end' }]} />
       </View>
     </Pressable>
@@ -387,7 +387,7 @@ export function Loading({ label }: { label?: string }) {
   const s = useStyles();
   return (
     <View style={s.center}>
-      <ActivityIndicator size="large" color={colors.green} />
+      <ActivityIndicator size="large" color={colors.brand2} />
       {label ? <Text style={[typography.caption, { marginTop: spacing.md }]}>{label}</Text> : null}
     </View>
   );
@@ -411,7 +411,7 @@ export function Empty({ icon = 'calendar-outline', title, text }: { icon?: IconN
   return (
     <View style={s.empty}>
       <View style={s.emptyIcon}>
-        <Ionicons name={icon} size={28} color={colors.green} />
+        <Ionicons name={icon} size={28} color={colors.brand2} />
       </View>
       <Text style={[typography.subtitle, { textAlign: 'center' }]}>{title}</Text>
       {text ? <Text style={[typography.caption, { textAlign: 'center' }]}>{text}</Text> : null}

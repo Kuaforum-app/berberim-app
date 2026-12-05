@@ -87,7 +87,7 @@ function LocationBox({ vm }: { vm: ReturnType<typeof useBusinessEditor> }) {
   return (
     <View style={[s.loc, has && s.locOn]}>
       <View style={s.locHead}>
-        <Ionicons name={has ? 'location' : 'location-outline'} size={22} color={has ? colors.green : colors.muted} />
+        <Ionicons name={has ? 'location' : 'location-outline'} size={22} color={has ? colors.brand2 : colors.muted} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={typography.subtitle}>{has ? 'İşletmenin konumu işaretli' : 'İşletmenin konumu'}</Text>
           <Text style={typography.caption}>
@@ -118,8 +118,8 @@ function LocationBox({ vm }: { vm: ReturnType<typeof useBusinessEditor> }) {
 
 const useStyles = makeStyles((colors) => ({
   loc: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, padding: spacing.md, gap: spacing.sm },
-  locOn: { borderColor: colors.green },
+  locOn: { borderColor: colors.brand2 },
   locHead: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
-  locLink: { color: colors.green, fontWeight: '700', textAlign: 'center', paddingVertical: 6 },
+  locLink: { color: colors.brand2, fontWeight: '600', textAlign: 'center', paddingVertical: 6 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 }));

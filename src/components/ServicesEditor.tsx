@@ -86,7 +86,7 @@ export function ServicesEditor({
       ))}
       {packageIdeas.length > 0 ? (
         <View style={{ gap: spacing.sm }}>
-          <Text style={[typography.caption, { fontWeight: '700' }]}>Önerilen paketler</Text>
+          <Text style={[typography.caption, { fontWeight: '600' }]}>Önerilen paketler</Text>
           {packageIdeas.map((p) => (
             <Pressable
               key={p.name}
@@ -94,11 +94,11 @@ export function ServicesEditor({
               accessibilityLabel={p.convertId != null ? `${p.name} hizmetini pakete çevir` : `${p.name} paketini oluştur`}
               onPress={() => vm.openPackage(p)}
               style={({ pressed }) => [
-                { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, minHeight: 56, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.green, backgroundColor: colors.soft },
+                { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, minHeight: 56, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.brand2, backgroundColor: colors.soft },
                 pressed && { opacity: 0.8 },
               ]}
             >
-              <Ionicons name="sparkles-outline" size={20} color={colors.green} />
+              <Ionicons name="sparkles-outline" size={20} color={colors.brand2} />
               <View style={{ flex: 1 }}>
                 <Text style={typography.subtitle}>{p.name}</Text>
                 <Text style={typography.caption}>
@@ -106,7 +106,7 @@ export function ServicesEditor({
                   {p.includes.map(nameOf).filter(Boolean).join(' + ')} · ayrı ayrı {money(p.sum)}
                 </Text>
               </View>
-              <Text style={{ color: colors.green, fontWeight: '800' }}>{p.convertId != null ? 'Çevir' : 'Ekle'}</Text>
+              <Text style={{ color: colors.brand2, fontWeight: '600' }}>{p.convertId != null ? 'Çevir' : 'Ekle'}</Text>
             </Pressable>
           ))}
         </View>
@@ -180,17 +180,17 @@ function ServiceRow({ s, onPress, sub, saving }: { s: Service; onPress: () => vo
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
         <View style={{ flex: 1 }}>
-          <Text style={[typography.body, { fontWeight: '700' }]}>{s.name}</Text>
+          <Text style={[typography.body, { fontWeight: '600' }]}>{s.name}</Text>
           <Text style={typography.caption}>{meta || 'Süre belirtilmedi'}</Text>
         </View>
         <View style={{ alignItems: 'flex-end', gap: 2 }}>
           {s.price > 0 ? (
-            <Text style={{ fontSize: 14, fontWeight: '800', color: colors.ink }}>{money(s.price)}</Text>
+            <Text style={{ fontSize: 14, fontWeight: '600', color: colors.ink }}>{money(s.price)}</Text>
           ) : (
             // Müşteri sitesinde "Fiyat sorunuz" görünür; sahibe girmesi hatırlatılır.
-            <Text style={[typography.caption, { color: colors.warning, fontWeight: '700' }]}>Fiyat girilmemiş</Text>
+            <Text style={[typography.caption, { color: colors.warning, fontWeight: '600' }]}>Fiyat girilmemiş</Text>
           )}
-          {saving && saving > 0 ? <Text style={[typography.caption, { color: colors.green, fontWeight: '700' }]}>{money(saving)} avantajlı</Text> : null}
+          {saving && saving > 0 ? <Text style={[typography.caption, { color: colors.brand2, fontWeight: '600' }]}>{money(saving)} avantajlı</Text> : null}
         </View>
       </View>
     </Pressable>

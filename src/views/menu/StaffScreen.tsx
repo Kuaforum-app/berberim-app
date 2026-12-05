@@ -134,7 +134,7 @@ export function StaffScreen() {
   );
 }
 
-const useStyles = makeStyles((colors, { typography }) => ({
+const useStyles = makeStyles((colors) => ({
   codeBox: { backgroundColor: colors.soft, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   codeSmall: { color: colors.brand2, fontWeight: '700', fontSize: 16, letterSpacing: 2 },
   codeBig: { backgroundColor: colors.soft, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.brand2, borderStyle: 'dashed', paddingVertical: spacing.xl, paddingHorizontal: spacing.xxl },

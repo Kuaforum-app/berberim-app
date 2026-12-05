@@ -68,6 +68,6 @@ export function DeleteAccountScreen() {
   );
 }
 
-const useStyles = makeStyles((colors) => ({
+const useStyles = makeStyles(() => ({
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 }));

@@ -10,7 +10,7 @@ import { useBlockTime, SURELER } from '../../viewmodels/useBlockTime';
 
 const ADIMLAR = ['gun', 'saat', 'sure'] as const;
 
-export function BlockTimeSheet({ visible, date, onClose, onDone }: { visible: boolean; date?: string; onClose: () => void; onDone?: () => void }) {
+export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; date?: string; onClose: () => void; onDone?: () => void }) {
   const { colors, typography } = useTheme();
   const vm = useBlockTime(date, onClose);
   const s = useStyles();

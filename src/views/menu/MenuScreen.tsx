@@ -108,7 +108,7 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
   );
 }
 
-const useStyles = makeStyles((colors, { typography }) => ({
+const useStyles = makeStyles((colors) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, minHeight: 52 },
   rowDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
   legal: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.sm },

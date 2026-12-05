@@ -197,7 +197,7 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
 }
 
 function Stat({ value, label, last }: { value: string; label: string; last?: boolean }) {
-  const { colors, typography } = useTheme();
+  const { colors } = useTheme();
   const s = useStyles();
   return (
     <View style={[s.stat, !last && s.statDivider]}>

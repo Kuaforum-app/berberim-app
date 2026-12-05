@@ -11,7 +11,7 @@ const REASONS = ['Bu saat dolu', 'O gün kapalıyız', 'Bu hizmeti vermiyoruz', 
 
 /** Onayla (süre seç) ve Reddet (neden seç) alt panelleri. */
 export function ApprovalSheets({ flow }: { flow: ApprovalFlow }) {
-  const { colors, typography } = useTheme();
+  const { typography } = useTheme();
   const a = flow.approving;
   const [reason, setReason] = useState('');
   useEffect(() => {

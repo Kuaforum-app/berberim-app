@@ -42,9 +42,9 @@ export function AccountList({ onSwitched }: { onSwitched?: () => void }) {
               </Text>
             </View>
             {busy === a.staffId ? (
-              <ActivityIndicator color={colors.green} />
+              <ActivityIndicator color={colors.brand2} />
             ) : on ? (
-              <Ionicons name="checkmark-circle" size={22} color={colors.green} />
+              <Ionicons name="checkmark-circle" size={22} color={colors.brand2} />
             ) : (
               <Ionicons name="chevron-forward" size={18} color={colors.muted} />
             )}
@@ -93,5 +93,5 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.border,
     padding: spacing.md,
   },
-  rowOn: { borderColor: colors.green, backgroundColor: colors.soft },
+  rowOn: { borderColor: colors.brand2, backgroundColor: colors.soft },
 }));

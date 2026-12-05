@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 
-import { makeStyles, useTheme } from '../context/ThemeContext';
+import { makeStyles } from '../context/ThemeContext';
 import { AUDIENCE_OPTIONS, CATEGORY_OPTIONS } from '../core/businessKind';
 import type { BusinessAudience, BusinessCategory } from '../models/types';
 import { Chip } from './ui';
@@ -26,7 +26,6 @@ export function KindPicker({
   categoryError?: string;
   audienceError?: string;
 }) {
-  const { typography } = useTheme();
   const s = useStyles();
   return (
     <>

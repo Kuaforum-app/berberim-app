@@ -43,10 +43,10 @@ export function CoverAvatarEditor({ vm }: { vm: ReturnType<typeof usePhotoSetup>
       >
         {avatar ? <Image source={{ uri: avatar }} style={s.avatar} /> : (
           <View style={[s.avatar, s.avatarEmpty]}>
-            <Ionicons name="person-outline" size={26} color={colors.green} />
+            <Ionicons name="person-outline" size={26} color={colors.brand2} />
           </View>
         )}
-        <View style={[s.camBadge, { backgroundColor: colors.green, borderColor: colors.cream }]}>
+        <View style={[s.camBadge, { backgroundColor: colors.brand2, borderColor: colors.cream }]}>
           {vm.busy ? <ActivityIndicator size="small" color={colors.onBrand} /> : <Ionicons name="camera" size={13} color={colors.onBrand} />}
         </View>
       </Pressable>
@@ -75,8 +75,8 @@ export function WorksEditor({ vm, numbered = true }: { vm: ReturnType<typeof use
           </Text>
           <View style={s.grid} onLayout={grid.onLayout}>
             <Pressable accessibilityRole="button" accessibilityLabel="Gönderi ekle" onPress={vm.addWorks} style={[s.tile, grid.tile, s.addTile]}>
-              <Ionicons name="add" size={28} color={colors.green} />
-              <Text style={{ color: colors.green, fontWeight: '700', fontSize: 12 }}>Ekle</Text>
+              <Ionicons name="add" size={28} color={colors.brand2} />
+              <Text style={{ color: colors.brand2, fontWeight: '600', fontSize: 12 }}>Ekle</Text>
             </Pressable>
             {[...vm.works.map((u) => ({ u, video: false })), ...vm.videos.map((u) => ({ u, video: true }))].map(({ u, video }) => (
               <View key={u} style={[s.tile, grid.tile]}>
@@ -97,7 +97,7 @@ export function WorksEditor({ vm, numbered = true }: { vm: ReturnType<typeof use
       </FadeIn>
       {!numbered && vm.busy ? (
         <View style={s.busy}>
-          <ActivityIndicator color={colors.green} />
+          <ActivityIndicator color={colors.brand2} />
           <Text style={typography.caption}>Yükleniyor…</Text>
         </View>
       ) : null}
@@ -116,7 +116,7 @@ function StepHead({ n, done, title }: { n: number; done: boolean; title: string 
         ) : n > 0 ? (
           <Text style={s.numText}>{n}</Text>
         ) : (
-          <Ionicons name="images-outline" size={14} color={colors.green} />
+          <Ionicons name="images-outline" size={14} color={colors.brand2} />
         )}
       </View>
       <Text style={typography.subtitle}>{title}</Text>
@@ -129,14 +129,14 @@ const useStyles = makeStyles((colors) => ({
   avatar: { width: 64, height: 64, borderRadius: 32 },
   busy: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, justifyContent: 'center' },
   camBadge: { position: 'absolute', right: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  avatarEmpty: { backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.green, borderStyle: 'dashed' },
+  avatarEmpty: { backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.brand2, borderStyle: 'dashed' },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, padding: spacing.lg, gap: spacing.sm },
   num: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
-  numDone: { backgroundColor: colors.green },
-  numText: { color: colors.green, fontWeight: '800', fontSize: 13 },
+  numDone: { backgroundColor: colors.brand2 },
+  numText: { color: colors.brand2, fontWeight: '600', fontSize: 13 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: spacing.xs },
   tile: { borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.border },
-  addTile: { backgroundColor: colors.soft, borderWidth: 1.5, borderColor: colors.green, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
+  addTile: { backgroundColor: colors.soft, borderWidth: 1.5, borderColor: colors.brand2, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
   video: { backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   remove: { position: 'absolute', top: 4, right: 4, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
 }));

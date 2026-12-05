@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 48,
     borderRadius: radius.pill,
-    backgroundColor: colors.green,
+    backgroundColor: colors.brand2,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,

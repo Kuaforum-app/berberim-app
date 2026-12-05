@@ -253,7 +253,7 @@ export function CalendarScreen() {
             <Text style={s.sheetRowInitials}>{session?.fullName.split(' ').map((p) => p[0]).join('').toLocaleUpperCase('tr-TR').slice(0, 2)}</Text>
           </View>
           <Text style={s.sheetRowName}>{`${session?.fullName} (sen)`}</Text>
-          {cal.staffId === session?.staffId && <Ionicons name="checkmark-outline" size={20} color={colors.green} />}
+          {cal.staffId === session?.staffId && <Ionicons name="checkmark-outline" size={20} color={colors.brand2} />}
         </Pressable>
         {staff.filter((st) => st.id !== session?.staffId).map((st) => (
           <Pressable
@@ -267,7 +267,7 @@ export function CalendarScreen() {
               <Text style={s.sheetRowInitials}>{st.fullName.split(' ').map((p) => p[0]).join('').toLocaleUpperCase('tr-TR').slice(0, 2)}</Text>
             </View>
             <Text style={s.sheetRowName}>{st.fullName}</Text>
-            {cal.staffId === st.id && <Ionicons name="checkmark-outline" size={20} color={colors.green} />}
+            {cal.staffId === st.id && <Ionicons name="checkmark-outline" size={20} color={colors.brand2} />}
           </Pressable>
         ))}
         <Pressable
@@ -280,7 +280,7 @@ export function CalendarScreen() {
             <Ionicons name="people-outline" size={20} color={colors.muted} />
           </View>
           <Text style={s.sheetRowName}>Herkes (liste)</Text>
-          {cal.staffId === null && <Ionicons name="checkmark-outline" size={20} color={colors.green} />}
+          {cal.staffId === null && <Ionicons name="checkmark-outline" size={20} color={colors.brand2} />}
         </Pressable>
       </Sheet>
     </View>

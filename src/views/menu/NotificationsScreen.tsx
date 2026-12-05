@@ -147,7 +147,7 @@ function dayTag(createdAt: string): string | null {
   return `${num} ${month.slice(0, 3)}`;
 }
 
-const useStyles = makeStyles((colors, { typography }) => ({
+const useStyles = makeStyles((colors) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.border },
   timeCol: { width: 50, gap: 1 },
   time: { fontSize: 13, fontWeight: '700', color: colors.ink },

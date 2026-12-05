@@ -134,7 +134,7 @@ export function MyProfileScreen() {
   );
 }
 
-const useStyles = makeStyles((colors, { typography }) => ({
+const useStyles = makeStyles((colors) => ({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tile: { borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.neutralSoft },

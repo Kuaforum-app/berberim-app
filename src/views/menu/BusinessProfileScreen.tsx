@@ -67,7 +67,7 @@ export function BusinessProfileScreen() {
   );
 }
 
-const useStyles = makeStyles((colors, { typography }) => ({
+const useStyles = makeStyles((colors) => ({
   previewLink: {
     flexDirection: 'row',
     alignItems: 'center',
