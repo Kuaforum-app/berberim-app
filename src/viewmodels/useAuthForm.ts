@@ -6,6 +6,7 @@ import { isValidPhone } from '../core/format';
 import { checkPassword } from '../core/password';
 import { SocialCancelled, appleSignIn, googleSignIn } from '../core/socialAuth';
 import { useSession } from '../context/SessionContext';
+import type { RecentProfile } from '../core/storage/accountStorage';
 import type { BusinessAudience, BusinessCategory, SocialProvider } from '../models/types';
 import * as authService from '../services/authService';
 
@@ -43,6 +44,8 @@ export function useAuthForm() {
   const [social, setSocial] = useState<PendingSocial | null>(null);
   // Ad soyad sağlayıcıdan geldiyse formda tekrar sorulmaz
   const [socialNameFromProvider, setSocialNameFromProvider] = useState(false);
+  // Seçilen son giriş profili
+  const [picked, setPicked] = useState<RecentProfile | null>(null);
 
   const set = (key: keyof AuthFields) => (value: string) => {
     setFields((f) => ({ ...f, [key]: value }));
@@ -62,6 +65,7 @@ export function useAuthForm() {
     setMode(m);
     setErrors({});
     setFormError(null);
+    setPicked(null);
   };
 
   function validate(): boolean {
@@ -92,6 +96,13 @@ export function useAuthForm() {
       for (const [k, v] of Object.entries(err.fieldErrors)) if (map[k]) next[map[k]] = v;
       setErrors(next);
     }
+    const wrongCredentials = err instanceof ApiError && [400, 401, 403].includes(err.status) && !social && mode === 'login';
+    // Kayıtlı profille girişte e-posta zaten doğru: yanlış olan şifredir, alanın altında söylenir
+    if (wrongCredentials && picked) {
+      setErrors({ password: 'Şifre hatalı.' });
+      setFormError(null);
+      return;
+    }
     setFormError(err instanceof ApiError && err.status === 401 && !social ? 'E-posta veya şifre hatalı.' : errorMessage(err));
   }
 
@@ -111,6 +122,7 @@ export function useAuthForm() {
             category: category!,
             audience: audience!,
           }),
+          social.provider,
         );
       } else if (mode === 'login') {
         await signIn(fields.email, fields.password);
@@ -144,7 +156,7 @@ export function useAuthForm() {
       const token = provider === 'GOOGLE' ? await googleSignIn() : await appleSignIn();
       const res = await authService.socialLogin(provider, token.idToken);
       if (!res.registrationRequired && res.session) {
-        await signInWith(res.session);
+        await signInWith(res.session, provider);
         return;
       }
       const name = (res.fullName || token.fullName || '').trim();
@@ -165,5 +177,24 @@ export function useAuthForm() {
     setFormError(null);
   }
 
-  return { mode, switchMode, fields, set, errors, formError, busy, submit, social, socialNameFromProvider, socialBusy, startSocial, cancelSocial, category, audience, pickCategory, pickAudience };
+  function pickProfile(p: RecentProfile) {
+    if (p.provider === 'PASSWORD') {
+      setMode('login');
+      setFields((f) => ({ ...f, email: p.email ?? '', password: '' }));
+      setErrors({});
+      setFormError(null);
+      setPicked(p);
+    } else {
+      void startSocial(p.provider);
+    }
+  }
+
+  function clearPicked() {
+    setPicked(null);
+    setFields((f) => ({ ...f, email: '', password: '' }));
+    setErrors({});
+    setFormError(null);
+  }
+
+  return { mode, switchMode, fields, set, errors, formError, busy, submit, social, socialNameFromProvider, socialBusy, startSocial, cancelSocial, category, audience, pickCategory, pickAudience, picked, pickProfile, clearPicked };
 }

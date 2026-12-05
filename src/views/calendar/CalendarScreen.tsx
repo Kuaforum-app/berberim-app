@@ -7,7 +7,7 @@ import { AppointmentActionSheets } from '../../components/AppointmentActionSheet
 import { AppointmentCard } from '../../components/AppointmentCard';
 import { BlockEditSheet } from '../../components/BlockEditSheet';
 import { BlockTimeSheet } from '../../views/manual/BlockTimeScreen';
-import { Button, Empty, ErrorView, ListScreen, Loading, Sheet } from '../../components/ui';
+import { Button, Empty, ErrorView, ListScreen, Loading, Sheet, SectionTitle } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { useBadge } from '../../context/BadgeContext';
 import { dayLong, dayNumber, dayShort, hm, relativeDay, todayIso } from '../../core/format';
@@ -30,7 +30,6 @@ export function CalendarScreen() {
   const calReload = cal.silentReload;
   useFocusEffect(useCallback(() => void calReload(), [calReload]));
   const act = useAppointmentActions();
-  // Hatırlatma bildiriminden gelindiyse randevu penceresini bir kez aç.
   const openId: number | undefined = route.params?.appointmentId;
   const actSelect = act.select;
   useEffect(() => {
@@ -70,23 +69,22 @@ export function CalendarScreen() {
           onPress={() => setEditing(block)}
           style={({ pressed }) => [s.blockRow, pressed && { backgroundColor: colors.neutralSoft }]}
         >
-          <Text style={s.blockTime}>{hm(block.startTime)}</Text>
+          <Text style={[typography.valueSm, { color: colors.muted, width: 46 }]}>{hm(block.startTime)}</Text>
           <View style={s.blockStripe} />
           <View style={s.blockContent}>
             <View style={s.blockTopRow}>
-              <Ionicons name="lock-closed" size={14} color={colors.muted} />
-              <Text style={[typography.body, { fontWeight: '700', color: colors.muted }]}>{label}</Text>
+              <Ionicons name="lock-closed-outline" size={14} color={colors.muted} />
+              <Text style={[typography.body, { color: colors.muted }]}>{label}</Text>
             </View>
             {meta ? <Text style={typography.caption}>{meta}</Text> : null}
           </View>
-          <Ionicons name="chevron-forward" size={16} color={colors.placeholder} style={{ alignSelf: 'center' }} />
+          <Ionicons name="chevron-forward-outline" size={16} color={colors.placeholder} style={{ alignSelf: 'center' }} />
         </Pressable>
       );
     }
     return null;
   };
 
-  // Seçili personel etiketi
   const selectedStaff = staff.find((st) => st.id === cal.staffId);
   let selectedLabel: string;
   if (cal.staffId === null) {
@@ -107,7 +105,7 @@ export function CalendarScreen() {
       <View style={s.stripWrap}>
         <View style={s.weekNav}>
           <Pressable accessibilityRole="button" accessibilityLabel="Önceki hafta" onPress={() => cal.shiftWeek(-1)} style={s.weekBtn}>
-            <Ionicons name="chevron-back" size={18} color={colors.ink} />
+            <Ionicons name="chevron-back-outline" size={18} color={colors.ink} />
           </Pressable>
           <Text style={s.weekLabel}>{dayLong(cal.date)}</Text>
           {cal.date !== todayIso() ? (
@@ -116,22 +114,30 @@ export function CalendarScreen() {
             </Pressable>
           ) : null}
           <Pressable accessibilityRole="button" accessibilityLabel="Sonraki hafta" onPress={() => cal.shiftWeek(1)} style={s.weekBtn}>
-            <Ionicons name="chevron-forward" size={18} color={colors.ink} />
+            <Ionicons name="chevron-forward-outline" size={18} color={colors.ink} />
           </Pressable>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.strip}>
           {cal.strip.map((d) => {
             const on = d === cal.date;
+            const isClosed = false; // closed days not in strip currently
             return (
-              <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} key={d} onPress={() => cal.setDate(d)} style={[s.day, on && s.dayOn]}>
-                <Text style={[s.dayName, on && { color: colors.onBrand }]}>{dayShort(d)}</Text>
-                <Text style={[s.dayNum, on && { color: colors.onBrand }]}>{dayNumber(d)}</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                key={d}
+                onPress={() => cal.setDate(d)}
+                style={[s.day, on && s.dayOn, isClosed && s.dayClosed]}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Text style={[s.dayName, on && { color: colors.onBrand }, isClosed && { color: colors.danger }]}>{dayShort(d)}</Text>
+                <Text style={[s.dayNum, on && { color: colors.onBrand }, isClosed && { color: colors.danger }]}>{dayNumber(d)}</Text>
                 {d === todayIso() ? <View style={[s.dot, on && { backgroundColor: colors.onBrand }]} /> : <View style={s.dotEmpty} />}
+                {isClosed && <Text style={s.closedBadge}>Kapalı</Text>}
               </Pressable>
             );
           })}
         </ScrollView>
-        {/* Sahip için personel seçici (tek satır, sheet açar) */}
         {isOwner && staff.length > 1 && (
           <Pressable
             accessibilityRole="button"
@@ -148,7 +154,7 @@ export function CalendarScreen() {
               )}
             </View>
             <Text style={s.staffSelectorName}>{selectedLabel}</Text>
-            <Ionicons name="chevron-down" size={16} color={colors.muted} />
+            <Ionicons name="chevron-down-outline" size={16} color={colors.muted} />
           </Pressable>
         )}
       </View>
@@ -170,13 +176,12 @@ export function CalendarScreen() {
               onRefresh={cal.refresh}
               header={
                 <View style={s.gridHeader}>
-                  <Text style={s.title}>{relativeDay(cal.date)}</Text>
-                  {relativeDay(cal.date) !== dayLong(cal.date) ? <Text style={typography.caption}>{dayLong(cal.date)}</Text> : null}
+                  <SectionTitle title={relativeDay(cal.date)} />
                 </View>
               }
               footer={
                 <View style={{ flexDirection: 'row', gap: spacing.sm, paddingBottom: spacing.lg }}>
-                  <Button label="Randevu ekle" icon="add" small onPress={() => nav.navigate('ManualAppointment', { date: cal.date })} style={{ flex: 1 }} />
+                  <Button label="Randevu ekle" icon="add-outline" small onPress={() => nav.navigate('ManualAppointment', { date: cal.date })} style={{ flex: 1 }} />
                   <Button label="Saat blokla" icon="lock-closed-outline" variant="secondary" small onPress={() => setBlockOpen(true)} style={{ flex: 1 }} />
                 </View>
               }
@@ -185,12 +190,11 @@ export function CalendarScreen() {
           ) : (
             <ScrollView style={s.emptyScroll} contentContainerStyle={s.emptyContent}>
               <View style={s.gridHeader}>
-                <Text style={s.title}>{relativeDay(cal.date)}</Text>
-                {relativeDay(cal.date) !== dayLong(cal.date) ? <Text style={typography.caption}>{dayLong(cal.date)}</Text> : null}
+                <SectionTitle title={relativeDay(cal.date)} />
               </View>
               <Empty title="Bu gün boş" text="Müşteri gelirse elle ekleyebilir ya da saatleri bloklayabilirsin." />
               <View style={{ flexDirection: 'row', gap: spacing.sm, paddingBottom: spacing.lg }}>
-                <Button label="Randevu ekle" icon="add" small onPress={() => nav.navigate('ManualAppointment', { date: cal.date })} style={{ flex: 1 }} />
+                <Button label="Randevu ekle" icon="add-outline" small onPress={() => nav.navigate('ManualAppointment', { date: cal.date })} style={{ flex: 1 }} />
                 <Button label="Saat blokla" icon="lock-closed-outline" variant="secondary" small onPress={() => setBlockOpen(true)} style={{ flex: 1 }} />
               </View>
             </ScrollView>
@@ -204,14 +208,16 @@ export function CalendarScreen() {
             onRefresh={cal.refresh}
             footer={
               <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-                <Button label="Randevu ekle" icon="add" small onPress={() => nav.navigate('ManualAppointment', { date: cal.date })} style={{ flex: 1 }} />
+                <Button label="Randevu ekle" icon="add-outline" small onPress={() => nav.navigate('ManualAppointment', { date: cal.date })} style={{ flex: 1 }} />
                 <Button label="Saat blokla" icon="lock-closed-outline" variant="secondary" small onPress={() => setBlockOpen(true)} style={{ flex: 1 }} />
               </View>
             }
           >
-            <Text style={s.title}>{relativeDay(cal.date)}</Text>
-            <Text style={[typography.caption, { marginTop: -8 }]}>{dayLong(cal.date)}</Text>
-            {cal.items.length > 0 && <Text style={s.section}>GÜNÜN AKIŞI</Text>}
+            <View style={s.listHeader}>
+              <SectionTitle title={relativeDay(cal.date)} />
+              <Text style={typography.caption}>{dayLong(cal.date)}</Text>
+            </View>
+            {cal.items.length > 0 && <SectionTitle title="Günün akışı" />}
             {cal.items.length === 0 ? (
               <Empty title="Bu gün boş" text="Müşteri gelirse elle ekleyebilir ya da saatleri bloklayabilirsin." />
             ) : null}
@@ -232,13 +238,11 @@ export function CalendarScreen() {
         />
       ) : null}
 
-      {/* Personel seçici Sheet */}
       <Sheet
         visible={sheetOpen}
         title="Kimin takvimi?"
         onClose={() => setSheetOpen(false)}
       >
-        {/* Kendi kaydı */}
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ selected: cal.staffId === session?.staffId }}
@@ -249,9 +253,8 @@ export function CalendarScreen() {
             <Text style={s.sheetRowInitials}>{session?.fullName.split(' ').map((p) => p[0]).join('').toLocaleUpperCase('tr-TR').slice(0, 2)}</Text>
           </View>
           <Text style={s.sheetRowName}>{`${session?.fullName} (sen)`}</Text>
-          {cal.staffId === session?.staffId && <Ionicons name="checkmark" size={20} color={colors.green} />}
+          {cal.staffId === session?.staffId && <Ionicons name="checkmark-outline" size={20} color={colors.green} />}
         </Pressable>
-        {/* Diğer personeller */}
         {staff.filter((st) => st.id !== session?.staffId).map((st) => (
           <Pressable
             key={st.id}
@@ -264,10 +267,9 @@ export function CalendarScreen() {
               <Text style={s.sheetRowInitials}>{st.fullName.split(' ').map((p) => p[0]).join('').toLocaleUpperCase('tr-TR').slice(0, 2)}</Text>
             </View>
             <Text style={s.sheetRowName}>{st.fullName}</Text>
-            {cal.staffId === st.id && <Ionicons name="checkmark" size={20} color={colors.green} />}
+            {cal.staffId === st.id && <Ionicons name="checkmark-outline" size={20} color={colors.green} />}
           </Pressable>
         ))}
-        {/* Herkes (liste) */}
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ selected: cal.staffId === null }}
@@ -278,38 +280,41 @@ export function CalendarScreen() {
             <Ionicons name="people-outline" size={20} color={colors.muted} />
           </View>
           <Text style={s.sheetRowName}>Herkes (liste)</Text>
-          {cal.staffId === null && <Ionicons name="checkmark" size={20} color={colors.green} />}
+          {cal.staffId === null && <Ionicons name="checkmark-outline" size={20} color={colors.green} />}
         </Pressable>
       </Sheet>
     </View>
   );
 }
 
-const useStyles = makeStyles((colors) => ({
+const useStyles = makeStyles((colors, { typography }) => ({
   stripWrap: { backgroundColor: colors.cream, borderBottomWidth: 1, borderBottomColor: colors.border },
-  weekNav: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm, paddingTop: spacing.sm, gap: spacing.xs },
+  weekNav: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, paddingTop: spacing.sm, gap: spacing.xs },
   weekBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  weekLabel: { fontSize: 14, fontWeight: '700', color: colors.ink, flex: 1, textAlign: 'center' },
-  todayBtn: { minHeight: 44, paddingHorizontal: spacing.sm, justifyContent: 'center' },
-  todayBtnText: { fontSize: 13, fontWeight: '700', color: colors.green },
-  strip: { paddingHorizontal: spacing.md, paddingVertical: spacing.md, gap: 2 },
-  day: { width: 46, paddingVertical: 6, borderRadius: radius.md, gap: 3, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  dayOn: { backgroundColor: colors.green },
-  dayName: { fontSize: 11, fontWeight: '600', color: colors.muted },
-  dayNum: { fontSize: 15, fontWeight: '700', color: colors.ink },
-  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.green },
+  weekLabel: { ...typography.heading, flex: 1, textAlign: 'center' },
+  todayBtn: { minHeight: 44, paddingHorizontal: spacing.md, justifyContent: 'center' },
+  todayBtnText: { ...typography.link, color: colors.brand2 },
+  strip: { paddingHorizontal: spacing.md, paddingVertical: spacing.md, gap: spacing.xs },
+  day: { width: 48, paddingVertical: spacing.sm, borderRadius: radius.md, gap: 2, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  dayOn: { backgroundColor: colors.brand2 },
+  dayClosed: { backgroundColor: colors.dangerSoft },
+  dayName: { ...typography.eyebrow, color: colors.muted },
+  dayNum: { ...typography.subtitle, color: colors.ink },
+  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.brand2 },
   dotEmpty: { height: 5 },
-  title: { fontSize: 20, fontWeight: '800', color: colors.ink, letterSpacing: -0.2 },
-  section: { fontSize: 11, fontWeight: '700', letterSpacing: 1, color: colors.muted, marginTop: spacing.sm },
-  blockRow: { flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.sm + 2, borderBottomWidth: 1, borderBottomColor: colors.border, minHeight: 52 },
-  blockTime: { width: 46, fontSize: 13, fontWeight: '800', color: colors.muted },
+  closedBadge: { ...typography.eyebrow, color: colors.danger, marginTop: 2 },
+  gridHeader: { paddingTop: spacing.md, gap: 2 },
+  emptyScroll: { flex: 1 },
+  emptyContent: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xxxl },
+  listHeader: { paddingTop: spacing.md, gap: 2 },
+  blockRow: { flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, minHeight: 52 },
   blockStripe: { width: 3, borderRadius: 2, backgroundColor: colors.border },
-  blockContent: { flex: 1, gap: 2 },
-  blockTopRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  blockContent: { flex: 1, gap: spacing.xs },
+  blockTopRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   staffSelector: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     minHeight: 44,
@@ -321,15 +326,12 @@ const useStyles = makeStyles((colors) => ({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: colors.green,
+    backgroundColor: colors.brand2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  staffSelectorInitials: { color: colors.onBrand, fontWeight: '800', fontSize: 11 },
-  staffSelectorName: { fontSize: 14, fontWeight: '700', color: colors.ink, flex: 1 },
-  gridHeader: { paddingTop: spacing.md, gap: 2 },
-  emptyScroll: { flex: 1 },
-  emptyContent: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xxxl },
+  staffSelectorInitials: { ...typography.eyebrow, color: colors.onBrand },
+  staffSelectorName: { ...typography.subtitle, color: colors.ink, flex: 1 },
   sheetRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -342,10 +344,10 @@ const useStyles = makeStyles((colors) => ({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.green,
+    backgroundColor: colors.brand2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sheetRowInitials: { color: colors.onBrand, fontWeight: '800', fontSize: 13 },
-  sheetRowName: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.ink },
+  sheetRowInitials: { ...typography.caption, color: colors.onBrand },
+  sheetRowName: { ...typography.subtitle, color: colors.ink, flex: 1 },
 }));

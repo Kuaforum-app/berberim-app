@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { setAuthToken, setRefreshToken, setTokensRefreshedHandler, setUnauthorizedHandler, syncSession } from '../core/api/client';
 import { forgetAccount, listAccounts, rememberAccount } from '../core/storage/accountStorage';
 import { clearSession, readSession, saveSession } from '../core/storage/sessionStorage';
+import { forgetRecentProfile, listRecentProfiles, type RecentProfile, saveRecentProfile } from '../core/storage/accountStorage';
 import type { AuthResponse, JoinPayload, RegisterBusinessPayload, Session } from '../models/types';
 import * as authService from '../services/authService';
 import { unregisterDevice } from '../services/deviceService';
@@ -17,7 +18,7 @@ interface SessionValue {
   signIn: (email: string, password: string) => Promise<void>;
   register: (payload: RegisterBusinessPayload) => Promise<void>;
   /** Sunucunun verdiği oturumla giriş yapar (Google / Apple girişi). */
-  signInWith: (res: AuthResponse) => Promise<void>;
+  signInWith: (res: AuthResponse, provider?: 'GOOGLE' | 'APPLE') => Promise<void>;
   /** Davet koduyla çalışan olarak katılır (hesap açılır ve giriş yapılır). */
   join: (payload: JoinPayload) => Promise<void>;
   /** Bu hesaptan çıkar ve hesabı telefondaki listeden siler. */
@@ -30,6 +31,10 @@ interface SessionValue {
   addAccount: () => Promise<void>;
   /** Abonelik bilgisi gibi alanları günceller. */
   patchSession: (patch: Partial<Session>) => void;
+  /** Son giriş yapan profiller (çıkış yapınca kalır). */
+  recentProfiles: RecentProfile[];
+  /** Son giriş listesinden bir profili siler. */
+  forgetRecentProfile: (staffId: number) => Promise<void>;
 }
 
 const Ctx = createContext<SessionValue | null>(null);
@@ -61,6 +66,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
   const [accounts, setAccounts] = useState<Session[]>([]);
+  const [recentProfiles, setRecentProfiles] = useState<RecentProfile[]>([]);
   const current = useRef<Session | null>(null);
 
   const refreshAccounts = useCallback(async () => setAccounts(await listAccounts()), []);
@@ -94,6 +100,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     void refreshAccounts();
+    void listRecentProfiles().then(setRecentProfiles);
     setUnauthorizedHandler(() => {
       // Oturum süresi doldu / şifre değişti: bu hesap listeden de çıkar
       const s = current.current;
@@ -172,32 +179,48 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     return () => sub.remove();
   }, []);
 
+  const remember = useCallback(
+    async (s: Session, email: string | null, provider: RecentProfile['provider']) => {
+      await saveRecentProfile({ staffId: s.staffId, fullName: s.fullName, businessName: s.businessName, role: s.role, email, provider });
+      setRecentProfiles(await listRecentProfiles());
+    },
+    [],
+  );
+
   const signIn = useCallback(
     async (email: string, password: string) => {
-      await apply(toSession(await authService.login(email, password)));
+      const s = toSession(await authService.login(email, password));
+      await apply(s);
+      await remember(s, email.trim(), 'PASSWORD');
     },
-    [apply],
+    [apply, remember],
   );
 
   const register = useCallback(
     async (payload: RegisterBusinessPayload) => {
-      await apply(toSession(await authService.registerBusiness(payload)));
+      const s = toSession(await authService.registerBusiness(payload));
+      await apply(s);
+      await remember(s, payload.email.trim(), 'PASSWORD');
     },
-    [apply],
+    [apply, remember],
   );
 
   const signInWith = useCallback(
-    async (res: AuthResponse) => {
-      await apply(toSession(res));
+    async (res: AuthResponse, provider?: 'GOOGLE' | 'APPLE') => {
+      const s = toSession(res);
+      await apply(s);
+      if (provider) await remember(s, null, provider);
     },
-    [apply],
+    [apply, remember],
   );
 
   const join = useCallback(
     async (payload: JoinPayload) => {
-      await apply(toSession(await authService.joinWithInvite(payload)));
+      const s = toSession(await authService.joinWithInvite(payload));
+      await apply(s);
+      await remember(s, payload.email.trim(), 'PASSWORD');
     },
-    [apply],
+    [apply, remember],
   );
 
   const signOut = useCallback(async () => {
@@ -237,9 +260,43 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     });
   }, [refreshAccounts]);
 
+  const handleForgetRecentProfile = useCallback(async (staffId: number) => {
+    await forgetRecentProfile(staffId);
+    setRecentProfiles(await listRecentProfiles());
+  }, []);
+
   const value = useMemo<SessionValue>(
-    () => ({ loading, session, isOwner: session?.role === 'OWNER', signIn, register, signInWith, join, signOut, accounts, switchAccount, addAccount, patchSession }),
-    [loading, session, signIn, register, signInWith, join, signOut, accounts, switchAccount, addAccount, patchSession],
+    () => ({
+      loading,
+      session,
+      isOwner: session?.role === 'OWNER',
+      signIn,
+      register,
+      signInWith,
+      join,
+      signOut,
+      accounts,
+      switchAccount,
+      addAccount,
+      patchSession,
+      recentProfiles,
+      forgetRecentProfile: handleForgetRecentProfile,
+    }),
+    [
+      loading,
+      session,
+      signIn,
+      register,
+      signInWith,
+      join,
+      signOut,
+      accounts,
+      switchAccount,
+      addAccount,
+      patchSession,
+      recentProfiles,
+      handleForgetRecentProfile,
+    ],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

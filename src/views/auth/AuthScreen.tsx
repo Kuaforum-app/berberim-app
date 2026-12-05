@@ -9,7 +9,7 @@ import { Gradient } from '../../components/Gradient';
 import { KindPicker } from '../../components/KindPicker';
 import { PasswordField } from '../../components/PasswordField';
 import { PhoneField } from '../../components/PhoneField';
-import { Button, Field, KEYBOARD_BEHAVIOR } from '../../components/ui';
+import { Avatar, Button, Field, KEYBOARD_BEHAVIOR } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { PRIVACY_URL, TERMS_URL } from '../../core/config';
 import { appleAvailable, appleButtonModule, googleAvailable } from '../../core/socialAuth';
@@ -26,7 +26,7 @@ export function AuthScreen() {
   const insets = useSafeAreaInsets();
   const social = vm.social;
   const register = vm.mode === 'register' || social !== null;
-  const { accounts } = useSession();
+  const { accounts, recentProfiles, forgetRecentProfile } = useSession();
   const showGoogle = googleAvailable();
   const [showApple, setShowApple] = useState(false);
   useEffect(() => {
@@ -34,6 +34,8 @@ export function AuthScreen() {
   }, []);
   const apple = showApple ? appleButtonModule() : null;
   const socialOff = vm.busy || vm.socialBusy !== null;
+
+  const showRecent = !social && !vm.picked && vm.mode === 'login' && recentProfiles.length > 0;
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.cream }} behavior={KEYBOARD_BEHAVIOR}>
@@ -50,7 +52,38 @@ export function AuthScreen() {
           </Text>
         </Gradient>
 
-        {!register && accounts.length > 0 ? (
+        {showRecent && (
+          <View style={{ gap: spacing.sm }}>
+            <Text style={typography.eyebrow}>SON GİRİŞ YAPANLAR</Text>
+            {recentProfiles.map((p) => (
+              <View key={p.staffId} style={s.recentRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => vm.pickProfile(p)}
+                  style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 }}
+                >
+                  <Avatar name={p.businessName} size={36} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={typography.subtitle}>{p.businessName}</Text>
+                    <Text style={typography.caption}>
+                      {p.fullName} · {p.provider === 'PASSWORD' ? 'E-posta ile' : p.provider === 'GOOGLE' ? 'Google ile' : 'Apple ile'}
+                    </Text>
+                  </View>
+                </Pressable>
+                <Pressable
+                  accessibilityLabel="Listeden kaldır"
+                  hitSlop={12}
+                  onPress={() => forgetRecentProfile(p.staffId)}
+                  style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <Ionicons name="close" size={18} color={colors.muted} />
+                </Pressable>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {!register && !vm.picked && accounts.length > 0 ? (
           <View style={{ gap: spacing.sm }}>
             <Text style={typography.eyebrow}>BU TELEFONDAKİ HESAPLAR</Text>
             <AccountList />
@@ -58,7 +91,7 @@ export function AuthScreen() {
           </View>
         ) : null}
 
-        {social ? null : (
+        {social || vm.picked ? null : (
         <View style={s.tabs}>
           {(['login', 'register'] as const).map((m) => (
             <Pressable accessibilityRole="tab" accessibilityState={{ selected: vm.mode === m }} key={m} style={[s.tab, vm.mode === m && s.tabOn]} onPress={() => vm.switchMode(m)}>
@@ -87,7 +120,17 @@ export function AuthScreen() {
         ) : null}
         {social ? null : (
         <>
+        {vm.picked ? (
+          <View style={[s.recentRow, { gap: spacing.md }]}>
+            <Avatar name={vm.picked.businessName} size={36} />
+            <View style={{ flex: 1 }}>
+              <Text style={typography.subtitle}>{vm.picked.businessName}</Text>
+              <Text style={typography.caption}>{vm.picked.fullName} · {vm.picked.email}</Text>
+            </View>
+          </View>
+        ) : (
         <Field label="E-posta" value={vm.fields.email} onChangeText={vm.set('email')} error={vm.errors.email} placeholder="ornek@mail.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
+        )}
         <PasswordField
           key={register ? 'new' : 'login'}
           label="Şifre"
@@ -118,7 +161,12 @@ export function AuthScreen() {
             <Text style={{ color: colors.green, fontWeight: '700' }}>Şifremi unuttum</Text>
           </Pressable>
         ) : null}
-        {!social && (showGoogle || apple) ? (
+        {vm.picked && (
+          <Pressable accessibilityRole="button" onPress={vm.clearPicked} hitSlop={8} style={{ alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.md }}>
+            <Text style={{ color: colors.green, fontWeight: '700' }}>Başka hesapla giriş yap</Text>
+          </Pressable>
+        )}
+        {!social && (showGoogle || apple) && !vm.picked ? (
           <View style={{ gap: spacing.sm }}>
             <View style={s.orRow}>
               <View style={s.orLine} />
@@ -149,7 +197,7 @@ export function AuthScreen() {
           </View>
         ) : null}
         {/* Çalışan: işletmeden aldığı kodla kendi hesabını açar */}
-        {social ? null : (
+        {social || vm.picked ? null : (
         <Pressable accessibilityRole="button" onPress={() => nav.navigate('Join')} style={({ pressed }) => [s.invite, pressed && { opacity: 0.85 }]}>
           <Ionicons name="ticket-outline" size={22} color={colors.green} />
           <View style={{ flex: 1 }}>
@@ -203,4 +251,5 @@ const useStyles = makeStyles((colors: Palette) => ({
   orRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   orLine: { flex: 1, height: 1, backgroundColor: colors.border },
   errorBox: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: colors.dangerSoft, padding: spacing.md, borderRadius: radius.md },
+  recentRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingVertical: spacing.xs, paddingLeft: spacing.md, paddingRight: spacing.xs },
 }));

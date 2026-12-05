@@ -9,7 +9,6 @@ import type { Appointment, AppointmentStatus, TimeBlock } from '../../models/typ
 
 interface DayGridProps {
   layout: GridLayout;
-  /** Gece yarısından dakika; geçmiş gün 1440, ileri gün -1. */
   nowMinutes: number;
   dateKey: string;
   onPressAppointment: (a: Appointment) => void;
@@ -21,7 +20,7 @@ interface DayGridProps {
   footer: React.ReactNode;
 }
 
-const COL_LEFT = 60; // saat etiketlerinden sonra sütunun başladığı yer
+const COL_LEFT = 60;
 const COL_RIGHT = 12;
 const LANE_GAP = 4;
 
@@ -36,21 +35,18 @@ const STATUS_TR: Partial<Record<AppointmentStatus, string>> = {
   NO_SHOW: 'gelmedi',
 };
 
-/** Tek kişinin günü saat ızgarasında: randevular süresi kadar kutu, boş aralıklar "+ boş", şimdi çizgisi. */
 export function DayGrid({ layout, nowMinutes, dateKey, onPressAppointment, onPressBlock, onPressGap, refreshing, onRefresh, header, footer }: DayGridProps) {
-  const { colors } = useTheme();
+  const { colors, typography } = useTheme();
   const s = useStyles();
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [colW, setColW] = useState(0);
   const hours = (layout.endMin - layout.startMin) / 60;
 
-  // Sıradaki: bitmemiş ilk onaylı randevu (devam eden dahil); yalnız bugün.
   const nextKey = useMemo(() => {
     if (nowMinutes < 0 || nowMinutes >= 1440) return null;
     return layout.events.find((e) => e.appointment?.status === 'CONFIRMED' && e.endMin > nowMinutes)?.key ?? null;
   }, [layout.events, nowMinutes]);
 
-  // Gün değişince bir kez kaydır: bugünse şimdiye, değilse ilk olaya. (Dakikalık saat yenilemesi kaydırmaz.)
   const targetRef = useRef(0);
   useEffect(() => {
     targetRef.current = nowMinutes >= 0 && nowMinutes < 1440 ? nowMinutes : (layout.events[0]?.startMin ?? layout.startMin);
@@ -65,12 +61,12 @@ export function DayGrid({ layout, nowMinutes, dateKey, onPressAppointment, onPre
   const look = (ev: GridEvent): { box: ViewStyle; text: string; prefix: string } => {
     const st = ev.appointment?.status;
     if (ev.endMin <= nowMinutes || st === 'COMPLETED' || st === 'NO_SHOW') {
-      return { box: { backgroundColor: colors.neutralSoft }, text: colors.muted, prefix: st === 'NO_SHOW' ? 'Gelmedi · ' : '' };
+      return { box: { backgroundColor: colors.neutralSoft, opacity: 0.55 }, text: colors.muted, prefix: st === 'NO_SHOW' ? 'Gelmedi · ' : '' };
     }
     if (st === 'PENDING') {
       return { box: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.brand2, borderStyle: 'dashed' }, text: colors.brand2, prefix: 'Onay bekliyor · ' };
     }
-    return { box: { backgroundColor: ev.key === nextKey ? colors.teal : colors.green }, text: colors.onBrand, prefix: '' };
+    return { box: { backgroundColor: ev.key === nextKey ? colors.brand2 : colors.green }, text: colors.onBrand, prefix: '' };
   };
 
   const showNow = nowMinutes >= layout.startMin && nowMinutes <= layout.endMin;
@@ -80,7 +76,7 @@ export function DayGrid({ layout, nowMinutes, dateKey, onPressAppointment, onPre
       ref={scrollRef}
       style={s.scroll}
       contentContainerStyle={s.content}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.green} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brand2} />}
       showsVerticalScrollIndicator={false}
     >
       {header}
@@ -127,10 +123,8 @@ export function DayGrid({ layout, nowMinutes, dateKey, onPressAppointment, onPre
                   onPress={() => onPressBlock(block)}
                   style={({ pressed }) => [s.event, s.blockEvent, pos, pressed && { opacity: 0.8 }]}
                 >
-                  <Ionicons name="lock-closed" size={14} color={colors.muted} />
-                  <Text numberOfLines={1} style={[s.small, { color: colors.muted, flex: 1 }]}>
-                    {reason}
-                  </Text>
+                  <Ionicons name="lock-closed-outline" size={14} color={colors.muted} />
+                  <Text numberOfLines={1} style={[s.blockText, { color: colors.muted, flex: 1 }]}>{reason}</Text>
                 </Pressable>
               );
             }
@@ -139,22 +133,31 @@ export function DayGrid({ layout, nowMinutes, dateKey, onPressAppointment, onPre
             const { box, text, prefix } = look(ev);
             const services = a.services.map((x) => x.name).join(' + ');
             const first = ev.key === nextKey ? `${toHm(ev.startMin)} · sıradaki` : range;
+            const isPast = ev.endMin <= nowMinutes || a.status === 'COMPLETED' || a.status === 'NO_SHOW';
+            const isPending = a.status === 'PENDING';
+            const isNext = ev.key === nextKey;
+
+            let stripeColor = colors.border;
+            if (isPending) stripeColor = colors.pending;
+            else if (isNext) stripeColor = colors.brand2;
+            else if (isPast) stripeColor = colors.done;
+
             return (
               <Pressable
                 key={ev.key}
                 accessibilityRole="button"
                 accessibilityLabel={`${range}, ${a.customerName}, ${services}, ${STATUS_TR[a.status] ?? ''}`}
                 onPress={() => onPressAppointment(a)}
-                style={({ pressed }) => [s.event, box, pos, pressed && { opacity: 0.85 }]}
+                style={({ pressed }) => [s.event, box, pos, { borderLeftWidth: 3, borderLeftColor: stripeColor }, pressed && { opacity: 0.85 }]}
               >
-                {height >= 52 ? (
+                {height >= 56 ? (
                   <>
-                    <Text numberOfLines={1} style={[s.tiny, { color: text }]}>{first}</Text>
-                    <Text numberOfLines={1} style={[s.strong, { color: text }]}>{services}</Text>
-                    <Text numberOfLines={1} style={[s.small, { color: text, fontWeight: '500' }]}>{`${prefix}${a.customerName}`}</Text>
+                    <Text numberOfLines={1} style={[typography.valueSm, { color: text }]}>{first}</Text>
+                    <Text numberOfLines={1} style={[typography.subtitle, { color: text }]}>{services}</Text>
+                    <Text numberOfLines={1} style={[typography.caption, { color: text }]}>{`${prefix}${a.customerName}`}</Text>
                   </>
                 ) : (
-                  <Text numberOfLines={1} style={[s.small, { color: text }]}>{`${toHm(ev.startMin)} · ${prefix}${a.customerName}`}</Text>
+                  <Text numberOfLines={1} style={[typography.caption, { color: text }]}>{`${toHm(ev.startMin)} · ${prefix}${a.customerName}`}</Text>
                 )}
               </Pressable>
             );
@@ -174,11 +177,11 @@ export function DayGrid({ layout, nowMinutes, dateKey, onPressAppointment, onPre
   );
 }
 
-const useStyles = makeStyles((colors) => ({
+const useStyles = makeStyles((colors, { typography }) => ({
   scroll: { flex: 1 },
   content: { paddingHorizontal: spacing.lg },
-  grid: { marginTop: 10, position: 'relative' },
-  hourLabel: { position: 'absolute', left: 0, width: 48, textAlign: 'right', fontSize: 11, fontWeight: '700', color: colors.muted },
+  grid: { marginTop: spacing.md, position: 'relative' },
+  hourLabel: { position: 'absolute', left: 0, width: 48, textAlign: 'right', ...typography.eyebrow, color: colors.muted },
   hourLine: { position: 'absolute', left: COL_LEFT, right: COL_RIGHT, height: 1, backgroundColor: colors.border },
   gap: {
     position: 'absolute',
@@ -191,16 +194,14 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.cream,
     alignItems: 'center',
     justifyContent: 'flex-start',
-    paddingTop: 10, // uzun boşlukta yazı başlangıç saatinin yanında kalsın
+    paddingTop: 10,
   },
-  gapText: { fontSize: 13, fontWeight: '700', color: colors.green },
-  event: { position: 'absolute', borderRadius: radius.sm, paddingVertical: 5, paddingHorizontal: 8, overflow: 'hidden', justifyContent: 'center' },
-  blockEvent: { backgroundColor: colors.neutralSoft, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  tiny: { fontSize: 11, fontWeight: '600' },
-  small: { fontSize: 12, fontWeight: '700' },
-  strong: { fontSize: 13, fontWeight: '700' },
-  now: { position: 'absolute', left: 8, right: COL_RIGHT, height: 14, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  nowText: { fontSize: 10, fontWeight: '800', color: colors.brand2, backgroundColor: colors.cream, paddingHorizontal: 2 },
+  gapText: { ...typography.caption, color: colors.muted },
+  event: { position: 'absolute', borderRadius: radius.sm, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm, overflow: 'hidden', justifyContent: 'center' },
+  blockEvent: { backgroundColor: colors.neutralSoft, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  blockText: { ...typography.caption },
+  now: { position: 'absolute', left: 8, right: COL_RIGHT, height: 14, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  nowText: { ...typography.eyebrow, color: colors.brand2, backgroundColor: colors.cream, paddingHorizontal: 2 },
   nowDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.brand2 },
   nowBar: { flex: 1, height: 2, backgroundColor: colors.brand2 },
 }));

@@ -325,6 +325,63 @@ export function StatusBadge({ status }: { status: AppointmentStatus }) {
   );
 }
 
+export function Note({
+  icon = 'sparkles-outline',
+  tone = 'accent',
+  text,
+  actionLabel,
+  onPress,
+  onClose,
+}: {
+  icon?: IconName;
+  tone?: 'accent' | 'danger' | 'warning';
+  text: string;
+  actionLabel?: string;
+  onPress?: () => void;
+  onClose?: () => void;
+}) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
+  const bg = tone === 'accent' ? colors.soft : tone === 'danger' ? colors.dangerSoft : colors.warningSoft;
+  const fg = tone === 'accent' ? colors.brand2 : tone === 'danger' ? colors.danger : colors.warning;
+  const content = (
+    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+      <Ionicons name={icon} size={20} color={fg} />
+      <Text style={[typography.body, { flex: 1 }]} numberOfLines={2}>{text}</Text>
+      {actionLabel ? <Text style={[typography.link, { color: fg }]}>{actionLabel}</Text> : null}
+    </View>
+  );
+  const pressableContent = onPress ? (
+    <Pressable accessibilityRole="button" accessibilityLabel={text} onPress={onPress} style={({ pressed }) => [{ flex: 1 }, pressed && { opacity: 0.7 }]}>
+      {content}
+    </Pressable>
+  ) : (
+    content
+  );
+  return (
+    <View style={[s.noteRow, { backgroundColor: bg }]}>
+      {pressableContent}
+      {onClose ? (
+        <Pressable accessibilityLabel="Kapat" onPress={onClose} hitSlop={8} style={s.noteClose}>
+          <Ionicons name="close" size={20} color={colors.muted} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export function Pill({ label, tone }: { label: string; tone: 'pending' | 'done' | 'danger' | 'accent' }) {
+  const { colors } = useTheme();
+  const s = useStyles();
+  const bg = tone === 'pending' ? colors.pendingSoft : tone === 'done' ? colors.doneSoft : tone === 'danger' ? colors.dangerSoft : colors.soft;
+  const fg = tone === 'pending' ? colors.pending : tone === 'done' ? colors.done : tone === 'danger' ? colors.danger : colors.brand2;
+  return (
+    <View style={[s.pill, { backgroundColor: bg }]}>
+      <Text style={[s.pillText, { color: fg }]}>{label}</Text>
+    </View>
+  );
+}
+
 export function Loading({ label }: { label?: string }) {
   const { colors, typography } = useTheme();
   const s = useStyles();
@@ -410,11 +467,11 @@ const useStyles = makeStyles((colors) => ({
   readable: { width: '100%', maxWidth: 640, alignSelf: 'center' },
   flex: { flex: 1 },
   // Düz kart: gölge yok, ince çizgi (kutu kutu görünmesin)
-  card: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.md + 2, borderWidth: 1, borderColor: colors.border },
+  card: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, borderWidth: 1, borderColor: colors.border },
   footer: { padding: spacing.lg, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.sm },
-  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.sm, minHeight: 28 },
-  sectionLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 1, color: colors.muted },
-  link: { color: colors.green, fontWeight: '700', fontSize: 14 },
+  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.lg, minHeight: 28 },
+  sectionLabel: { fontSize: 11, fontWeight: '600', letterSpacing: 1, color: colors.muted },
+  link: { color: colors.brand2, fontWeight: '600', fontSize: 13 },
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, paddingHorizontal: spacing.lg, borderRadius: radius.pill, borderWidth: 1 },
   buttonSmall: { minHeight: 40, paddingHorizontal: spacing.lg },
   buttonText: { fontSize: 15, fontWeight: '700' },
@@ -438,4 +495,8 @@ const useStyles = makeStyles((colors) => ({
   backdrop: { flex: 1, backgroundColor: colors.overlay },
   sheet: { backgroundColor: colors.cream, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: spacing.lg, maxHeight: '90%' },
   sheetHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.md },
+  noteRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.md, paddingVertical: spacing.md, paddingHorizontal: spacing.lg, minHeight: 48 },
+  noteClose: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  pill: { paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.pill, alignSelf: 'flex-start' },
+  pillText: { fontSize: 11, fontWeight: '600' },
 }));

@@ -33,8 +33,12 @@ export const lightColors = {
   border: '#EAD9CF',
   accent: '#ECBC9F', // koyu zemin üstünde gül altın
   soft: '#F1E1D6', // yumuşak nude zemin
-  teal: '#C58B6E', // sıradaki iş vurgusu (şerit): gül altın (adı tarihsel)
+  teal: '#9A5A44', // sıradaki iş vurgusu (şerit) = tek vurgu (brand2 ile aynı; adı tarihsel)
   tealInk: '#8A5240', // soft zemin üstünde vurgu yazısı
+  pending: '#B4532A', // durum: onay bekliyor (yalnız hap/şerit)
+  pendingSoft: '#FBE6DA',
+  done: '#5B6B3A', // durum: onaylandı / tamamlandı (yalnız hap/şerit)
+  doneSoft: '#E4E9D3',
   danger: '#9F2F2F',
   dangerSoft: '#F8E4E0',
   warning: '#8A5A14',
@@ -62,6 +66,10 @@ export const darkColors: Palette = {
   soft: '#2E231F',
   teal: '#ECBC9F',
   tealInk: '#F6D3BD',
+  pending: '#F2A27A',
+  pendingSoft: '#3A251B',
+  done: '#B9C98F',
+  doneSoft: '#262B1A',
   danger: '#FF9A8A',
   dangerSoft: '#3A1D19',
   warning: '#E8C170',
@@ -89,15 +97,29 @@ export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32
 
 export const radius = { sm: 8, md: 12, lg: 14, xl: 18, pill: 999 } as const;
 
+/**
+ * Yazı ölçeği (5 Aralık 2026, tasarım sistemi): YALNIZ 5 boyut 28 / 17 / 15 / 13 / 11 ve 2 kalınlık 400 / 600
+ * (yalnız sayı ve saat 700: `value`). Ekranlarda elle fontSize / fontWeight yazma; buradan al.
+ *  display  28 Playfair  ekran başlığı ("Bugün")
+ *  title / heading  17 / 600  bölüm başlığı, kart başlığı
+ *  subtitle 15 / 600  liste satırında ad
+ *  body     15 / 400  gövde
+ *  caption  13 / 400  ikincil (muted)
+ *  eyebrow  11 / 600  BÜYÜK HARF etiket (muted)
+ *  value    sayı/saat 700 (boyutu yanına verilir: { ...t.value, fontSize: 28 } yerine valueLg / valueSm)
+ */
 export function makeTypography(c: Palette) {
   return {
-    display: { fontSize: 26, fontFamily: fonts.display, color: c.ink, letterSpacing: -0.3 },
-    title: { fontSize: 21, fontFamily: fonts.display, color: c.ink, letterSpacing: -0.2 },
-    heading: { fontSize: 17, fontFamily: fonts.display, color: c.ink, letterSpacing: 0 },
-    subtitle: { fontSize: 15, fontWeight: '700' as const, color: c.ink },
-    body: { fontSize: 14, fontWeight: '400' as const, color: c.ink },
-    caption: { fontSize: 12, fontWeight: '400' as const, color: c.muted },
-    eyebrow: { fontSize: 11, fontWeight: '700' as const, letterSpacing: 1, color: c.muted },
+    display: { fontSize: 28, fontFamily: fonts.displaySemi, color: c.ink, letterSpacing: -0.3 },
+    title: { fontSize: 17, fontWeight: '600' as const, color: c.ink },
+    heading: { fontSize: 17, fontWeight: '600' as const, color: c.ink },
+    subtitle: { fontSize: 15, fontWeight: '600' as const, color: c.ink },
+    body: { fontSize: 15, fontWeight: '400' as const, color: c.ink },
+    caption: { fontSize: 13, fontWeight: '400' as const, color: c.muted },
+    eyebrow: { fontSize: 11, fontWeight: '600' as const, letterSpacing: 1, color: c.muted, textTransform: 'uppercase' as const },
+    valueLg: { fontSize: 28, fontWeight: '700' as const, color: c.ink, fontVariant: ['tabular-nums' as const] },
+    valueSm: { fontSize: 13, fontWeight: '700' as const, color: c.ink, fontVariant: ['tabular-nums' as const] },
+    link: { fontSize: 15, fontWeight: '600' as const, color: c.brand2 },
   };
 }
 

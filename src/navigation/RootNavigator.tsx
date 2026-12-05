@@ -5,15 +5,14 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as Linking from 'expo-linking';
 import * as SplashScreen from 'expo-splash-screen';
 import React, { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Gradient } from '../components/Gradient';
 import { MenuButton, MenuDrawerProvider } from '../components/MenuDrawer';
 import { Loading } from '../components/ui';
 import { useBadge } from '../context/BadgeContext';
 import { useSession } from '../context/SessionContext';
 import { getFlag, welcomeKey } from '../core/storage/prefs';
-import { makeStyles, useTheme } from '../context/ThemeContext';
+import { useTheme } from '../context/ThemeContext';
 import { fonts, type Palette } from '../core/theme';
 import { usePushNotifications } from '../viewmodels/usePushNotifications';
 import { navigationRef } from './navigationRef';
@@ -57,7 +56,7 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 const ICONS: Record<string, [IconName, IconName]> = {
   Today: ['today', 'today-outline'],
   Requests: ['notifications', 'notifications-outline'],
-  QuickQr: ['qr-code', 'qr-code'],
+  QuickQr: ['qr-code-outline', 'qr-code'],
   Calendar: ['calendar', 'calendar-outline'],
   Profile: ['person-circle', 'person-circle-outline'],
 };
@@ -67,36 +66,6 @@ function ProfileTab() {
   const { isOwner } = useSession();
   return isOwner ? <PreviewScreen view /> : <MyProfileScreen />;
 }
-
-/** Ortadaki yuvarlak, öne çıkan QR düğmesi (sahip ve çalışan: müşteriye hemen okutmak için). */
-function QrTabButton({ onPress, accessibilityState }: { onPress?: (e: any) => void; accessibilityState?: { selected?: boolean } }) {
-  const selected = !!accessibilityState?.selected;
-  const { colors } = useTheme();
-  const qr = useQrStyles();
-  return (
-    <Pressable onPress={onPress} style={qr.wrap} accessibilityRole="button" accessibilityLabel="Hızlı QR kod">
-      <View style={[qr.ring, selected && { transform: [{ scale: 0.95 }] }]}> 
-        <Gradient style={qr.circle}>
-          <Ionicons name="qr-code" size={26} color={colors.white} />
-        </Gradient>
-      </View>
-    </Pressable>
-  );
-}
-
-const useQrStyles = makeStyles((colors, { shadow }) => ({
-  wrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  ring: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
-    padding: 4,
-    marginTop: -22,
-    backgroundColor: colors.surface,
-    ...shadow,
-  },
-  circle: { flex: 1, borderRadius: 27, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-}));
 
 function Tabs() {
   const { pending } = useBadge();
@@ -120,12 +89,8 @@ function Tabs() {
       })}
     >
       <Tab.Screen name="Today" component={TodayScreen} options={{ title: 'Bugün', headerShown: false }} />
-      <Tab.Screen name="Requests" component={RequestsScreen} options={{ title: 'İstekler', tabBarBadge: pending > 0 ? pending : undefined, tabBarBadgeStyle: { backgroundColor: colors.warning, color: colors.onBrand } }} />
-      <Tab.Screen
-        name="QuickQr"
-        component={QrScreen}
-        options={{ title: 'QR kod', tabBarLabel: () => null, tabBarButton: (props) => <QrTabButton onPress={props.onPress ?? undefined} accessibilityState={props.accessibilityState} /> }}
-      />
+      <Tab.Screen name="Requests" component={RequestsScreen} options={{ title: 'İstekler', tabBarBadge: pending > 0 ? pending : undefined, tabBarBadgeStyle: { backgroundColor: colors.pending, color: colors.onBrand } }} />
+      <Tab.Screen name="QuickQr" component={QrScreen} options={{ title: 'QR' }} />
       <Tab.Screen name="Calendar" component={CalendarScreen} options={{ title: 'Takvim' }} />
       <Tab.Screen name="Profile" component={ProfileTab} options={{ title: 'Profil' }} />
     </Tab.Navigator>

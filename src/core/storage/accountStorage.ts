@@ -71,3 +71,54 @@ export async function forgetAccount(staffId: number): Promise<void> {
   await set(key(staffId), null);
   await set(INDEX, JSON.stringify(ids));
 }
+
+/* ---------- Son giriş yapan profiller (çıkış yapınca kalır, token saklanmaz) ---------- */
+
+export interface RecentProfile {
+  staffId: number;
+  fullName: string;
+  businessName: string;
+  role: 'OWNER' | 'STAFF';
+  email: string | null;
+  provider: 'PASSWORD' | 'GOOGLE' | 'APPLE';
+}
+
+const RECENT = 'berberim_recent_profiles';
+const RECENT_MAX = 5;
+
+async function readRecent(): Promise<RecentProfile[]> {
+  try {
+    const raw = await get(RECENT);
+    const arr = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(
+      (p): p is RecentProfile =>
+        typeof p?.staffId === 'number' &&
+        typeof p?.fullName === 'string' &&
+        typeof p?.businessName === 'string' &&
+        (p.role === 'OWNER' || p.role === 'STAFF') &&
+        (p.email === null || typeof p.email === 'string') &&
+        (p.provider === 'PASSWORD' || p.provider === 'GOOGLE' || p.provider === 'APPLE')
+    );
+  } catch {
+    return [];
+  }
+}
+
+export async function listRecentProfiles(): Promise<RecentProfile[]> {
+  return readRecent();
+}
+
+export async function saveRecentProfile(p: RecentProfile): Promise<void> {
+  const list = await readRecent();
+  const filtered = list.filter((x) => x.staffId !== p.staffId);
+  filtered.unshift(p);
+  const keep = filtered.slice(0, RECENT_MAX);
+  await set(RECENT, JSON.stringify(keep));
+}
+
+export async function forgetRecentProfile(staffId: number): Promise<void> {
+  const list = await readRecent();
+  const filtered = list.filter((x) => x.staffId !== staffId);
+  await set(RECENT, JSON.stringify(filtered));
+}
