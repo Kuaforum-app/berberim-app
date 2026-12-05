@@ -35,13 +35,13 @@ export function HoursPicker({
   const s = useStyles();
   return (
     <>
-      <Text style={typography.caption}>{startLabel}</Text>
+      <Text style={typography.label}>{startLabel}</Text>
       <View style={s.wrap}>
         {withCurrent(withinBusiness(OPEN_TIMES, businessOpen, businessClose, 'open'), start).map((t) => (
           <Chip key={`o${t}`} label={timeLabel(t)} selected={start === t} onPress={() => onStart(t)} />
         ))}
       </View>
-      <Text style={typography.caption}>{endLabel}</Text>
+      <Text style={typography.label}>{endLabel}</Text>
       <View style={s.wrap}>
         {withCurrent(withinBusiness(CLOSE_TIMES, businessOpen, businessClose, 'close'), end).map((t) => (
           <Chip key={`k${t}`} label={timeLabel(t)} selected={end === t} onPress={() => onEnd(t)} disabled={t <= start} />

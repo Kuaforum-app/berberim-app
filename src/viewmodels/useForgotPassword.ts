@@ -44,9 +44,9 @@ export function useForgotPassword(initialEmail = '') {
 
   const sendCode = () =>
     run(async () => {
-      if (!/^\S+@\S+\.\S+$/.test(email.trim())) throw new Error('Geçerli bir e-posta girin.');
+      if (!/^\S+@\S+\.\S+$/.test(email.trim())) throw new Error('Geçerli bir e-posta gir.');
       await auth.forgotPassword(email);
-      setInfo(`Bu adres kayıtlıysa ${email.trim()} adresine 6 haneli bir kod gönderdik. Gelmediyse istenmeyen klasörüne bakın.`);
+      setInfo(`Bu adres kayıtlıysa ${email.trim()} adresine 6 haneli bir kod gönderdik. Gelmediyse istenmeyen klasörüne bak.`);
       setStep('code');
       setResendLeft(RESEND_WAIT_SECONDS);
     });
@@ -61,7 +61,7 @@ export function useForgotPassword(initialEmail = '') {
 
   const verifyCode = () =>
     run(async () => {
-      if (!/^\d{6}$/.test(code.trim())) throw new Error('E-postadaki 6 haneli kodu girin.');
+      if (!/^\d{6}$/.test(code.trim())) throw new Error('E-postadaki 6 haneli kodu gir.');
       await auth.verifyResetCode(email, code);
       setInfo(null);
       setStep('password');

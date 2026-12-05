@@ -85,9 +85,9 @@ export function useServices() {
   async function save() {
     if (!draft) return;
     const price = Number(draft.price.replace(',', '.'));
-    if (draft.name.trim().length < 2) return notify(draft.isPackage ? 'Paket adı' : 'Hizmet adı', draft.isPackage ? 'Paket adını girin (ör. Saç + sakal).' : 'Hizmet adını girin.');
+    if (draft.name.trim().length < 2) return notify(draft.isPackage ? 'Paket adı' : 'Hizmet adı', draft.isPackage ? 'Paket adını gir (ör. Saç + sakal).' : 'Hizmet adını gir.');
     if (draft.isPackage && draft.includes.length < 2) return notify('Paket', 'Pakete en az iki tek işlem seç.');
-    if (!Number.isFinite(price) || price < 0) return notify('Fiyat', 'Geçerli bir fiyat girin.');
+    if (!Number.isFinite(price) || price < 0) return notify('Fiyat', 'Geçerli bir fiyat gir.');
     const dur = draft.duration.trim() ? Math.round(Number(draft.duration)) : null;
     if (dur !== null && (!Number.isFinite(dur) || dur < 5 || dur > 480)) return notify('Süre', 'Tahmini süre 5-480 dakika arasında olmalı (boş bırakılabilir).');
     const payload = { name: draft.name.trim(), description: draft.description.trim() || null, price, durationMinutes: dur, active: draft.active, includesServiceIds: draft.isPackage ? draft.includes : [], imageUrl: draft.imageUrl ?? '' };

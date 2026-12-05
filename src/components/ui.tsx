@@ -462,7 +462,7 @@ export function Sheet({ visible, title, onClose, children, footer }: { visible: 
   );
 }
 
-const useStyles = makeStyles((colors) => ({
+const useStyles = makeStyles((colors, { typography }) => ({
   /** Tablet/yatay: içerik okunur genişlikte ortada kalır (telefonda etkisi yok). */
   readable: { width: '100%', maxWidth: 640, alignSelf: 'center' },
   flex: { flex: 1 },
@@ -476,7 +476,7 @@ const useStyles = makeStyles((colors) => ({
   buttonSmall: { minHeight: 40, paddingHorizontal: spacing.lg },
   buttonText: { fontSize: 15, fontWeight: '600' },
   iconBtn: { padding: 10 },
-  label: { fontSize: 13, fontWeight: '600', color: colors.ink },
+  label: { ...typography.label },
   input: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.md, fontSize: 15, color: colors.ink },
   errorText: { color: colors.danger, fontSize: 13 },
   chip: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 7, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },

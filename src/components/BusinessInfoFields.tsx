@@ -68,7 +68,7 @@ export function BusinessHoursFields({ vm }: { vm: ReturnType<typeof useBusinessE
         onStart={(v) => vm.set('workStartTime', v)}
         onEnd={(v) => vm.set('workEndTime', v)}
       />
-      <Text style={typography.caption}>Kapalı günler</Text>
+      <Text style={typography.label}>Kapalı günler</Text>
       <View style={s.wrap}>
         {WEEKDAYS.map((d) => (
           <Chip key={d.value} label={d.short} selected={f.closedDays.includes(d.value)} onPress={() => vm.toggleDay(d.value)} />

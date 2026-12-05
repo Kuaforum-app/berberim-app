@@ -27,7 +27,8 @@ const KEY = 'berberim_theme';
 async function readPreference(): Promise<ThemePreference | null> {
   try {
     const v = Platform.OS === 'web' ? localStorage.getItem(KEY) : await SecureStore.getItemAsync(KEY);
-    return v === 'light' || v === 'dark' || v === 'system' ? v : null;
+    // 'Telefona uy' kaldırıldı (5 Ara); eski 'system' kaydı açık temaya düşer.
+    return v === 'light' || v === 'dark' ? v : null;
   } catch {
     return null;
   }

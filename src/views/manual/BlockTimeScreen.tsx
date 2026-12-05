@@ -3,8 +3,9 @@ import { ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 import { Button, Chip, Field, Sheet, SectionTitle } from '../../components/ui';
+import { DayChip } from '../../components/DayChip';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
-import { dayLong, dayNumber, dayShort } from '../../core/format';
+import { dayLong, hm } from '../../core/format';
 import { spacing } from '../../core/theme';
 import { useBlockTime, SURELER } from '../../viewmodels/useBlockTime';
 
@@ -20,7 +21,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
     return (
       <Sheet
         visible
-        title="Saatler kapatıldı"
+        title="Mola eklendi"
         onClose={() => { onDone?.(); onClose(); }}
         footer={
           <View style={s.footerRow}>
@@ -30,7 +31,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
               style={{ flex: 1 }}
             />
             <Button
-              label="Bir tane daha kapat"
+              label="Bir mola daha ekle"
               variant="secondary"
               onPress={vm.yeniden}
               style={{ flex: 1 }}
@@ -42,14 +43,14 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
           <View style={s.successCircle}>
             <Ionicons name="checkmark-outline" size={28} color={colors.onBrand} />
           </View>
-          <Text style={[s.successTitle, { color: colors.ink }]}>Saatler kapatıldı</Text>
+          <Text style={[s.successTitle, { color: colors.ink }]}>Mola eklendi</Text>
           <View style={s.successCard}>
             <Text style={[typography.body, { color: colors.muted }]}>{dayLong(vm.sonuc.date)}</Text>
             <Text style={[s.successTime, { color: colors.ink }]}>
-              {vm.sonuc.from} - {vm.sonuc.to}
+              {hm(vm.sonuc.from)} - {hm(vm.sonuc.to)}
             </Text>
             <Text style={[typography.caption, s.successDesc, { color: colors.muted }]}>
-              Bu aralık randevuya kapatıldı. Müşteriler bu saatleri seçemez.
+              Bu aralık molaya ayrıldı. Müşteriler bu saatleri seçemez.
             </Text>
           </View>
         </View>
@@ -78,7 +79,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
           style={{ flex: 1 }}
         />
         <Button
-          label={vm.step === 'sure' ? 'Saatleri kapat' : 'Devam'}
+          label={vm.step === 'sure' ? 'Molayı ekle' : 'Devam'}
           onPress={vm.step === 'sure' ? vm.submit : vm.ileri}
           loading={vm.busy}
           disabled={vm.step === 'saat' && vm.saatler.length === 0}
@@ -91,7 +92,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
   return (
     <Sheet
       visible
-      title="Saat blokla"
+      title="Mola ekle"
       onClose={onClose}
       footer={footerContent}
     >
@@ -139,10 +140,11 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
           <SectionTitle title="Hangi gün?" />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.dayScrollContent}>
             {vm.days.map((d) => (
-              <Chip
+              <DayChip
                 key={d}
-                label={`${dayShort(d)} ${dayNumber(d)}`}
+                date={d}
                 selected={d === vm.date}
+                reason={vm.dayReason(d)}
                 onPress={() => vm.setDate(d)}
               />
             ))}
@@ -161,7 +163,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
             {dayLong(vm.date)}
           </Text>
           {vm.saatler.length === 0 ? (
-            <Text style={typography.caption}>Bugün için kapatılacak saat kalmadı. Başka bir gün seç.</Text>
+            <Text style={typography.caption}>Bugün için mola eklenecek saat kalmadı. Başka bir gün seç.</Text>
           ) : (
             <View style={s.chipRow}>
               {vm.saatler.map((t) => (
@@ -180,7 +182,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
       {/* 3. ADIM: Ne kadar sürecek? */}
       {vm.step === 'sure' && (
         <View style={s.section}>
-          <SectionTitle title="Kaç saat meşgulsün?" />
+          <SectionTitle title="Mola ne kadar sürecek?" />
           <View style={s.chipRow}>
             {SURELER.map((opt) => (
               <Chip
@@ -212,7 +214,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
           <View style={s.summary}>
             <Text style={[typography.body, { color: colors.muted }]}>{dayLong(vm.date)}</Text>
             <Text style={[s.summaryTime, { color: colors.ink }]}>
-              {vm.from} - {vm.to}
+              {hm(vm.from)} - {hm(vm.to)}
             </Text>
           </View>
 
@@ -220,7 +222,7 @@ export function BlockTimeSheet({ date, onClose, onDone }: { visible: boolean; da
             label="Neden (isteğe bağlı)"
             value={vm.reason}
             onChangeText={vm.setReason}
-            placeholder="Örn. yemek molası, izin"
+            placeholder="Örn. yemek, namaz, kişisel iş"
           />
         </View>
       )}

@@ -112,7 +112,7 @@ async function doRefresh(): Promise<string> {
         signal: ctrl.signal,
       });
     } catch {
-      throw new ApiError('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.', 0);
+      throw new ApiError('Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.', 0);
     }
     const raw = await response.text();
     const data = raw.length > 0 ? safeParse(raw) : null;
@@ -173,7 +173,7 @@ export async function request<T>(method: Method, path: string, options: RequestO
     throw new ApiError(
       timedOut
         ? 'Sunucu yanıt vermedi. Bağlantını kontrol edip tekrar dene.'
-        : 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.',
+        : 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.',
       0,
     );
   } finally {
@@ -194,7 +194,7 @@ export async function request<T>(method: Method, path: string, options: RequestO
         // Ağ hatası / 429 / 5xx: oturum kapanmaz, hata olduğu gibi gösterilir; sonraki istek yeniden dener
         if (!(e instanceof SessionExpired)) throw e;
         unauthorizedHandler?.();
-        throw new ApiError('Oturumunuz sona erdi, lütfen tekrar giriş yapın.', 401);
+        throw new ApiError('Oturumun sona erdi. Tekrar giriş yap.', 401);
       }
       // Yenileme başarılı: aynı isteği yeni token ile tekrar et
       {
@@ -215,7 +215,7 @@ export async function request<T>(method: Method, path: string, options: RequestO
           } catch (e) {
             const timedOut = e instanceof Error && e.name === 'AbortError';
             throw new ApiError(
-              timedOut ? 'Sunucu yanıt vermedi. Bağlantını kontrol edip tekrar dene.' : 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.',
+              timedOut ? 'Sunucu yanıt vermedi. Bağlantını kontrol edip tekrar dene.' : 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.',
               0,
             );
           }
@@ -224,7 +224,7 @@ export async function request<T>(method: Method, path: string, options: RequestO
           if (!retryResponse.ok) {
             if (retryResponse.status === 401) {
               unauthorizedHandler?.();
-              throw new ApiError('Oturumunuz sona erdi, lütfen tekrar giriş yapın.', 401);
+              throw new ApiError('Oturumun sona erdi. Tekrar giriş yap.', 401);
             }
             const obj = retryData && typeof retryData === 'object' ? (retryData as Record<string, unknown>) : null;
             const message = (obj && typeof obj.message === 'string' && obj.message) || (typeof retryData === 'string' && retryData.trim()) || `İşlem tamamlanamadı (${retryResponse.status}).`;

@@ -1,4 +1,5 @@
 import { displayPhone, isValidPhoneValue } from './phone';
+import type { AppointmentStatus } from '../models/types';
 
 /** Tarih, saat, para ve durum biçimlendirme yardımcıları (Intl'e bağımlı değil). */
 
@@ -117,4 +118,24 @@ export function tidyAddress(s: string): string {
     .replace(/[ \t]+/g, ' ')
     .trim()
     .replace(/(^|[\s/(,.-])([a-zçğıöşü])/g, (_, sep: string, ch: string) => sep + ch.toLocaleUpperCase('tr-TR'));
+}
+
+/**
+ * Takvimde/Bugün'de bloklanmış zamanın etiketi: neden yazılmışsa "Mola · {neden}", yoksa "Mola".
+ * Erken mesai bitişi mola değildir: kendi adıyla görünür.
+ */
+export function blockLabel(reason?: string | null): string {
+  const r = (reason ?? '').trim();
+  if (!r) return 'Mola';
+  return r === 'Erken mesai bitişi' ? 'Mesai bitişi' : `Mola · ${r}`;
+}
+
+/**
+ * İşi biten randevunun satır öneki. Takvim (DayGrid) ve Bugün aynı durumu aynı sözcükle gösterir:
+ * gelmeyen müşteri "Gelmedi · ", tamamlanan iş "Tamamlandı · " önekiyle başlar.
+ */
+export function statusPrefix(status: AppointmentStatus): string {
+  if (status === 'NO_SHOW') return 'Gelmedi · ';
+  // Tamamlanan önek almaz: yeşil çizgi ve soluk yazı yeterli, 7 kez 'Tamamlandı' gürültü (5 Ara).
+  return '';
 }

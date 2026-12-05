@@ -86,7 +86,7 @@ export function useMyProfile() {
   async function save(): Promise<boolean> {
     if (!form) return false;
     if (form.fullName.trim().length < 2) {
-      notify('Ad soyad', 'Adınızı girin.');
+      notify('Ad soyad', 'Adını gir.');
       return false;
     }
     if (form.phoneNumber.trim() && !isValidPhoneValue(form.phoneNumber)) {

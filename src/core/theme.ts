@@ -103,6 +103,7 @@ export const radius = { sm: 8, md: 12, lg: 14, xl: 18, pill: 999 } as const;
  *  display  28 Playfair  ekran başlığı ("Bugün")
  *  title / heading  17 / 600  bölüm başlığı, kart başlığı
  *  subtitle 15 / 600  liste satırında ad
+ *  label    13 / 600  form alanı etiketi (input'un hemen üstü; cümle düzeni: "Telefon", "Şifre")
  *  body     15 / 400  gövde
  *  caption  13 / 400  ikincil (muted)
  *  eyebrow  11 / 600  BÜYÜK HARF etiket (muted)
@@ -114,6 +115,8 @@ export function makeTypography(c: Palette) {
     title: { fontSize: 17, fontWeight: '600' as const, color: c.ink },
     heading: { fontSize: 17, fontWeight: '600' as const, color: c.ink },
     subtitle: { fontSize: 15, fontWeight: '600' as const, color: c.ink },
+    /** Form alanı etiketi: input'un hemen üstündeki yazı. Her yerde bu stil kullanılır (büyük harf değil). */
+    label: { fontSize: 13, fontWeight: '600' as const, color: c.ink },
     body: { fontSize: 15, fontWeight: '400' as const, color: c.ink },
     caption: { fontSize: 13, fontWeight: '400' as const, color: c.muted },
     eyebrow: { fontSize: 11, fontWeight: '600' as const, letterSpacing: 1, color: c.muted, textTransform: 'uppercase' as const },

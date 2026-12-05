@@ -9,7 +9,7 @@ import { toPickedFile } from './upload';
 export async function pickMedia(opts: { video?: boolean; multiple?: boolean; aspect?: [number, number] } = {}): Promise<PickedFile[]> {
   const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) {
-    notify('Galeri izni gerekli', 'Fotoğraf ve video yükleyebilmek için galeriye erişim izni vermelisiniz.');
+    notify('Galeri izni gerekli', 'Fotoğraf ve video yükleyebilmek için galeriye erişim izni vermelisin.');
     return [];
   }
   const res = await ImagePicker.launchImageLibraryAsync({

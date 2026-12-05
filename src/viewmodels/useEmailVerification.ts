@@ -23,7 +23,7 @@ export function useEmailVerification() {
     setError(null);
     setInfo(null);
     if (!/^\d{6}$/.test(code)) {
-      setError('E-postadaki 6 haneli kodu girin.');
+      setError('E-postadaki 6 haneli kodu gir.');
       return;
     }
     setBusy(true);
@@ -45,7 +45,7 @@ export function useEmailVerification() {
     setBusy(true);
     try {
       await auth.resendVerification();
-      setInfo('Yeni kod gönderildi. İstenmeyen klasörüne de bakın.');
+      setInfo('Yeni kod gönderildi. İstenmeyen klasörüne de bak.');
     } catch (e) {
       setError(errorMessage(e));
     } finally {

@@ -59,7 +59,7 @@ export function BlockEditSheet({ block, onClose, onChanged }: { block: TimeBlock
         await run(() => Promise.reject(e), 'Kaydedilemedi');
         return;
       }
-      if (!(await confirm('Bu aralıkta randevu var', e.message, 'Yine de kapat', true))) return;
+      if (!(await confirm('Bu aralıkta randevu var', e.message, 'Yine de ekle', true))) return;
       const ok = await run(() => panel.updateBlock(id, { ...changes, force: true }), 'Kaydedilemedi');
       if (!ok) return;
     }
@@ -70,7 +70,7 @@ export function BlockEditSheet({ block, onClose, onChanged }: { block: TimeBlock
   async function remove() {
     if (!block) return;
     const id = block.id;
-    if (!(await confirm('Kapatılan saat silinsin mi?', 'Bu saatler tekrar randevuya açılır.', 'Sil', true))) return;
+    if (!(await confirm('Mola silinsin mi?', 'Bu saatler tekrar randevuya açılır.', 'Sil', true))) return;
     const ok = await run(() => panel.deleteBlock(id).then(() => true), 'Silinemedi');
     if (!ok) return;
     onChanged();
@@ -80,7 +80,7 @@ export function BlockEditSheet({ block, onClose, onChanged }: { block: TimeBlock
   return (
     <Sheet
       visible
-      title="Kapatılan saat"
+      title="Mola"
       onClose={onClose}
       footer={
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>

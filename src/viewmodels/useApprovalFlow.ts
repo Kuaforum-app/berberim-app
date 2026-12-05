@@ -80,7 +80,7 @@ export function useApprovalFlow() {
   const confirmApprove = useCallback(async () => {
     if (!approving) return;
     if (approving.staffAssigned === false && staffId == null) {
-      notify('Personel seçin', 'Müşteri "fark etmez" dedi. Randevuyu hangi personelin alacağını seçin.');
+      notify('Personel seç', 'Müşteri "fark etmez" dedi. Randevuyu hangi personel alacak, seç.');
       return;
     }
     const ok = await run(

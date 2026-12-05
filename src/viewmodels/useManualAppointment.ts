@@ -8,6 +8,7 @@ import { notify } from '../core/dialog';
 import type { CustomerSummary, DayAvailability } from '../models/types';
 import * as panel from '../services/panelService';
 import { useAction } from './useAction';
+import { useFreeDays } from './useFreeDays';
 import { useResource } from './useResource';
 
 /**
@@ -29,7 +30,6 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
   const [date, setDateState] = useState(fromRoute ? initialDate! : todayIso());
   // Kullanıcı (veya takvimden gelen tarih) bir gün seçtiyse otomatik gün değiştirme yapılmaz
   const [dateTouched, setDateTouched] = useState(fromRoute);
-  const [dayInfo, setDayInfo] = useState<DayAvailability[] | null>(null);
   const [slotsError, setSlotsError] = useState(false);
   // Listede olmayan bir saat (mesai dışı, kapalı gün): berber elle yazar
   const [customOpen, setCustomOpen] = useState(!!initialTime);
@@ -63,28 +63,18 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
   }, [chosen, durationTouched]);
 
   // Gün şeridi: hangi günlerde bu süreye boş yer var. Gün seçilmediyse ilk uygun güne geç.
+  // Kapalı gün bilgisi ortak kaynaktan (useFreeDays) gelir: "Saati değiştir" ve "Mola ekle" de aynısını kullanır.
+  const freeDays = useFreeDays(duration, staffId);
+  const dayInfo = freeDays.list;
   useEffect(() => {
-    if (staffId == null) return;
-    let alive = true;
-    panel
-      .getFreeDays(duration, staffId)
-      .then((l) => {
-        if (!alive) return;
-        setDayInfo(l);
-        if (!dateTouched) {
-          const current = l.find((d) => d.date === date);
-          if (current && !current.available) {
-            const first = l.find((d) => d.available);
-            if (first) setDateState(first.date);
-          }
-        }
-      })
-      .catch(() => alive && setDayInfo(null));
-    return () => {
-      alive = false;
-    };
+    if (staffId == null || !dayInfo || dateTouched) return;
+    const current = dayInfo.find((d) => d.date === date);
+    if (current && !current.available) {
+      const first = dayInfo.find((d) => d.available);
+      if (first) setDateState(first.date);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [duration, staffId]);
+  }, [dayInfo, staffId]);
 
   const [slotsReload, setSlotsReload] = useState(0);
   useEffect(() => {
@@ -162,13 +152,15 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
 
   const customValid = /^([01]?\d|2[0-3])[:.]([0-5]\d)$/.test(customTime.trim());
   const chosenTime = customOpen ? (customValid ? normalizeTime(customTime) : null) : slot ? timePart(slot) : null;
+  /** Hizmet ve saat seçilmeden "Randevuyu ekle" pasif görünür (submit yine de ayrıca denetler). */
+  const canSubmit = serviceIds.length > 0 && chosenTime != null;
 
   async function submit() {
-    if (staffId == null) return notify('Çalışan seçin', 'Randevunun hangi çalışana yazılacağını seçin.');
-    if (serviceIds.length === 0) return notify('Hizmet seçin', 'En az bir hizmet seçmelisiniz.');
-    if (phone.trim() && !isValidPhone(phone)) return notify('Telefon', 'Telefon numarası geçersiz; boş bırakabilir veya düzeltebilirsiniz.');
-    if (customOpen && !customValid) return notify('Saat', 'Saati 14:30 biçiminde yazın.');
-    if (!chosenTime) return notify('Saat seçin', 'Listeden uygun bir saat seçin ya da "Başka saat" ile elle yazın.');
+    if (staffId == null) return notify('Çalışan seç', 'Randevunun hangi çalışana yazılacağını seç.');
+    if (serviceIds.length === 0) return notify('Hizmet seç', 'En az bir hizmet seçmelisin.');
+    if (phone.trim() && !isValidPhone(phone)) return notify('Telefon', 'Telefon numarası geçersiz; boş bırakabilir veya düzeltebilirsin.');
+    if (customOpen && !customValid) return notify('Saat', 'Saati 14:30 biçiminde yaz.');
+    if (!chosenTime) return notify('Saat seç', 'Listeden uygun bir saat seç ya da "Başka saat" ile elle yaz.');
     const ok = await run(
       () =>
         panel.createManualAppointment({
@@ -237,6 +229,7 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
     setCustomerOpen,
     suggestions,
     pickCustomer,
+    canSubmit,
     submit,
   };
 }

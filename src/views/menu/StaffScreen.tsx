@@ -36,7 +36,7 @@ export function StaffScreen() {
       }
     >
       <Text style={typography.caption}>
-        Yeni personeli "Davet et" ile ekleyin: bir kod gönderirsiniz, o da uygulamada şifresiyle hesabını açar ve işletmenize bağlanır.
+        Yeni personeli "Davet et" ile ekle: bir kod gönderirsin, o da uygulamada şifresiyle hesabını açar ve işletmene bağlanır.
       </Text>
 
       {inv.pending.length > 0 ? (
@@ -116,12 +116,12 @@ export function StaffScreen() {
             </View>
             <View style={s.note}>
               <Ionicons name="time-outline" size={16} color={colors.muted} />
-              <Text style={typography.caption}>7 gün geçerli, tek kullanımlık. Katılınca size bildirim gelir.</Text>
+              <Text style={typography.caption}>7 gün geçerli, tek kullanımlık. Katılınca sana bildirim gelir.</Text>
             </View>
           </View>
         ) : (
           <>
-            <Text style={typography.caption}>Kime gönderiyorsunuz? İsim yazarsanız katılırken hazır gelir (isteğe bağlı).</Text>
+            <Text style={typography.caption}>Kime gönderiyorsun? İsim yazarsan katılırken hazır gelir (isteğe bağlı).</Text>
             <Field label="Personelin adı (isteğe bağlı)" value={inv.name} onChangeText={inv.setName} placeholder="Örn. Can Demir" autoCapitalize="words" />
           </>
         )}

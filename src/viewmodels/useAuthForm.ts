@@ -72,15 +72,15 @@ export function useAuthForm() {
     const e: Partial<Record<ErrorKey, string>> = {};
     const registering = social !== null || mode === 'register';
     if (!social) {
-      if (!/^\S+@\S+\.\S+$/.test(fields.email.trim())) e.email = 'Geçerli bir e-posta girin.';
+      if (!/^\S+@\S+\.\S+$/.test(fields.email.trim())) e.email = 'Geçerli bir e-posta gir.';
       if (mode === 'register') {
         const pw = checkPassword(fields.password);
         if (!pw.ok) e.password = pw.problem ?? 'Şifre yeterince güvenli değil.';
-      } else if (!fields.password) e.password = 'Şifrenizi girin.';
+      } else if (!fields.password) e.password = 'Şifreni gir.';
     }
     if (registering) {
-      if (fields.businessName.trim().length < 2) e.businessName = 'İşletme adını girin.';
-      if (fields.fullName.trim().length < 2) e.fullName = 'Adınızı ve soyadınızı girin.';
+      if (fields.businessName.trim().length < 2) e.businessName = 'İşletme adını gir.';
+      if (fields.fullName.trim().length < 2) e.fullName = 'Adını ve soyadını gir.';
       if (!isValidPhone(fields.phone)) e.phone = 'Geçerli bir cep telefonu gir (ör. 5XX XXX XX XX).';
       if (!category) e.category = 'İşletme türünü seç.';
       if (!audience) e.audience = 'Kime hizmet verdiğini seç.';

@@ -5,14 +5,60 @@ import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { AccountSheet } from '../../components/AccountList';
 import { ThemePicker } from '../../components/ThemePicker';
-import { Avatar, SectionTitle } from '../../components/ui';
+import { Avatar } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { PRIVACY_URL, TERMS_URL } from '../../core/config';
 import { confirm } from '../../core/dialog';
-import { spacing } from '../../core/theme';
+import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 
 type Icon = React.ComponentProps<typeof Ionicons>['name'];
+
+type NavItem = { icon: Icon; title: string; sub: string; to: string; params?: object; owner?: boolean };
+
+/** Kart içindeki tek satır: ikon (36dp yuvarlak zemin), başlık + alt yazı, sağda chevron, altta ikonun sağından başlayan ayırıcı. */
+function MenuRow({
+  icon,
+  title,
+  sub,
+  onPress,
+  last,
+  textTone,
+}: {
+  icon: Icon;
+  title: string;
+  sub?: string;
+  onPress: () => void;
+  last?: boolean;
+  textTone?: string;
+}) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
+  return (
+    <View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={title}
+        onPress={onPress}
+        style={({ pressed }) => [s.row, pressed && { backgroundColor: colors.neutralSoft }]}
+      >
+        <View style={s.iconWrap}>
+          <Ionicons name={icon} size={18} color={colors.brand2} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={[typography.subtitle, textTone ? { color: textTone } : null]}>{title}</Text>
+          {sub ? (
+            <Text style={typography.caption} numberOfLines={1}>
+              {sub}
+            </Text>
+          ) : null}
+        </View>
+        <Ionicons name="chevron-forward-outline" size={16} color={colors.placeholder} />
+      </Pressable>
+      {last ? null : <View style={s.divider} />}
+    </View>
+  );
+}
 
 /**
  * Menü içeriği: sağ üstteki ☰ ile açılan çekmecede gösterilir (components/MenuDrawer).
@@ -35,72 +81,102 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
     }
   };
 
-  const items: { icon: Icon; title: string; sub: string; to: string; params?: object; owner?: boolean }[] = [
-    { icon: 'person-circle-outline', title: 'Profilim', sub: 'Bilgilerim, çalışma düzenim, işlerim', to: 'MyProfile' },
-    { icon: 'storefront-outline', title: 'İşletme profili', sub: 'Profilin: bilgiler, fotoğraflar, hizmetler, ekip', to: 'Preview', params: { mode: 'view' }, owner: true },
-    { icon: 'cut-outline', title: 'Hizmetler ve fiyatlar', sub: 'Müşterilerin seçtiği liste', to: 'Services', owner: true },
-    { icon: 'people-outline', title: 'Çalışanlar', sub: 'Ekle, pasife al, şifre sıfırla', to: 'Staff', owner: true },
-    { icon: 'notifications-outline', title: 'Bildirimler', sub: 'İstekler, iptaller, hatırlatmalar', to: 'Notifications' },
-    { icon: 'stats-chart-outline', title: 'İstatistikler', sub: 'Geçmiş randevular, ciro, gelmeyenler', to: 'Stats' },
+  const groups: { title: string; items: NavItem[] }[] = [
+    {
+      title: 'İŞLETME',
+      items: [
+        // İşletme profili menüde yok: sahipte alttaki Profil sekmesi zaten o ekran.
+        { icon: 'cut-outline', title: 'Hizmetler ve fiyatlar', sub: 'Müşterilerin seçtiği liste', to: 'Services', owner: true },
+        { icon: 'people-outline', title: 'Çalışanlar', sub: 'Ekle, pasife al, şifre sıfırla', to: 'Staff', owner: true },
+      ],
+    },
+    {
+      title: 'BEN',
+      items: [
+        // Çalışanda Profil sekmesi zaten bu ekran; menüde yalnız sahibe gösterilir.
+        { icon: 'person-circle-outline', title: 'Kişisel bilgilerim', sub: 'Adın, telefonun, mesai saatlerin', to: 'MyProfile', owner: true },
+        { icon: 'notifications-outline', title: 'Bildirimler', sub: 'İstekler, iptaller, hatırlatmalar', to: 'Notifications' },
+      ],
+    },
+    {
+      title: 'RAPORLAR',
+      items: [{ icon: 'stats-chart-outline', title: 'İstatistikler', sub: 'Randevular, ciro, gelmeyenler', to: 'Stats' }],
+    },
   ];
 
   return (
-    <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: bottomInset + spacing.xxxl, gap: spacing.xs }}>
-      <View style={{ gap: spacing.md, paddingBottom: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-          <Avatar name={session?.fullName ?? ''} size={40} />
-          <View style={{ flex: 1 }}>
-            <Text style={typography.subtitle}>{session?.fullName}</Text>
-            <Text style={typography.caption}>
-              {session?.businessName} · {isOwner ? 'İşletme sahibi' : 'Çalışan'}
-            </Text>
-          </View>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
-          <Pressable accessibilityRole="button" style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6 }} onPress={() => setAccountsOpen(true)}>
-            <Ionicons name="swap-horizontal-outline" size={16} color={colors.brand2} />
-            <Text style={[typography.caption, { fontWeight: '600', color: colors.brand2 }]}>Hesap değiştir{accounts.length > 1 ? ` (${accounts.length})` : ''}</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6 }} onPress={logout}>
-            <Ionicons name="log-out-outline" size={16} color={colors.danger} />
-            <Text style={[typography.caption, { fontWeight: '600', color: colors.danger }]}>Çıkış yap</Text>
-          </Pressable>
+    <ScrollView contentContainerStyle={[s.content, { paddingBottom: bottomInset + spacing.xxxl }]}>
+      <View style={s.head}>
+        <Avatar name={session?.fullName ?? ''} size={40} />
+        <View style={{ flex: 1 }}>
+          <Text style={typography.subtitle}>{session?.fullName}</Text>
+          <Text style={typography.caption}>
+            {session?.businessName} · {isOwner ? 'İşletme sahibi' : 'Çalışan'}
+          </Text>
         </View>
       </View>
+
       <AccountSheet visible={accountsOpen} onClose={() => setAccountsOpen(false)} />
-      <SectionTitle title="AYARLAR" />
-      {items
-        .filter((i) => !i.owner || isOwner)
-        .map((i, index, arr) => (
-          <Pressable
-            key={i.to}
-            accessibilityRole="button"
-            accessibilityLabel={i.title}
-            onPress={() => go(i.to, i.params)}
-            style={({ pressed }) => [s.row, index !== arr.length - 1 && s.rowDivider, pressed && { backgroundColor: colors.neutralSoft }]}
-          >
-            <View style={{ width: 24, alignItems: 'center' }}>
-              <Ionicons name={i.icon} size={20} color={colors.brand2} />
+
+      {groups.map((g) => {
+        const rows = g.items.filter((i) => !i.owner || isOwner);
+        if (!rows.length) return null;
+        return (
+          <View key={g.title} style={{ gap: spacing.sm }}>
+            <Text style={typography.eyebrow} accessibilityRole="header">
+              {g.title}
+            </Text>
+            <View style={s.card}>
+              {rows.map((i, index) => (
+                <MenuRow
+                  key={i.to}
+                  icon={i.icon}
+                  title={i.title}
+                  sub={i.sub}
+                  last={index === rows.length - 1}
+                  onPress={() => go(i.to, i.params)}
+                />
+              ))}
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={typography.subtitle}>{i.title}</Text>
-              <Text style={typography.caption} numberOfLines={1}>{i.sub}</Text>
-            </View>
-            <Ionicons name="chevron-forward-outline" size={16} color={colors.placeholder} />
-          </Pressable>
-        ))}
-      <SectionTitle title="GÖRÜNÜM" />
-      <ThemePicker />
+          </View>
+        );
+      })}
+
+      <View style={{ gap: spacing.sm }}>
+        <Text style={typography.eyebrow} accessibilityRole="header">
+          GÖRÜNÜM
+        </Text>
+        <View style={s.paddedCard}>
+          <ThemePicker />
+        </View>
+      </View>
+
+      <View style={{ gap: spacing.sm }}>
+        <Text style={typography.eyebrow} accessibilityRole="header">
+          HESAP
+        </Text>
+        <View style={s.card}>
+          <MenuRow
+            icon="swap-horizontal-outline"
+            title={`Hesap değiştir${accounts.length > 1 ? ` (${accounts.length})` : ''}`}
+            sub="Bu telefondaki hesaplar"
+            onPress={() => setAccountsOpen(true)}
+          />
+          <MenuRow icon="log-out-outline" title="Çıkış yap" sub="Hesabı bu telefondan kaldır" textTone={colors.ink} last onPress={logout} />
+        </View>
+      </View>
+
       <View style={s.legal}>
-        <Text style={s.legalLink} accessibilityRole="link" onPress={() => Linking.openURL(PRIVACY_URL)}>
-          Gizlilik ve KVKK
-        </Text>
-        <Text style={typography.caption}>·</Text>
-        <Text style={s.legalLink} accessibilityRole="link" onPress={() => Linking.openURL(TERMS_URL)}>
-          Kullanım koşulları
-        </Text>
-        <Text style={typography.caption}>·</Text>
-        <Text style={[s.legalLink, { color: colors.danger }]} onPress={() => go('DeleteAccount')} accessibilityRole="link">
+        <View style={s.legalRow}>
+          <Text style={[typography.caption, s.legalLink]} accessibilityRole="link" onPress={() => Linking.openURL(PRIVACY_URL)}>
+            Gizlilik ve KVKK
+          </Text>
+          <Text style={typography.caption}> · </Text>
+          <Text style={[typography.caption, s.legalLink]} accessibilityRole="link" onPress={() => Linking.openURL(TERMS_URL)}>
+            Kullanım koşulları
+          </Text>
+        </View>
+        <Text style={[typography.caption, s.deleteLink]} accessibilityRole="link" onPress={() => go('DeleteAccount')}>
           Hesabı sil
         </Text>
       </View>
@@ -109,8 +185,15 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
 }
 
 const useStyles = makeStyles((colors) => ({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, minHeight: 52 },
-  rowDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
-  legal: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.sm },
-  legalLink: { color: colors.muted, fontSize: 13, textDecorationLine: 'underline', paddingVertical: 12 },
+  content: { padding: spacing.lg, gap: spacing.xl },
+  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  paddedCard: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 60, paddingHorizontal: spacing.lg },
+  iconWrap: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
+  divider: { height: 1, backgroundColor: colors.border, marginLeft: spacing.lg + 36 + spacing.md },
+  legal: { alignItems: 'center', marginTop: spacing.sm },
+  legalRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' },
+  legalLink: { textDecorationLine: 'underline', paddingVertical: 12, minHeight: 44, textAlignVertical: 'center' },
+  deleteLink: { color: colors.danger, minHeight: 44, marginTop: spacing.lg, paddingVertical: 12, textAlignVertical: 'center' },
 }));

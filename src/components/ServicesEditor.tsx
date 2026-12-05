@@ -23,11 +23,14 @@ export function ServicesEditor({
   vm,
   suggestions = false,
   section = 'all',
+  addLink = true,
 }: {
   vm: ReturnType<typeof useServices>;
   suggestions?: boolean;
   /** Kurulumda iki ayrı adım: önce 'singles', sonra 'packages'. Menüde ikisi birden. */
   section?: 'all' | 'singles' | 'packages';
+  /** Başlıktaki "+ Ekle" bağlantısı. Hizmetler ekranında altta büyük "Tek işlem ekle" düğmesi var, orada kapalı. */
+  addLink?: boolean;
 }) {
   const { colors, typography } = useTheme();
   const d = vm.draft;
@@ -44,7 +47,7 @@ export function ServicesEditor({
       {/* ---------- Tek işlemler ---------- */}
       {section !== 'packages' ? (
         <>
-      <SectionTitle title="Tek işlemler" action={{ label: '+ Ekle', onPress: vm.openNew }} />
+      <SectionTitle title="Tek işlemler" action={addLink ? { label: '+ Ekle', onPress: vm.openNew } : undefined} />
       {ideas.length > 0 ? (
         <View style={{ gap: 6 }}>
           <Text style={typography.caption}>Hızlı ekle:</Text>

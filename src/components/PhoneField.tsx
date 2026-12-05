@@ -117,7 +117,7 @@ function CountryPicker({ visible, selected, onPick, onClose }: { visible: boolea
 }
 
 const useStyles = makeStyles((colors, { typography }) => ({
-  label: { ...typography.eyebrow },
+  label: { ...typography.label },
   row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, overflow: 'hidden', minHeight: 48 },
   cc: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.md, borderRightWidth: 1, borderRightColor: colors.border, backgroundColor: colors.soft, minWidth: 96 },
   flag: { fontSize: 20 },

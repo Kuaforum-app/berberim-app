@@ -10,7 +10,7 @@ import { BlockTimeSheet } from '../../views/manual/BlockTimeScreen';
 import { Button, Empty, ErrorView, ListScreen, Loading, Sheet, SectionTitle } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { useBadge } from '../../context/BadgeContext';
-import { dayLong, dayNumber, dayShort, hm, relativeDay, todayIso } from '../../core/format';
+import { dayLong, dayNumber, dayShort, hm, relativeDay, todayIso, blockLabel } from '../../core/format';
 import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { useAppointmentActions } from '../../viewmodels/useAppointmentActions';
@@ -59,13 +59,14 @@ export function CalendarScreen() {
     }
     if (item.block) {
       const block = item.block;
-      const label = `${hm(block.startTime)} – ${hm(block.endTime)} kapalı`;
-      const meta = [block.reason, isOwner ? block.staffName : null].filter(Boolean).join(' · ');
+      const saat = `${hm(block.startTime)} – ${hm(block.endTime)}`;
+      const label = blockLabel(block.reason);
+      const meta = [saat, isOwner ? block.staffName : null].filter(Boolean).join(' · ');
       return (
         <Pressable
           key={`b${block.id}`}
           accessibilityRole="button"
-          accessibilityLabel={`${label}, düzenle`}
+          accessibilityLabel={`${saat}, ${label}, düzenle`}
           onPress={() => setEditing(block)}
           style={({ pressed }) => [s.blockRow, pressed && { backgroundColor: colors.neutralSoft }]}
         >
@@ -73,7 +74,7 @@ export function CalendarScreen() {
           <View style={s.blockStripe} />
           <View style={s.blockContent}>
             <View style={s.blockTopRow}>
-              <Ionicons name="lock-closed-outline" size={14} color={colors.muted} />
+              <Ionicons name="cafe-outline" size={14} color={colors.muted} />
               <Text style={[typography.body, { color: colors.muted }]}>{label}</Text>
             </View>
             {meta ? <Text style={typography.caption}>{meta}</Text> : null}
@@ -182,7 +183,7 @@ export function CalendarScreen() {
               footer={
                 <View style={{ flexDirection: 'row', gap: spacing.sm, paddingBottom: spacing.lg }}>
                   <Button label="Randevu ekle" icon="add-outline" small onPress={() => nav.navigate('ManualAppointment', { date: cal.date })} style={{ flex: 1 }} />
-                  <Button label="Saat blokla" icon="lock-closed-outline" variant="secondary" small onPress={() => setBlockOpen(true)} style={{ flex: 1 }} />
+                  <Button label="Mola ekle" icon="cafe-outline" variant="secondary" small onPress={() => setBlockOpen(true)} style={{ flex: 1 }} />
                 </View>
               }
               dateKey={cal.date}
@@ -192,10 +193,10 @@ export function CalendarScreen() {
               <View style={s.gridHeader}>
                 <SectionTitle title={relativeDay(cal.date)} />
               </View>
-              <Empty title="Bu gün boş" text="Müşteri gelirse elle ekleyebilir ya da saatleri bloklayabilirsin." />
+              <Empty title="Bu gün boş" text="Müşteri gelirse elle ekleyebilir ya da mola ekleyebilirsin." />
               <View style={{ flexDirection: 'row', gap: spacing.sm, paddingBottom: spacing.lg }}>
                 <Button label="Randevu ekle" icon="add-outline" small onPress={() => nav.navigate('ManualAppointment', { date: cal.date })} style={{ flex: 1 }} />
-                <Button label="Saat blokla" icon="lock-closed-outline" variant="secondary" small onPress={() => setBlockOpen(true)} style={{ flex: 1 }} />
+                <Button label="Mola ekle" icon="cafe-outline" variant="secondary" small onPress={() => setBlockOpen(true)} style={{ flex: 1 }} />
               </View>
             </ScrollView>
           )
@@ -209,7 +210,7 @@ export function CalendarScreen() {
             footer={
               <View style={{ flexDirection: 'row', gap: spacing.sm }}>
                 <Button label="Randevu ekle" icon="add-outline" small onPress={() => nav.navigate('ManualAppointment', { date: cal.date })} style={{ flex: 1 }} />
-                <Button label="Saat blokla" icon="lock-closed-outline" variant="secondary" small onPress={() => setBlockOpen(true)} style={{ flex: 1 }} />
+                <Button label="Mola ekle" icon="cafe-outline" variant="secondary" small onPress={() => setBlockOpen(true)} style={{ flex: 1 }} />
               </View>
             }
           >
@@ -219,7 +220,7 @@ export function CalendarScreen() {
             </View>
             {cal.items.length > 0 && <SectionTitle title="Günün akışı" />}
             {cal.items.length === 0 ? (
-              <Empty title="Bu gün boş" text="Müşteri gelirse elle ekleyebilir ya da saatleri bloklayabilirsin." />
+              <Empty title="Bu gün boş" text="Müşteri gelirse elle ekleyebilir ya da mola ekleyebilirsin." />
             ) : null}
           </ListScreen>
         )

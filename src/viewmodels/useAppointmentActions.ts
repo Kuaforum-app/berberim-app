@@ -8,6 +8,7 @@ import type { Appointment, AppointmentStatus } from '../models/types';
 import { openWhatsapp, proposalMessage, rescheduleMessage, whatsappUrl } from '../core/whatsapp';
 import * as panel from '../services/panelService';
 import { useAction } from './useAction';
+import { useFreeDays } from './useFreeDays';
 
 /** Onaylı bir randevu için durum değiştirme (tamamlandı/gelmedi/iptal) ve başka saate taşıma. */
 export function useAppointmentActions() {
@@ -53,6 +54,10 @@ export function useAppointmentActions() {
       alive = false;
     };
   }, [moving, moveDate]);
+
+  // Gün şeridindeki kapalı günler: Elle randevu ekle ile aynı kaynak (sunucunun gün durumu).
+  const moveDays = Array.from({ length: 10 }, (_, i) => addDays(todayIso(), i));
+  const moveFreeDays = useFreeDays(moving?.durationMinutes ?? 30, moving?.staffId ?? null, moveDays.length);
 
   const confirmMove = useCallback(async () => {
     if (!moving || !slot) return;
@@ -107,7 +112,9 @@ export function useAppointmentActions() {
     },
     moveDate,
     setMoveDate,
-    moveDays: Array.from({ length: 10 }, (_, i) => addDays(todayIso(), i)),
+    moveDays,
+    /** Gün şeridi: kapalı/dolu gün ve nedeni ("Saati değiştir" penceresi). */
+    moveDayReason: moveFreeDays.reasonOf,
     slots,
     slot,
     setSlot,

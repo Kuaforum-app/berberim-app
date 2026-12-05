@@ -147,7 +147,7 @@ export function RootNavigator() {
           <Stack.Screen name="Services" component={ServicesScreen} options={{ title: 'Hizmetler' }} />
           <Stack.Screen name="Works" component={WorksScreen} options={{ title: 'Gönderiler' }} />
           <Stack.Screen name="Staff" component={StaffScreen} options={{ title: 'Çalışanlar' }} />
-          <Stack.Screen name="MyProfile" component={MyProfileScreen} options={{ title: 'Profilim' }} />
+          <Stack.Screen name="MyProfile" component={MyProfileScreen} options={{ title: 'Kişisel bilgilerim' }} />
           <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} options={{ title: 'Hesabı sil' }} />
         </Stack.Navigator>
       ) : (

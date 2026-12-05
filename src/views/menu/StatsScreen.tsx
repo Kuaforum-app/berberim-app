@@ -75,10 +75,10 @@ export function StatsScreen() {
         <>
           {/* İstatistik satırı: 4 sütun, üst/alt çizgi, aralarına dikey çizgi */}
           <View style={s.statsRow}>
-            <Stat value={String(t.completedCount)} label="tamamlanan" />
-            <Stat value={money(t.revenue)} label="ciro" />
-            <Stat value={String(t.noShowCount)} label={`gelmeyen %${t.noShowPercent}`} />
-            <Stat value={String(t.canceledCount + t.rejectedCount)} label="iptal + ret" last />
+            <Stat value={String(t.completedCount)} label="Tamamlanan" />
+            <Stat value={money(t.revenue)} label="Ciro" />
+            <Stat value={String(t.noShowCount)} label="Gelmeyen" sub={`%${t.noShowPercent}`} />
+            <Stat value={String(t.canceledCount + t.rejectedCount)} label="İptal/Red" last />
           </View>
 
           {/* Aylara göre */}
@@ -196,7 +196,7 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
   );
 }
 
-function Stat({ value, label, last }: { value: string; label: string; last?: boolean }) {
+function Stat({ value, label, sub, last }: { value: string; label: string; sub?: string; last?: boolean }) {
   const { colors } = useTheme();
   const s = useStyles();
   return (
@@ -204,9 +204,14 @@ function Stat({ value, label, last }: { value: string; label: string; last?: boo
       <Text style={[s.statValue, { color: colors.ink }]} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>
-      <Text style={s.statLabel} numberOfLines={1}>
+      <Text style={s.statLabel} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>
         {label}
       </Text>
+      {sub ? (
+        <Text style={[s.statLabel, { color: colors.faint }]} numberOfLines={1}>
+          {sub}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -248,7 +253,7 @@ const useStyles = makeStyles((colors, { typography }) => ({
   },
   stat: {
     flex: 1,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.xs,
     gap: spacing.xs
   },
   statDivider: {
@@ -260,6 +265,9 @@ const useStyles = makeStyles((colors, { typography }) => ({
   },
   statLabel: {
     ...typography.eyebrow,
+    textTransform: 'none' as const,
+    letterSpacing: 0,
+    lineHeight: 15
   },
   // Bölüm içerikleri
   sectionContent: {

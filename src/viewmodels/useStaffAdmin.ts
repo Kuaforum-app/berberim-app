@@ -23,8 +23,8 @@ export function useStaffAdmin() {
   const patch = (p: Partial<typeof blank>) => setForm((f) => ({ ...f, ...p }));
 
   async function create() {
-    if (form.fullName.trim().length < 2) return notify('Ad soyad', 'Çalışanın adını girin.');
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return notify('E-posta', 'Geçerli bir e-posta girin.');
+    if (form.fullName.trim().length < 2) return notify('Ad soyad', 'Çalışanın adını gir.');
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return notify('E-posta', 'Geçerli bir e-posta gir.');
     const pw = checkPassword(form.password);
     if (!pw.ok) return notify('Şifre', pw.problem ?? 'Şifre yeterince güvenli değil.');
     if (form.phoneNumber.trim() && !isValidPhone(form.phoneNumber)) return notify('Telefon', 'Telefon numarası geçersiz.');

@@ -8,10 +8,10 @@ import { AppointmentActionSheets } from '../../components/AppointmentActionSheet
 import { ApprovalSheets } from '../../components/ApprovalSheets';
 import { MenuButton } from '../../components/MenuDrawer';
 import { SetupCard } from '../../components/SetupCard';
-import { Avatar, Button, Empty, ErrorView, Loading, Screen, Sheet, Note, Pill, SectionTitle } from '../../components/ui';
+import { Avatar, Button, Empty, ErrorView, Loading, Screen, Sheet, Note, Pill } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
-import { addDays, hm, minutesText, money, todayIso } from '../../core/format';
+import { addDays, hm, minutesText, money, statusPrefix, todayIso } from '../../core/format';
 import { radius, spacing } from '../../core/theme';
 import { pickNext } from '../../core/today';
 import type { Appointment } from '../../models/types';
@@ -38,6 +38,9 @@ function useNow(): number {
 const SHOWN: Appointment['status'][] = ['CONFIRMED', 'PENDING', 'COMPLETED', 'NO_SHOW'];
 
 type GapItem = { start: string; end: string };
+
+/** Erişilebilirlik metninde para: "1.250,50" (birim zaten cümlede geçiyor). */
+const paraMetni = (n: number) => money(n).replace(' ₺', '');
 
 /** Şu anki saat çizgisi. */
 function NowLine({ now }: { now: number }) {
@@ -95,13 +98,16 @@ function FlowRow({
   const done = a.status === 'COMPLETED' || a.status === 'NO_SHOW';
   const stripeColor = pending ? colors.pending : next ? colors.brand2 : done ? colors.done : colors.border;
   const service = a.services.map((x) => x.name).join(' + ');
+  // Satır sonundaki fiyat: fiyatı olmayan (ya da 0 olan) randevuda yazı çıkmaz.
+  const price = Number.isFinite(a.totalPrice) ? a.totalPrice : 0;
+  const dimPrice = a.status === 'NO_SHOW' || a.status === 'CANCELED';
   return (
     <Pressable
       onPress={onOpen}
       onLongPress={onOpen}
       delayLongPress={300}
       accessibilityRole="button"
-      accessibilityLabel={`${hm(a.startTime)}, ${a.customerName}, ${service}${pending ? ', onay bekliyor' : ''}`}
+      accessibilityLabel={`${hm(a.startTime)}, ${a.customerName}, ${service}${price > 0 ? `, ${paraMetni(price)} lira` : ''}${pending ? ', onay bekliyor' : ''}`}
       accessibilityHint="İşlemler için dokun ya da basılı tut"
       style={({ pressed }) => [s.row, !last && s.rowDivider, pressed && { backgroundColor: colors.neutralSoft }]}
     >
@@ -110,6 +116,7 @@ function FlowRow({
       <View style={[{ flex: 1, gap: spacing.xs }, done && { opacity: 0.55 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
           <Text style={[typography.subtitle, { flex: 1 }]} numberOfLines={1}>
+            {statusPrefix(a.status)}
             {a.customerName}
           </Text>
           {pending && <Pill label="Onay bekliyor" tone="pending" />}
@@ -125,6 +132,13 @@ function FlowRow({
           </View>
         ) : null}
       </View>
+      {price > 0 ? (
+        <View style={s.priceWrap}>
+          <Text style={[s.price, dimPrice && { color: colors.muted }]} numberOfLines={1}>
+            {money(price)}
+          </Text>
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -135,7 +149,7 @@ export function TodayScreen() {
   const s = useStyles();
   const nav = useNavigation<any>();
   const { session, isOwner } = useSession();
-  const { data, loading, error, reload, refresh, refreshing, silentReload, closedDays, businessLogo } = useToday();
+  const { data, loading, error, reload, refresh, refreshing, silentReload, closedDays, businessLogo, totals } = useToday();
   const flow = useApprovalFlow();
   const act = useAppointmentActions();
   const early = useEarlyClose(() => void silentReload());
@@ -207,21 +221,57 @@ export function TodayScreen() {
           </View>
         </View>
 
-        {/* 2) Tek ince özet satırı */}
+        {/* 2) İki büyük kart: bugünün randevusu · kazanç */}
         <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.sm }}>
-          <Text style={typography.caption}>
-            {data.todayCount} randevu
-            {data.pendingCount > 0 ? (
-              <>
-                {' · '}
-                <Text accessibilityRole="link" onPress={() => nav.navigate('Requests')} style={{ color: colors.pending, textDecorationLine: 'underline' }}>
-                  {data.pendingCount} onay bekliyor
-                </Text>
-              </>
-            ) : null}
-            {' · '}
-            {money(data.todayRevenue)}
-          </Text>
+          <View style={s.statsRow}>
+            <View
+              style={s.statCard}
+              accessible
+              accessibilityLabel={`Bugün ${totals.count} randevu, ${totals.completedCount} bitti, ${totals.remaining} kaldı${
+                totals.noShowCount > 0 ? `, ${totals.noShowCount} gelmedi` : ''
+              }`}
+            >
+              <Text style={s.cardLabel}>BUGÜN</Text>
+              <Text style={s.cardValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+                {totals.count}
+              </Text>
+              <Text style={s.cardFoot} numberOfLines={2}>
+                {totals.completedCount} bitti · {totals.remaining} kaldı
+              </Text>
+            </View>
+            <View
+              style={s.statCard}
+              accessible
+              accessibilityLabel={`Kazanç ${paraMetni(totals.completed)} lira${
+                totals.total > 0 ? `, ${paraMetni(totals.total)} lira bekleniyor` : ', henüz fiyatlı randevu yok'
+              }`}
+            >
+              <Text style={s.cardLabel}>KAZANÇ</Text>
+              <Text
+                style={[s.cardValue, { color: colors.done }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.5}
+              >
+                {money(totals.completed)}
+              </Text>
+              <Text style={s.cardFoot} numberOfLines={2}>
+                {totals.total > 0 ? `${money(totals.total)} bekleniyor` : 'Henüz fiyatlı randevu yok'}
+              </Text>
+            </View>
+          </View>
+          {data.pendingCount > 0 ? (
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={`${data.pendingCount} istek onay bekliyor, isteklere git`}
+              onPress={() => nav.navigate('Requests')}
+              style={s.pendingLink}
+            >
+              <Text style={[typography.body, { color: colors.pending }]} numberOfLines={1}>
+                {data.pendingCount} istek onay bekliyor →
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
 
         {/* 3) Tek duyuru */}
@@ -255,8 +305,13 @@ export function TodayScreen() {
         {!closedToday && items.length > 0 ? <NextStrip info={next} onOpen={act.select} /> : null}
 
         {/* 5) Günün akışı */}
-        <View style={{ paddingHorizontal: spacing.lg }}>
-          <SectionTitle title="Günün akışı" />
+        <View style={[s.sectionRow, { paddingHorizontal: spacing.lg }]}>
+          <Text style={s.sectionLabel} accessibilityRole="header">
+            GÜNÜN AKIŞI
+          </Text>
+          <Text style={s.sectionMeta} numberOfLines={1}>
+            {items.length} randevu · {money(totals.completed)} alındı
+          </Text>
         </View>
         <View style={{ paddingHorizontal: spacing.lg }}>
           {items.length === 0 ? (
@@ -314,7 +369,7 @@ export function TodayScreen() {
       {/* 8) FAB */}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Ekle: randevu, saat blokla, mesaiyi bitir"
+        accessibilityLabel="Ekle: randevu, mola, mesaiyi bitir"
         onPress={() => setAddOpen(true)}
         style={({ pressed }) => [s.fab, { backgroundColor: colors.brand2 }, pressed && { opacity: 0.85 }]}
       >
@@ -331,8 +386,8 @@ export function TodayScreen() {
           }}
         />
         <Button
-          label="Saat blokla"
-          icon="lock-closed-outline"
+          label="Mola ekle"
+          icon="cafe-outline"
           variant="secondary"
           onPress={() => {
             setAddOpen(false);
@@ -362,12 +417,33 @@ export function TodayScreen() {
 
 const useStyles = makeStyles((colors, { typography }) => ({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, paddingBottom: spacing.md },
+  statsRow: { flexDirection: 'row', gap: spacing.sm },
+  statCard: {
+    flex: 1,
+    minHeight: 96,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    gap: spacing.sm,
+    justifyContent: 'space-between',
+  },
+  cardLabel: { ...typography.eyebrow },
+  cardValue: { ...typography.valueLg },
+  cardFoot: { ...typography.caption },
+  pendingLink: { minHeight: 44, justifyContent: 'center' },
+  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.lg, minHeight: 28, gap: spacing.sm },
+  sectionLabel: { ...typography.eyebrow },
+  sectionMeta: { ...typography.caption, flexShrink: 1, textAlign: 'right' },
   gapRow: { minHeight: 44, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border, borderRadius: radius.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, marginVertical: spacing.xs, marginLeft: 48 + spacing.md, justifyContent: 'center' },
   gapText: { ...typography.caption, color: colors.muted },
   row: { flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.sm, minHeight: 44 },
   rowDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
   time: { width: 48, ...typography.valueSm },
   stripe: { width: 3, borderRadius: 2 },
+  priceWrap: { justifyContent: 'flex-start', alignItems: 'flex-end' },
+  price: { ...typography.subtitle, textAlign: 'right', fontVariant: ['tabular-nums'] },
   nowRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginVertical: spacing.xs },
   nowText: { width: 48, ...typography.eyebrow },
   nowDot: { width: 8, height: 8, borderRadius: 4, marginLeft: 2 },

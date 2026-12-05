@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import { useBadge } from '../context/BadgeContext';
 import { useSession } from '../context/SessionContext';
 import * as owner from '../services/ownerService';
 import * as panel from '../services/panelService';
+import { todayTotals } from '../core/today';
 import { useResource } from './useResource';
 
 /** "Bugün" ekranı: STAFF kendi, OWNER tüm işletme özetini görür. */
@@ -20,5 +21,7 @@ export function useToday() {
   useEffect(() => {
     if (res.data) setPending(res.data.pendingCount);
   }, [res.data, setPending]);
-  return { ...res, closedDays: biz.data?.closedDays ?? [], businessLogo: biz.data?.logo ?? null };
+  /** Özet satırı: randevu sayısı, tamamlanan tutar, günün toplam tutarı (saf hesap: core/today.ts). */
+  const totals = useMemo(() => todayTotals(res.data?.todayAppointments ?? []), [res.data]);
+  return { ...res, totals, closedDays: biz.data?.closedDays ?? [], businessLogo: biz.data?.logo ?? null };
 }

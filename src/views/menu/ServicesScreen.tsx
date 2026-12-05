@@ -15,7 +15,7 @@ export function ServicesScreen() {
   return (
     <Screen refreshing={vm.refreshing} onRefresh={vm.refresh} footer={<Button label="Tek işlem ekle" icon="add" onPress={vm.openNew} />}>
       <Text style={typography.caption}>Müşteriler bu listeden seçim yapar. Süre sadece tahmindir; asıl süreyi onay sırasında sen belirlersin.</Text>
-      <ServicesEditor vm={vm} />
+      <ServicesEditor vm={vm} addLink={false} />
     </Screen>
   );
 }

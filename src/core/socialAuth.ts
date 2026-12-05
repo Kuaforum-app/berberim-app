@@ -72,7 +72,7 @@ export async function appleAvailable(): Promise<boolean> {
 
 export async function googleSignIn(): Promise<SocialToken> {
   const mod = loadGoogle();
-  if (!mod) throw new Error('Google ile giriş bu sürümde yok; uygulamayı güncelleyin.');
+  if (!mod) throw new Error('Google ile giriş bu sürümde yok; uygulamayı güncelle.');
   const { GoogleSignin, isCancelledResponse, isErrorWithCode, statusCodes } = mod;
   if (!googleConfigured) {
     GoogleSignin.configure({
@@ -89,7 +89,7 @@ export async function googleSignIn(): Promise<SocialToken> {
     const idToken = res.data.idToken;
     // Bir sonraki girişte hesap seçici yine açılsın (telefonda birden çok işletme hesabı olabilir).
     GoogleSignin.signOut().catch(() => undefined);
-    if (!idToken) throw new Error('Google girişi tamamlanamadı; tekrar deneyin.');
+    if (!idToken) throw new Error('Google girişi tamamlanamadı; tekrar dene.');
     return { provider: 'GOOGLE', idToken, fullName: res.data.user.name ?? null };
   } catch (e) {
     if (e instanceof SocialCancelled) throw e;
@@ -97,23 +97,23 @@ export async function googleSignIn(): Promise<SocialToken> {
       if (e.code === statusCodes.SIGN_IN_CANCELLED || e.code === statusCodes.IN_PROGRESS) throw new SocialCancelled();
       if (e.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) throw new Error('Bu telefonda Google Play Hizmetleri yok ya da güncel değil.');
     }
-    throw e instanceof Error && e.message ? new Error(`Google girişi tamamlanamadı: ${e.message}`) : new Error('Google girişi tamamlanamadı; tekrar deneyin.');
+    throw e instanceof Error && e.message ? new Error(`Google girişi tamamlanamadı: ${e.message}`) : new Error('Google girişi tamamlanamadı; tekrar dene.');
   }
 }
 
 export async function appleSignIn(): Promise<SocialToken> {
   const apple = loadApple();
-  if (!apple) throw new Error('Apple ile giriş bu sürümde yok; uygulamayı güncelleyin.');
+  if (!apple) throw new Error('Apple ile giriş bu sürümde yok; uygulamayı güncelle.');
   try {
     const cred = await apple.signInAsync({
       requestedScopes: [apple.AppleAuthenticationScope.FULL_NAME, apple.AppleAuthenticationScope.EMAIL],
     });
-    if (!cred.identityToken) throw new Error('Apple girişi tamamlanamadı; tekrar deneyin.');
+    if (!cred.identityToken) throw new Error('Apple girişi tamamlanamadı; tekrar dene.');
     const name = [cred.fullName?.givenName, cred.fullName?.familyName].filter(Boolean).join(' ').trim();
     return { provider: 'APPLE', idToken: cred.identityToken, fullName: name || null };
   } catch (e: any) {
     if (e?.code === 'ERR_REQUEST_CANCELED') throw new SocialCancelled();
-    throw e instanceof Error ? e : new Error('Apple girişi tamamlanamadı; tekrar deneyin.');
+    throw e instanceof Error ? e : new Error('Apple girişi tamamlanamadı; tekrar dene.');
   }
 }
 

@@ -4,11 +4,12 @@ import { Linking, ScrollView, Text, View } from 'react-native';
 import { useSession } from '../context/SessionContext';
 import { useTheme } from '../context/ThemeContext';
 import { notify } from '../core/dialog';
-import { dayNumber, dayShort, hm, relativeDay, todayIso } from '../core/format';
+import { hm, relativeDay } from '../core/format';
 import { openWhatsapp, reminderMessage } from '../core/whatsapp';
 import * as panel from '../services/panelService';
 import type { useAppointmentActions } from '../viewmodels/useAppointmentActions';
 import { Button, Chip, Sheet } from './ui';
+import { DayChip } from './DayChip';
 
 /**
  * Randevu işlemleri (Bugün'de basılı tutunca, Takvim'de dokununca açılır) + başka saate taşıma penceresi.
@@ -19,7 +20,8 @@ export function AppointmentActionSheets({ act }: { act: ReturnType<typeof useApp
   const { session } = useSession();
   const a = act.selected;
   const open = a && (a.status === 'CONFIRMED' || a.status === 'PENDING');
-  const isToday = !!a && a.startTime.slice(0, 10) === todayIso();
+  // "Tamamla" / "Gelmedi" ancak randevunun başlangıç saati geldiğinde görünür (pencerenin kendisi aynı kalır).
+  const started = !!a && new Date(a.startTime).getTime() <= Date.now();
 
   const remind = async () => {
     if (!a) return;
@@ -56,9 +58,9 @@ export function AppointmentActionSheets({ act }: { act: ReturnType<typeof useApp
             ) : null}
             {open ? (
               <>
-                {a.status === 'CONFIRMED' && isToday ? (
+                {a.status === 'CONFIRMED' && started ? (
                   <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <Button label="Tamamlandı" icon="checkmark-done" small onPress={() => act.setStatus(a, 'COMPLETED')} loading={act.busy} style={{ flex: 1 }} />
+                    <Button label="Tamamla" icon="checkmark-done" small onPress={() => act.setStatus(a, 'COMPLETED')} loading={act.busy} style={{ flex: 1 }} />
                     <Button label="Gelmedi" variant="ghost" small onPress={() => act.setStatus(a, 'NO_SHOW')} disabled={act.busy} style={{ flex: 1 }} />
                   </View>
                 ) : null}
@@ -72,7 +74,7 @@ export function AppointmentActionSheets({ act }: { act: ReturnType<typeof useApp
                 ) : (
                   <Button label="Saati değiştir" variant="secondary" icon="swap-horizontal" onPress={() => act.startMove(a)} disabled={act.busy} />
                 )}
-                <Button label="Randevuyu sil" variant="danger" icon="trash-outline" onPress={() => act.setStatus(a, 'CANCELED')} disabled={act.busy} />
+                <Button label="Randevuyu iptal et" variant="danger" icon="trash-outline" onPress={() => act.setStatus(a, 'CANCELED')} disabled={act.busy} />
               </>
             ) : (
               <Text style={typography.body}>Bu randevu bitti; yapılacak işlem yok.</Text>
@@ -98,7 +100,7 @@ export function AppointmentActionSheets({ act }: { act: ReturnType<typeof useApp
       >
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           {act.moveDays.map((d) => (
-            <Chip key={d} label={`${dayShort(d)} ${dayNumber(d)}`} selected={d === act.moveDate} onPress={() => act.setMoveDate(d)} />
+            <DayChip key={d} date={d} selected={d === act.moveDate} reason={act.moveDayReason(d)} onPress={() => act.setMoveDate(d)} />
           ))}
         </ScrollView>
         {act.slots === null ? (

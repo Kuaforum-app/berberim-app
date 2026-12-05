@@ -4,6 +4,7 @@ import { Pressable, RefreshControl, ScrollView, Text, View, type ViewStyle } fro
 
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { HOUR_PX, type GridEvent, type GridLayout } from '../../core/calendarGrid';
+import { blockLabel, statusPrefix } from '../../core/format';
 import { radius, spacing } from '../../core/theme';
 import type { Appointment, AppointmentStatus, TimeBlock } from '../../models/types';
 
@@ -61,7 +62,7 @@ export function DayGrid({ layout, nowMinutes, dateKey, onPressAppointment, onPre
   const look = (ev: GridEvent): { box: ViewStyle; text: string; prefix: string } => {
     const st = ev.appointment?.status;
     if (ev.endMin <= nowMinutes || st === 'COMPLETED' || st === 'NO_SHOW') {
-      return { box: { backgroundColor: colors.neutralSoft, opacity: 0.55 }, text: colors.muted, prefix: st === 'NO_SHOW' ? 'Gelmedi · ' : '' };
+      return { box: { backgroundColor: colors.neutralSoft, opacity: 0.55 }, text: colors.muted, prefix: st ? statusPrefix(st) : '' };
     }
     if (st === 'PENDING' && ev.appointment?.proposedStartTime) {
       return { box: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.border, borderStyle: 'dashed' }, text: colors.muted, prefix: 'Müşteri yanıtı bekleniyor · ' };
@@ -117,17 +118,17 @@ export function DayGrid({ layout, nowMinutes, dateKey, onPressAppointment, onPre
 
             if (ev.block) {
               const block = ev.block;
-              const reason = block.reason || 'Kapalı';
+              const label = blockLabel(block.reason);
               return (
                 <Pressable
                   key={ev.key}
                   accessibilityRole="button"
-                  accessibilityLabel={`${range}, kapalı: ${reason}, düzenle`}
+                  accessibilityLabel={`${range}, ${label}, düzenle`}
                   onPress={() => onPressBlock(block)}
                   style={({ pressed }) => [s.event, s.blockEvent, pos, pressed && { opacity: 0.8 }]}
                 >
-                  <Ionicons name="lock-closed-outline" size={14} color={colors.muted} />
-                  <Text numberOfLines={1} style={[s.blockText, { color: colors.muted, flex: 1 }]}>{reason}</Text>
+                  <Ionicons name="cafe-outline" size={14} color={colors.muted} />
+                  <Text numberOfLines={1} style={[s.blockText, { color: colors.muted, flex: 1 }]}>{label}</Text>
                 </Pressable>
               );
             }

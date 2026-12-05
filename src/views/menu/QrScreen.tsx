@@ -32,7 +32,7 @@ export function QrScreen() {
       {session && !session.businessPublished ? (
         <View style={[s.tip, { backgroundColor: colors.dangerSoft }]}>
           <Ionicons name="eye-off-outline" size={18} color={colors.danger} />
-          <Text style={{ flex: 1, color: colors.danger }}>Sayfanız şu an müşterilere kapalı. Açılması için destekle iletişime geçin.</Text>
+          <Text style={{ flex: 1, color: colors.danger }}>Sayfan şu an müşterilere kapalı. Açılması için destekle iletişime geç.</Text>
         </View>
       ) : null}
       <View style={s.qrCard}>
@@ -59,7 +59,7 @@ export function QrScreen() {
         <Text style={[typography.caption, { textAlign: 'center' }]}>Müşteri bu kodu okutunca profilini görür ve randevu isteği gönderir.</Text>
       </View>
       <View style={s.sectionWrapper}>
-        <SectionTitle title="Randevu linkiniz" />
+        <SectionTitle title="Randevu linkin" />
         <Text selectable style={[typography.subtitle, { color: colors.brand2 }]}>
           {url}
         </Text>
@@ -73,7 +73,7 @@ export function QrScreen() {
             onPress={async () => {
               await Clipboard.setStringAsync(url);
               markShared();
-              notify('Kopyalandı', 'Linki Instagram biyografine ya da WhatsApp\'a yapıştırabilirsiniz.');
+              notify('Kopyalandı', 'Linki Instagram biyografine ya da WhatsApp\'a yapıştırabilirsin.');
             }}
           />
           <Button label="Paylaş" icon="share-outline" small style={{ flex: 1 }} onPress={() => {
@@ -85,7 +85,7 @@ export function QrScreen() {
       <WhatsappWelcome name={name} url={url} />
       <View style={s.tip}>
         <Ionicons name="bulb-outline" size={18} color={colors.warning} />
-        <Text style={{ flex: 1, color: colors.warning }}>QR kodu ekranından görüntüleyip işletmeye asmak için çıktı alabilir ya da ekran görüntüsü alıp matbaaya gönderebilirsiniz.</Text>
+        <Text style={{ flex: 1, color: colors.warning }}>QR kodu ekranından görüntüleyip işletmeye asmak için çıktı alabilir ya da ekran görüntüsü alıp matbaaya gönderebilirsin.</Text>
       </View>
     </Screen>
   );
@@ -107,8 +107,8 @@ function WhatsappWelcome({ name, url }: { name: string; url: string }) {
   };
   const steps = [
     'WhatsApp Business\'ı aç → Araçlar (Ayarlar → İşletme araçları).',
-    'Karşılama mesajı → aç → mesajı sil, kopyaladığınız metni yapıştır → Kaydet.',
-    'İsterseniz Hızlı yanıtlar → yeni → kısayol "/randevu" → ikinci metni yapıştır.',
+    'Karşılama mesajı → aç → mesajı sil, kopyaladığın metni yapıştır → Kaydet.',
+    'İstersen Hızlı yanıtlar → yeni → kısayol "/randevu" → ikinci metni yapıştır.',
   ];
   return (
     <View style={s.sectionWrapper}>

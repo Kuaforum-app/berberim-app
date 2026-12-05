@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { addDays, shiftTime, todayIso } from '../core/format';
+import { addDays, hm, shiftTime, todayIso } from '../core/format';
 import * as panel from '../services/panelService';
 import { useAction } from './useAction';
 import { useBadge } from '../context/BadgeContext';
+import { useFreeDays } from './useFreeDays';
 import { useResource } from './useResource';
 import { useSession } from '../context/SessionContext';
+import { useWorkHours } from './useWorkHours';
 import type { StaffBrief } from '../models/types';
 import { notify } from '../core/dialog';
 
@@ -19,6 +21,11 @@ export const SURELER: { dk: number | null; label: string }[] = [
   { dk: 240, label: '4 saat' },
   { dk: null, label: 'Gün sonuna kadar' },
 ];
+
+/** Kapanış bilgisi okunamazsa eski davranış: 07:00–21:00 arası yarım saatlik dilimler. */
+const VARSAYILAN_KAPANIS = '21:00';
+
+const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 
 const HOURS = Array.from({ length: 28 }, (_, i) => {
   const m = 7 * 60 + i * 30;
@@ -54,13 +61,26 @@ export function useBlockTime(initialDate?: string, onDone?: () => void) {
 
   const days = useMemo(() => Array.from({ length: 30 }, (_, i) => addDays(todayIso(), i)), []);
 
+  // Kapalı gün: Elle randevu ekle ile aynı kaynak (sunucunun gün durumu). "Tüm işletme" seçiliyken
+  // işletmenin kapalı günleri kendi personel kaydımız üzerinden aynı şekilde gelir.
+  const dayRef = staffId ?? session?.staffId ?? null;
+  const freeDays = useFreeDays(30, dayRef, days.length);
+  /** Günün kapanış saati (personel seçiliyse onun saati). Bilinmiyorsa eski davranış. */
+  const workHours = useWorkHours(staffId);
+  const kapanis = workHours.closeAt(date) ?? VARSAYILAN_KAPANIS;
+
   const saatler = useMemo(() => {
-    if (date !== todayIso()) return HOURS;
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, '0');
-    const dilim = now.getMinutes() < 30 ? `${hh}:00` : `${hh}:30`;
-    return HOURS.filter((t) => t >= dilim);
-  }, [date]);
+    let list = HOURS;
+    if (date === todayIso()) {
+      // Bugün: başlangıcı şimdiden önce olan yarım saat dilimleri gösterilmez.
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const next = Math.ceil(nowMin / 30) * 30;
+      list = list.filter((t) => toMin(t) >= next);
+    }
+    // Mola kapanıştan sonra başlayamaz
+    return list.filter((t) => t < kapanis);
+  }, [date, kapanis]);
 
   useEffect(() => {
     if (saatler.length > 0 && !saatler.includes(from)) {
@@ -68,21 +88,25 @@ export function useBlockTime(initialDate?: string, onDone?: () => void) {
     }
   }, [saatler]);
 
+  /** 'Gün sonuna kadar' = kapanış saati; uzun süreler kapanışa kırpılır. */
   const to = (() => {
-    if (sure === null) return '21:00';
+    if (sure === null) return kapanis;
     const t = shiftTime(from, sure);
-    return t > '21:00' ? '21:00' : t;
+    return t > kapanis ? kapanis : t;
   })();
 
   const bitisler = useMemo(() => {
     const result: string[] = [];
     let current = shiftTime(from, 30);
-    while (current <= '21:00') {
+    // shiftTime gün sınırında 23:59'da durur; kapanış 23:59 ise döngü kilitlenmesin.
+    while (current <= kapanis && current > from) {
       result.push(current);
-      current = shiftTime(current, 30);
+      const next = shiftTime(current, 30);
+      if (next <= current) break;
+      current = next;
     }
     return result;
-  }, [from]);
+  }, [from, kapanis]);
 
   const setBitis = useCallback((t: string) => {
     const [fh, fm] = from.split(':').map(Number);
@@ -109,7 +133,7 @@ export function useBlockTime(initialDate?: string, onDone?: () => void) {
 
   const submit = useCallback(async () => {
     if (to <= from) {
-      notify('Süre çok uzun', 'Seçilen süre gün sonunu (21:00) aşıyor. Lütfen daha kısa bir süre seçin.');
+      notify('Süre çok uzun', `Seçilen süre gün sonunu (${hm(kapanis)}) aşıyor. Daha kısa bir süre seç.`);
       return;
     }
 
@@ -121,7 +145,7 @@ export function useBlockTime(initialDate?: string, onDone?: () => void) {
           endTime: `${date}T${to}:00`,
           reason: reason.trim() || null,
         }),
-      'Saatler kapatılamadı',
+      'Mola eklenemedi',
     );
 
     if (ok) {
@@ -129,7 +153,7 @@ export function useBlockTime(initialDate?: string, onDone?: () => void) {
       setSonuc({ date, from, to });
       setStep('bitti');
     }
-  }, [date, from, to, reason, staffId, run, bump]);
+  }, [date, from, to, reason, staffId, run, bump, kapanis]);
 
   return {
     isOwner,
@@ -139,6 +163,9 @@ export function useBlockTime(initialDate?: string, onDone?: () => void) {
     days,
     date,
     setDate,
+    /** Sunucunun o günkü durumu: kapalı gün soluk ve seçilemez gösterilir. */
+    dayReason: freeDays.reasonOf,
+    isDayClosed: freeDays.isClosed,
     from,
     setFrom,
     to,

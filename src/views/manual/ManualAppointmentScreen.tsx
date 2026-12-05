@@ -3,21 +3,14 @@ import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Button, Chip, DurationStepper, Field, Screen, SectionTitle } from '../../components/ui';
+import { DayChip } from '../../components/DayChip';
 import { PhoneField } from '../../components/PhoneField';
-import { dayNumber, dayShort, hm, money, phoneText, relativeDay } from '../../core/format';
-import { radius, spacing } from '../../core/theme';
+import { hm, money, phoneText, relativeDay } from '../../core/format';
+import { spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { comboConflict } from '../../core/combo';
 import { useUnsavedGuard } from '../../viewmodels/useUnsavedGuard';
 import { useManualAppointment } from '../../viewmodels/useManualAppointment';
-
-/** Sunucudan gelen gun durumu kodlarinin ekranda gorunen karsiliklari. */
-const GUN_DURUMU: Record<'FULL' | 'CLOSED' | 'ENDED' | 'UNAVAILABLE', string> = {
-  FULL: 'Dolu',
-  CLOSED: 'Kapalı',
-  ENDED: 'Mesai bitti',
-  UNAVAILABLE: 'Kapalı',
-};
 
 export function ManualAppointmentScreen() {
   const { colors, typography } = useTheme();
@@ -28,7 +21,7 @@ export function ManualAppointmentScreen() {
   useUnsavedGuard(vm.isDirty);
 
   return (
-    <Screen footer={<Button label="Randevuyu ekle" icon="checkmark-outline" onPress={vm.submit} loading={vm.busy} />}>
+    <Screen footer={<Button label="Randevuyu ekle" icon="checkmark-outline" onPress={vm.submit} loading={vm.busy} disabled={!vm.canSubmit} />}>
       {vm.isOwner && vm.staff.length > 1 ? (
         <View style={s.section}>
           <SectionTitle title="Çalışan" />
@@ -50,7 +43,7 @@ export function ManualAppointmentScreen() {
         {vm.servicesLoading && vm.services.length === 0 ? (
           <Text style={typography.caption}>Hizmetler yükleniyor…</Text>
         ) : vm.services.length === 0 ? (
-          <Text style={typography.caption}>Önce Menü → Hizmetler bölümünden hizmet ekleyin.</Text>
+          <Text style={typography.caption}>Önce Menü → Hizmetler bölümünden hizmet ekle.</Text>
         ) : (
           <View style={s.chipRow}>
             {vm.services.filter((x) => x.active).map((sv) => (
@@ -76,37 +69,23 @@ export function ManualAppointmentScreen() {
       <View style={s.section}>
         <SectionTitle title="Gün" />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.strip} style={s.stripWrap}>
-          {vm.days.map((d) => {
-            const on = d === vm.date;
-            const kapali = vm.isDayAvailable(d) === false;
-            const reason = vm.dayReason(d);
-            const reasonText = reason ? GUN_DURUMU[reason] : null;
-            return (
-              <Pressable
-                key={d}
-                accessibilityRole="button"
-                accessibilityState={{ selected: on }}
-                accessibilityLabel={`${dayShort(d)} ${dayNumber(d)}${reasonText ? `, ${reasonText.toLocaleLowerCase('tr-TR')}` : kapali ? ', kapalı ya da dolu' : ''}`}
-                onPress={() => vm.setDate(d)}
-                style={[s.day, on && s.dayOn, kapali && !on && { opacity: 0.45 }]}
-              >
-                <Text style={[s.dayName, on && { color: colors.onBrand }]}>{dayShort(d)}</Text>
-                <Text style={[s.dayNum, on && { color: colors.onBrand }]}>{dayNumber(d)}</Text>
-                {reasonText ? (
-                  <Text style={[s.dayReason, on && { color: colors.onBrand }]} numberOfLines={1}>{reasonText}</Text>
-                ) : (
-                  <View style={{ height: 11 }} />
-                )}
-              </Pressable>
-            );
-          })}
+          {vm.days.map((d) => (
+            <DayChip
+              key={d}
+              date={d}
+              selected={d === vm.date}
+              reason={vm.dayReason(d)}
+              lockClosed={false}
+              onPress={() => vm.setDate(d)}
+            />
+          ))}
         </ScrollView>
       </View>
 
       <View style={s.section}>
         <SectionTitle title={`Saat · ${relativeDay(vm.date)}`} />
         {vm.customOpen ? null : vm.staffId == null ? (
-          <Text style={typography.caption}>Boş saatleri görmek için çalışan seçin.</Text>
+          <Text style={typography.caption}>Boş saatleri görmek için çalışan seç.</Text>
         ) : vm.slots === null ? (
           <Text style={typography.caption}>Boş saatler yükleniyor…</Text>
         ) : vm.slotsError ? (
@@ -181,16 +160,11 @@ export function ManualAppointmentScreen() {
   );
 }
 
-const useStyles = makeStyles((colors, { typography }) => ({
+const useStyles = makeStyles((colors) => ({
   section: { gap: spacing.sm },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   stripWrap: { borderBottomWidth: 1, borderBottomColor: colors.border },
   strip: { gap: 2, paddingVertical: spacing.sm },
-  day: { width: 46, minHeight: 48, paddingVertical: 6, borderRadius: radius.md, gap: 3, alignItems: 'center', justifyContent: 'center' },
-  dayOn: { backgroundColor: colors.brand2 },
-  dayName: { ...typography.eyebrow, color: colors.muted },
-  dayNum: { ...typography.valueSm, color: colors.ink },
-  dayReason: { fontSize: 11, fontWeight: '600', color: colors.muted },
   suggestions: { gap: 0 },
   suggestion: { paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 2 },
   errorRow: { gap: 6 },

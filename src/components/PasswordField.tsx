@@ -71,7 +71,7 @@ export function PasswordField({
 }
 
 const useStyles = makeStyles((colors, { typography }) => ({
-  label: { ...typography.eyebrow },
+  label: { ...typography.label },
   row: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, minHeight: 48 },
   input: { flex: 1, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, ...typography.body },
   eye: { paddingHorizontal: spacing.md },

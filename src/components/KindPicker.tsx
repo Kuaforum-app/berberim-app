@@ -53,7 +53,7 @@ export function KindPicker({
 
 const useStyles = makeStyles((colors, { typography }) => ({
   group: { gap: spacing.xs },
-  label: { ...typography.eyebrow },
+  label: { ...typography.label },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   error: { ...typography.caption, color: colors.danger },
 }));
