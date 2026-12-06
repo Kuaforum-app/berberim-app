@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Linking, Pressable, Text, View, StyleSheet } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { hm, minutesText, money } from '../../core/format';
@@ -10,7 +10,7 @@ import type { Appointment } from '../../models/types';
 import { Card } from '../../components/ui';
 
 /** Bugün'ün en üstündeki "Sıradaki" şeridi: iş arasında tek bakışta kim, kaçta, ne iş. */
-export function NextStrip({ info, onOpen }: { info: NextInfo; onOpen: (a: Appointment) => void }) {
+export function NextStrip({ info, onOpen, onComplete }: { info: NextInfo; onOpen: (a: Appointment) => void; onComplete?: (a: Appointment) => void }) {
   const { colors, typography } = useTheme();
   const s = useStyles();
   if (!info) return <Text style={[typography.caption, s.none]}>Bugün başka randevun yok.</Text>;
@@ -24,7 +24,7 @@ export function NextStrip({ info, onOpen }: { info: NextInfo; onOpen: (a: Appoin
   return (
     <View style={s.wrap}>
       <Card
-        style={{ ...s.card, borderLeftWidth: 3, borderLeftColor: colors.brand2 }}
+        style={inProgress ? { ...s.card, borderColor: colors.brand2 } : s.card}
         onPress={() => onOpen(a)}
         a11yLabel={`${label.toLocaleLowerCase('tr')}: ${hm(a.startTime)}, ${a.customerName}, ${detail}`}
       >
@@ -36,6 +36,7 @@ export function NextStrip({ info, onOpen }: { info: NextInfo; onOpen: (a: Appoin
               <Text style={typography.heading} numberOfLines={1}>{a.customerName}</Text>
               <Text style={typography.caption} numberOfLines={1}>{detail}</Text>
             </View>
+            <View style={{ flexDirection: 'row', gap: spacing.sm }}>
             {a.customerPhone ? (
               <Pressable
                 accessibilityRole="button"
@@ -46,6 +47,17 @@ export function NextStrip({ info, onOpen }: { info: NextInfo; onOpen: (a: Appoin
                 <Ionicons name="call-outline" size={20} color={colors.ink} />
               </Pressable>
             ) : null}
+            {inProgress && onComplete ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${a.customerName} randevusunu tamamla`}
+                onPress={() => onComplete(a)}
+                style={({ pressed }) => [s.callBtn, { backgroundColor: colors.done, borderColor: colors.done }, pressed && { opacity: 0.8 }]}
+              >
+                <Ionicons name="checkmark" size={22} color={colors.onBrand} />
+              </Pressable>
+            ) : null}
+            </View>
           </View>
         </View>
       </Card>
@@ -60,6 +72,6 @@ const useStyles = makeStyles((colors) => ({
   main: { gap: spacing.xs },
   infoRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   leftCol: { flex: 1, gap: 2 },
-  callBtn: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  callBtn: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   actionBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
 }));

@@ -255,6 +255,22 @@ export function TodayScreen() {
           </View>
         </View>
 
+        {/* 1b) Personel seçici: kartların üstünde (vitrin) */}
+        {showStaffSelector && (
+          <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.sm }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
+              {staffChips.map((chip) => (
+                <Chip
+                  key={chip.staffId ?? 'all'}
+                  label={`${chip.label} · ${chip.count}`}
+                  selected={staffFilter === chip.staffId}
+                  onPress={() => setStaffFilter(chip.staffId)}
+                />
+              ))}
+            </ScrollView>
+          </View>
+        )}
+
         {/* 2) İki büyük kart: bugünün randevusu · kazanç */}
         <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.sm }}>
           <View style={s.statsRow}>
@@ -338,23 +354,7 @@ export function TodayScreen() {
         </View>
 
         {/* 4) Sıradaki kart */}
-        {!closedToday && items.length > 0 ? <NextStrip info={next} onOpen={act.select} /> : null}
-
-        {/* 5) Personel seçici: KPI kartlarının ALTINDA, günün akışının ÜSTÜNDE */}
-        {showStaffSelector && (
-          <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.lg }}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
-              {staffChips.map((chip) => (
-                <Chip
-                  key={chip.staffId ?? 'all'}
-                  label={`${chip.label} · ${chip.count}`}
-                  selected={staffFilter === chip.staffId}
-                  onPress={() => setStaffFilter(chip.staffId)}
-                />
-              ))}
-            </ScrollView>
-          </View>
-        )}
+        {!closedToday && items.length > 0 ? <NextStrip info={next} onOpen={act.select} onComplete={(a) => act.setStatus(a, 'COMPLETED')} /> : null}
 
         {/* 6) Günün akışı */}
         <View style={[s.sectionRow, { paddingHorizontal: spacing.lg }]}>
@@ -380,7 +380,7 @@ export function TodayScreen() {
               ) : null}
             </>
           ) : (
-            <View>
+            <View style={s.flowCard}>
               {items.map((a, i) => (
                 <React.Fragment key={a.id}>
                   {/* Şimdi çizgisi bu aralıktaki boşluklarla saat sırasına göre yerleşir */}
@@ -414,8 +414,7 @@ export function TodayScreen() {
           )}
         </View>
 
-        {/* Liste sonu boşluğu (yüzen hap için) */}
-        <View style={{ height: 88 }} />
+        <View style={{ height: spacing.lg }} />
       </Screen>
 
       {/* 7) Alt şerit: alt menünün hemen üstünde sabit [Sesle] [+ Ekle]; listenin üstüne binmez */}
@@ -554,4 +553,5 @@ const useStyles = makeStyles((colors, { typography }) => ({
   },
   barBtnVoice: { backgroundColor: colors.soft },
   barBtnText: { fontSize: 15, fontWeight: '700' },
+  flowCard: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, overflow: 'hidden' },
 }));

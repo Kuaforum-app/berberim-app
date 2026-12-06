@@ -1,5 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
+import { VoiceSheet } from '../../components/VoiceSheet';
+import { isVoiceAvailable } from '../../viewmodels/useVoiceInput';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -45,6 +47,9 @@ export function CalendarScreen() {
   const [editing, setEditing] = useState<TimeBlock | null>(null);
   const [blockOpen, setBlockOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [voiceAvailable] = useState(isVoiceAvailable);
   const calFullReload = cal.reload;
   const onBlockChanged = useCallback(() => {
     void calFullReload();
@@ -179,15 +184,10 @@ export function CalendarScreen() {
               onPressGap={(start) => nav.navigate('ManualAppointment', { date: cal.date, time: start.slice(0, 5), staffId: cal.staffId ?? undefined })}
               refreshing={cal.refreshing}
               onRefresh={cal.refresh}
+              footer={<View />}
               header={
                 <View style={s.gridHeader}>
                   <SectionTitle title={relativeDay(cal.date)} />
-                </View>
-              }
-              footer={
-                <View style={{ flexDirection: 'row', gap: spacing.sm, paddingBottom: spacing.lg }}>
-                  <Button label="Randevu ekle" icon="add-outline" small onPress={() => nav.navigate('ManualAppointment', { date: cal.date })} style={{ flex: 1 }} />
-                  <Button label="Mola ekle" icon="cafe-outline" variant="secondary" small onPress={() => setBlockOpen(true)} style={{ flex: 1 }} />
                 </View>
               }
             />
@@ -197,10 +197,6 @@ export function CalendarScreen() {
                 <SectionTitle title={relativeDay(cal.date)} />
               </View>
               <Empty title="Bu gün boş" text="Müşteri gelirse elle ekleyebilir ya da mola ekleyebilirsin." />
-              <View style={{ flexDirection: 'row', gap: spacing.sm, paddingBottom: spacing.lg }}>
-                <Button label="Randevu ekle" icon="add-outline" small onPress={() => nav.navigate('ManualAppointment', { date: cal.date })} style={{ flex: 1 }} />
-                <Button label="Mola ekle" icon="cafe-outline" variant="secondary" small onPress={() => setBlockOpen(true)} style={{ flex: 1 }} />
-              </View>
             </ScrollView>
           )
         ) : (
@@ -210,12 +206,6 @@ export function CalendarScreen() {
             keyExtractor={(item) => (item.kind === 'appointment' ? `a${item.appointment!.id}` : `b${item.block!.id}`)}
             refreshing={cal.refreshing}
             onRefresh={cal.refresh}
-            footer={
-              <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-                <Button label="Randevu ekle" icon="add-outline" small onPress={() => nav.navigate('ManualAppointment', { date: cal.date })} style={{ flex: 1 }} />
-                <Button label="Mola ekle" icon="cafe-outline" variant="secondary" small onPress={() => setBlockOpen(true)} style={{ flex: 1 }} />
-              </View>
-            }
           >
             <View style={s.listHeader}>
               <SectionTitle title={relativeDay(cal.date)} />
@@ -287,6 +277,58 @@ export function CalendarScreen() {
           {cal.staffId === null && <Ionicons name="checkmark-outline" size={20} color={colors.brand2} />}
         </Pressable>
       </Sheet>
+
+      {/* Alt hap: alt menünün üstünde sabit [Sesle] [+ Randevu] [Mola] (Bugün'deki gibi) */}
+      <View style={s.actionBar}>
+        <View style={s.actionPill}>
+          {voiceAvailable ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Sesle randevu ekle"
+              onPress={() => setVoiceOpen(true)}
+              style={({ pressed }) => [s.barBtn, { backgroundColor: colors.soft }, pressed && { opacity: 0.85 }]}
+            >
+              <Ionicons name="mic" size={16} color={colors.brand2} />
+              <Text style={[s.barBtnText, { color: colors.brand2 }]}>Sesle</Text>
+            </Pressable>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Ekle: randevu ya da mola"
+            onPress={() => setAddOpen(true)}
+            style={({ pressed }) => [s.barBtn, { backgroundColor: colors.brand2 }, pressed && { opacity: 0.85 }]}
+          >
+            <Ionicons name="add" size={18} color={colors.onBrand} />
+            <Text style={[s.barBtnText, { color: colors.onBrand }]}>Ekle</Text>
+          </Pressable>
+        </View>
+      </View>
+
+      <Sheet visible={addOpen} title="Ekle" onClose={() => setAddOpen(false)}>
+        <Button
+          label="Randevu ekle"
+          icon="add"
+          onPress={() => {
+            setAddOpen(false);
+            nav.navigate('ManualAppointment', { date: cal.date });
+          }}
+        />
+        <Button
+          label="Mola ekle"
+          icon="cafe-outline"
+          variant="secondary"
+          onPress={() => {
+            setAddOpen(false);
+            setTimeout(() => setBlockOpen(true), 350);
+          }}
+        />
+      </Sheet>
+
+      <VoiceSheet
+        visible={voiceOpen}
+        onClose={() => setVoiceOpen(false)}
+        onResult={(text) => nav.navigate('ManualAppointment', { voiceText: text })}
+      />
     </View>
   );
 }
@@ -359,4 +401,29 @@ const useStyles = makeStyles((colors, { typography }) => ({
   },
   sheetRowInitials: { ...typography.caption, color: colors.onBrand },
   sheetRowName: { ...typography.subtitle, color: colors.ink, flex: 1 },
+  actionBar: { alignItems: 'center', paddingVertical: spacing.sm },
+  actionPill: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    padding: 6,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 4,
+  },
+  barBtn: {
+    minHeight: 40,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  barBtnText: { fontSize: 15, fontWeight: '700' },
 }));
