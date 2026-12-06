@@ -79,8 +79,13 @@ export function NotificationsScreen() {
         <View style={s.content}>
           <Text style={typography.subtitle} numberOfLines={1}>{item.title}</Text>
           {item.body ? <Text style={typography.caption} numberOfLines={2}>{item.body}</Text> : null}
+          {/* DONE "halloldu" demek, her zaman "Tamamlandı" değil (süresi dolan / reddedilen istek de DONE
+              gelir): sunucunun etiketi gösterilir, yeşil yalnız gerçekten tamamlanınca. */}
           {item.stateLabel ? (
-            <Pill label={item.state === 'DONE' ? 'Tamamlandı' : item.stateLabel} tone={item.state === 'ACTION' ? 'accent' : item.state === 'DONE' ? 'done' : 'pending'} />
+            <Pill
+              label={item.stateLabel}
+              tone={item.state === 'ACTION' ? 'accent' : item.state === 'DONE' && /tamamland/i.test(item.stateLabel) ? 'done' : 'pending'}
+            />
           ) : null}
         </View>
       </Pressable>
