@@ -39,9 +39,11 @@ interface ScreenProps {
   /** Alt kısımda sabit duran eylem çubuğu (örn. Kaydet). */
   footer?: React.ReactNode;
   padded?: boolean;
+  /** Kaydırma olayı (örn. yüzen düğmeyi aşağı kaydırırken gizlemek için). */
+  onScroll?: (y: number) => void;
 }
 
-export function Screen({ children, refreshing, onRefresh, footer, padded = true }: ScreenProps) {
+export function Screen({ children, refreshing, onRefresh, footer, padded = true, onScroll }: ScreenProps) {
   const { colors } = useTheme();
   const s = useStyles();
   const insets = useSafeAreaInsets();
@@ -51,6 +53,8 @@ export function Screen({ children, refreshing, onRefresh, footer, padded = true 
         style={s.flex}
         contentContainerStyle={[padded && { padding: spacing.lg }, { paddingBottom: footer ? spacing.lg : insets.bottom + spacing.xxxl, gap: spacing.md }, s.readable]}
         keyboardShouldPersistTaps="handled"
+        onScroll={onScroll ? (e) => onScroll(e.nativeEvent.contentOffset.y) : undefined}
+        scrollEventThrottle={onScroll ? 32 : undefined}
         refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.brand2} /> : undefined}
       >
         {children}
@@ -344,8 +348,10 @@ export function Note({
   const s = useStyles();
   const bg = tone === 'accent' ? colors.soft : tone === 'danger' ? colors.dangerSoft : colors.warningSoft;
   const fg = tone === 'accent' ? colors.brand2 : tone === 'danger' ? colors.danger : colors.warning;
+  // Pressable içindeyken flex:1 dikey eksende çalışıp yüksekliği eziyordu (2. satır kesiliyordu): yalnız
+  // doğrudan satırdayken genişlesin.
   const content = (
-    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }, !onPress && { flex: 1 }]}>
       <Ionicons name={icon} size={20} color={fg} />
       <Text style={[typography.body, { flex: 1 }]} numberOfLines={2}>{text}</Text>
       {actionLabel ? <Text style={[typography.link, { color: fg }]}>{actionLabel}</Text> : null}

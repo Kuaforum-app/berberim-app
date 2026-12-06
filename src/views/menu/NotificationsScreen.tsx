@@ -95,6 +95,7 @@ export function NotificationsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
       {push.denied ? (
+        <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.md }}>
         <Note
           icon="notifications-off-outline"
           tone="warning"
@@ -102,6 +103,7 @@ export function NotificationsScreen() {
           actionLabel="Ayarları aç"
           onPress={push.openSettings}
         />
+        </View>
       ) : null}
 
       {loading ? (
