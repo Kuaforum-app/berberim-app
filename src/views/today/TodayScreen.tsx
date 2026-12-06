@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, Share, Text, View } from 'react-native';
+import { Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppointmentActionSheets } from '../../components/AppointmentActionSheets';
@@ -9,7 +9,7 @@ import { ApprovalSheets } from '../../components/ApprovalSheets';
 import { MenuButton } from '../../components/MenuDrawer';
 import { SetupCard } from '../../components/SetupCard';
 import { VoiceSheet } from '../../components/VoiceSheet';
-import { Avatar, Button, Empty, ErrorView, Loading, Screen, Sheet, Note, Pill } from '../../components/ui';
+import { Avatar, Button, Empty, ErrorView, Loading, Screen, Sheet, Note, Pill, Chip } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { addDays, hm, minutesText, money, statusPrefix, todayIso } from '../../core/format';
@@ -151,7 +151,9 @@ export function TodayScreen() {
   const s = useStyles();
   const nav = useNavigation<any>();
   const { session, isOwner } = useSession();
-  const { data, loading, error, reload, refresh, refreshing, silentReload, closedDays, businessLogo, totals } = useToday();
+  const [staffFilter, setStaffFilter] = useState<number | null>(null); // null = 'Herkes'
+
+  const { data, loading, error, reload, refresh, refreshing, silentReload, closedDays, businessLogo, totals, appointments } = useToday(staffFilter);
   const flow = useApprovalFlow();
   const act = useAppointmentActions();
   const early = useEarlyClose(() => void silentReload());
@@ -161,7 +163,7 @@ export function TodayScreen() {
   const [voiceOpen, setVoiceOpen] = useState(false);
   const link = useBusinessLink();
   const now = useNow();
-  const gaps = useMyGaps(now);
+  const gaps = useMyGaps(now, staffFilter ?? undefined);
 
   // Sesle randevu: cihazda tanıma servisi yoksa mikrofon düğmesi hiç görünmez. Servis çağrısı
   // ekranda değil; kullanılabilirlik viewmodel'den bir kez sorulur.
@@ -179,11 +181,18 @@ export function TodayScreen() {
     if (data) void gapsReload();
   }, [data, gapsReload]);
 
+  // Seçili personel veri yenilendiğinde listede yoksa filtreyi sıfırla
+  useEffect(() => {
+    if (staffFilter != null && data?.staffSummaries) {
+      const exists = data.staffSummaries.some((st) => st.staffId === staffFilter);
+      if (!exists) setStaffFilter(null);
+    }
+  }, [data?.staffSummaries, staffFilter]);
+
   const today = todayIso();
-  const appts = data?.todayAppointments;
   const items = useMemo(
-    () => (appts ?? []).filter((a) => SHOWN.includes(a.status)).sort((a, b) => a.startTime.localeCompare(b.startTime)),
-    [appts],
+    () => (appointments ?? []).filter((a) => SHOWN.includes(a.status)).sort((a, b) => a.startTime.localeCompare(b.startTime)),
+    [appointments],
   );
   const nowIndex = useMemo(() => items.findIndex((a) => new Date(a.startTime).getTime() > now), [items, now]);
 
@@ -198,7 +207,9 @@ export function TodayScreen() {
   const dateLine = `${weekday.charAt(0).toLocaleUpperCase('tr')}${weekday.slice(1)}, ${d0.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}${closedNote ? ` · ${closedNote}` : ''}`;
   const trialDays =
     session?.trial && session.subscriptionEndsAt ? Math.max(0, Math.ceil((new Date(session.subscriptionEndsAt).getTime() - now) / 86400000)) : null;
-  const next = pickNext(data.todayAppointments, now, isOwner ? (session?.staffId ?? null) : null);
+  // pickNext: staffFilter varsa o personel, yoksa sahipse kendi personeli (session.staffId), personelse null
+  const pickNextStaffId = staffFilter ?? (isOwner ? (session?.staffId ?? null) : null);
+  const next = pickNext(data.todayAppointments, now, pickNextStaffId);
   const nextId = next?.appt.id;
   const closedToday = closedNote?.startsWith('bugün') ?? false;
   // Akış: randevular ve boş aralıklar saat sırasıyla
@@ -211,7 +222,23 @@ export function TodayScreen() {
   const gapsBetween = (from: number, to: number) => freeGaps.filter((g) => toMin(g.start) >= from && toMin(g.start) < to);
   const nowMin = new Date(now).getHours() * 60 + new Date(now).getMinutes();
   const multiStaff = (data.staffSummaries?.length ?? 0) > 1;
-  const addAt = (time: string) => nav.navigate('ManualAppointment', { date: today, time });
+  const addAt = (time: string) => nav.navigate('ManualAppointment', { date: today, time, staffId: staffFilter ?? undefined });
+
+  // Personel seçici (sadece sahip ve çoklu personel varsa)
+  const showStaffSelector = isOwner && multiStaff;
+  const staffChips = !showStaffSelector || !data.staffSummaries
+    ? []
+    : [
+      { staffId: null as number | null, label: 'Herkes', count: data.todayAppointments.length },
+      ...data.staffSummaries.map((st) => ({
+        staffId: st.staffId,
+        label: st.staffId === session?.staffId ? 'Ben' : st.fullName,
+        count: st.todayCount,
+      })),
+    ];
+
+  // Satırlarda personel adı gösterimi: sadece sahip, çoklu personel ve filtre yoksa
+  const showStaffInRows = isOwner && multiStaff && staffFilter == null;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
@@ -227,6 +254,22 @@ export function TodayScreen() {
             <MenuButton color={colors.ink} />
           </View>
         </View>
+
+        {/* Personel seçici: iki büyük kartın HEMEN ÜSTÜNE */}
+        {showStaffSelector && (
+          <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.sm }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
+              {staffChips.map((chip) => (
+                <Chip
+                  key={chip.staffId ?? 'all'}
+                  label={`${chip.label} · ${chip.count}`}
+                  selected={staffFilter === chip.staffId}
+                  onPress={() => setStaffFilter(chip.staffId)}
+                />
+              ))}
+            </ScrollView>
+          </View>
+        )}
 
         {/* 2) İki büyük kart: bugünün randevusu · kazanç */}
         <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.sm }}>
@@ -353,7 +396,7 @@ export function TodayScreen() {
                   <FlowRow
                     a={a}
                     next={a.id === nextId}
-                    showStaff={isOwner && multiStaff}
+                    showStaff={showStaffInRows}
                     last={i === items.length - 1}
                     onOpen={() => act.select(a)}
                     onApprove={() => flow.startApprove(a)}

@@ -7,8 +7,9 @@ import * as panel from '../services/panelService';
 import { todayTotals } from '../core/today';
 import { useResource } from './useResource';
 
-/** "Bugün" ekranı: STAFF kendi, OWNER tüm işletme özetini görür. */
-export function useToday() {
+/** "Bugün" ekranı: STAFF kendi, OWNER tüm işletme özetini görür.
+ *  staffFilter: null ise tüm personel, number ise o personelin randevuları. */
+export function useToday(staffFilter: number | null = null) {
   const { isOwner } = useSession();
   const { setPending } = useBadge();
   const res = useResource(() => (isOwner ? owner.getOwnerDashboard() : panel.getDashboard()), [isOwner]);
@@ -21,7 +22,23 @@ export function useToday() {
   useEffect(() => {
     if (res.data) setPending(res.data.pendingCount);
   }, [res.data, setPending]);
+
+  // Filtreleme: staffFilter verilmişse bugünkü randevuları o personele göre süz
+  const filteredAppointments = useMemo(() => {
+    if (!res.data) return [];
+    if (staffFilter == null) return res.data.todayAppointments;
+    return res.data.todayAppointments.filter((a) => a.staffId === staffFilter);
+  }, [res.data, staffFilter]);
+
   /** Özet satırı: randevu sayısı, tamamlanan tutar, günün toplam tutarı (saf hesap: core/today.ts). */
-  const totals = useMemo(() => todayTotals(res.data?.todayAppointments ?? []), [res.data]);
-  return { ...res, totals, closedDays: biz.data?.closedDays ?? [], businessLogo: biz.data?.logo ?? null };
+  const totals = useMemo(() => todayTotals(filteredAppointments), [filteredAppointments]);
+
+  return {
+    ...res,
+    data: res.data, // ham veri (tüm personel)
+    appointments: filteredAppointments, // süzülmüş liste
+    totals,
+    closedDays: biz.data?.closedDays ?? [],
+    businessLogo: biz.data?.logo ?? null,
+  };
 }
