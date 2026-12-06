@@ -1,16 +1,18 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Button, Chip, DurationStepper, Field, Screen, SectionTitle } from '../../components/ui';
 import { DayChip } from '../../components/DayChip';
 import { PhoneField } from '../../components/PhoneField';
 import { hm, money, phoneText, relativeDay } from '../../core/format';
-import { spacing } from '../../core/theme';
+import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { comboConflict } from '../../core/combo';
 import { useUnsavedGuard } from '../../viewmodels/useUnsavedGuard';
 import { useManualAppointment } from '../../viewmodels/useManualAppointment';
+import { useVoiceInput } from '../../viewmodels/useVoiceInput';
 
 export function ManualAppointmentScreen() {
   const { colors, typography } = useTheme();
@@ -19,9 +21,90 @@ export function ManualAppointmentScreen() {
   const route = useRoute<any>();
   const vm = useManualAppointment(route.params?.date, () => nav.goBack(), route.params?.time, route.params?.staffId);
   useUnsavedGuard(vm.isDirty);
+  const voice = useVoiceInput(vm.applyVoice);
+  const [showHelp, setShowHelp] = useState(false);
+
+  // "Sesle randevu ekle" kısayolundan gelindiyse dinlemeyi bir kez kendiliğinden başlat.
+  const autoVoiceRef = useRef(false);
+  const autoVoice = route.params?.voice === true;
+  const voiceAvailable = voice.available;
+  const voiceStart = voice.start;
+  useEffect(() => {
+    if (!autoVoice || !voiceAvailable || autoVoiceRef.current) return;
+    autoVoiceRef.current = true;
+    voiceStart();
+  }, [autoVoice, voiceAvailable, voiceStart]);
 
   return (
     <Screen footer={<Button label="Randevuyu ekle" icon="checkmark-outline" onPress={vm.submit} loading={vm.busy} disabled={!vm.canSubmit} />}>
+      {/* Sesle doldur: cihazda tanıma servisi yoksa düğme hiç görünmez */}
+      {voice.available ? (
+        <View style={s.voice}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={voice.listening ? 'Dinlemeyi bitir' : 'Sesle doldur'}
+            accessibilityHint={
+              voice.listening
+                ? 'Söylemeyi bitirdiğinde dokun; duyduğum cümle forma yazılır'
+                : 'Mikrofona dokunup randevuyu söyle: gün, saat, müşteri, hizmet'
+            }
+            onPress={voice.listening ? voice.stop : voice.start}
+            style={({ pressed }) => [
+              s.voiceBtn,
+              voice.listening && { backgroundColor: colors.brand2, borderColor: colors.brand2 },
+              pressed && { opacity: 0.85 },
+            ]}
+          >
+            <Ionicons
+              name={voice.listening ? 'stop-circle-outline' : 'mic-outline'}
+              size={20}
+              color={voice.listening ? colors.onBrand : colors.brand2}
+            />
+            <Text style={[s.voiceLabel, voice.listening && { color: colors.onBrand }]}>
+              {voice.listening ? 'Dinliyorum… bitince dokun' : 'Sesle doldur'}
+            </Text>
+          </Pressable>
+          {voice.listening && voice.transcript ? (
+            <Text style={[typography.caption, s.italic]} numberOfLines={2}>
+              {voice.transcript}
+            </Text>
+          ) : null}
+          {!voice.listening && voice.heard ? (
+            <Text style={typography.caption} numberOfLines={2}>
+              Duyduğum: “{voice.heard}”
+            </Text>
+          ) : null}
+          {!voice.listening && !voice.heard && voice.missed ? (
+            <Text style={[typography.caption, { color: colors.danger }]}>Anlaşılamadı, tekrar dene.</Text>
+          ) : null}
+          {!voice.listening ? (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Neler söyleyebilirim?"
+                accessibilityState={{ expanded: showHelp }}
+                onPress={() => setShowHelp((v) => !v)}
+                style={({ pressed }) => [s.helpToggle, pressed && { opacity: 0.7 }]}
+              >
+                <Text style={[typography.caption, s.helpToggleLabel]}>Neler söyleyebilirim?</Text>
+                <Ionicons name={showHelp ? 'chevron-up' : 'chevron-down'} size={16} color={colors.brand2} />
+              </Pressable>
+              {showHelp ? (
+                <View style={s.helpBox}>
+                  <Text style={typography.caption}>• Yarın saat 3’te Ahmet Yılmaz, saç sakal</Text>
+                  <Text style={typography.caption}>• Cuma 10 buçukta Mehmet’e Zeynep Kaya, boya</Text>
+                  <Text style={typography.caption}>• Bugün akşam 7’de Can Öztürk sakal, 0532 123 45 67</Text>
+                  <Text style={typography.caption}>• 15 Aralık sabah 9’da cilt bakımı</Text>
+                  <Text style={[typography.caption, s.helpHint]}>
+                    Gün, saat, hizmet, müşteri adı ve telefon söyleyebilirsin. Personel için adın sonuna -e ekle (Mehmet’e).
+                  </Text>
+                </View>
+              ) : null}
+            </>
+          ) : null}
+        </View>
+      ) : null}
+
       {vm.isOwner && vm.staff.length > 1 ? (
         <View style={s.section}>
           <SectionTitle title="Çalışan" />
@@ -161,6 +244,37 @@ export function ManualAppointmentScreen() {
 }
 
 const useStyles = makeStyles((colors) => ({
+  voice: { gap: 6 },
+  voiceBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    minHeight: 50,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  voiceLabel: { fontSize: 15, fontWeight: '600', color: colors.brand2 },
+  helpToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    minHeight: 44,
+  },
+  helpToggleLabel: { color: colors.brand2, fontWeight: '600' },
+  helpBox: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    padding: 12,
+    gap: 6,
+  },
+  helpHint: { color: colors.muted },
+  italic: { fontStyle: 'italic' },
   section: { gap: spacing.sm },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   stripWrap: { borderBottomWidth: 1, borderBottomColor: colors.border },

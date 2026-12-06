@@ -26,6 +26,7 @@
     "expo-notifications": "~58.1.7",
     "expo-secure-store": "~58.0.2",
     "expo-sharing": "~58.0.21",
+    "expo-speech-recognition": "^58.1.2",
     "expo-splash-screen": "~58.0.14",
     "expo-status-bar": "~58.0.4",
     "expo-system-ui": "~58.0.7",
@@ -49,7 +50,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src App.tsx",
-    "test": "node --test tests/core.test.ts tests/today.test.ts tests/calendarGrid.test.ts"
+    "test": "node --test tests/core.test.ts tests/today.test.ts tests/calendarGrid.test.ts tests/voiceParse.test.ts"
   },
   "private": true
 }

@@ -366,7 +366,18 @@ export function TodayScreen() {
         <View style={{ height: 72 }} />
       </Screen>
 
-      {/* 8) FAB */}
+      {/* 8) Sesle randevu: FAB'ın hemen üstünde küçük mikrofon */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Sesle randevu ekle"
+        accessibilityHint="Elle randevu ekle ekranını açar ve dinlemeyi başlatır"
+        onPress={() => nav.navigate('ManualAppointment', { voice: true })}
+        style={({ pressed }) => [s.micFab, pressed && { opacity: 0.85 }]}
+      >
+        <Ionicons name="mic" size={24} color={colors.brand2} />
+      </Pressable>
+
+      {/* 9) FAB */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Ekle: randevu, mola, mesaiyi bitir"
@@ -448,6 +459,20 @@ const useStyles = makeStyles((colors, { typography }) => ({
   nowText: { width: 48, ...typography.eyebrow },
   nowDot: { width: 8, height: 8, borderRadius: 4, marginLeft: 2 },
   nowLine: { flex: 1, height: 1.5 },
+  micFab: {
+    position: 'absolute',
+    right: spacing.lg + 4,
+    bottom: spacing.lg + 56 + spacing.md,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 2,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   fab: {
     position: 'absolute',
     right: spacing.lg,
