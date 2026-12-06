@@ -255,22 +255,6 @@ export function TodayScreen() {
           </View>
         </View>
 
-        {/* Personel seçici: iki büyük kartın HEMEN ÜSTÜNE */}
-        {showStaffSelector && (
-          <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.sm }}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
-              {staffChips.map((chip) => (
-                <Chip
-                  key={chip.staffId ?? 'all'}
-                  label={`${chip.label} · ${chip.count}`}
-                  selected={staffFilter === chip.staffId}
-                  onPress={() => setStaffFilter(chip.staffId)}
-                />
-              ))}
-            </ScrollView>
-          </View>
-        )}
-
         {/* 2) İki büyük kart: bugünün randevusu · kazanç */}
         <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.sm }}>
           <View style={s.statsRow}>
@@ -350,6 +334,22 @@ export function TodayScreen() {
             />
           ) : null}
         </View>
+
+        {/* Personel seçici: randevu akışının üstünde (sıradaki + akış seçilen kişiye göre) */}
+        {showStaffSelector && (
+          <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.lg }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
+              {staffChips.map((chip) => (
+                <Chip
+                  key={chip.staffId ?? 'all'}
+                  label={`${chip.label} · ${chip.count}`}
+                  selected={staffFilter === chip.staffId}
+                  onPress={() => setStaffFilter(chip.staffId)}
+                />
+              ))}
+            </ScrollView>
+          </View>
+        )}
 
         {/* 4) Sıradaki kart */}
         {!closedToday && items.length > 0 ? <NextStrip info={next} onOpen={act.select} /> : null}
