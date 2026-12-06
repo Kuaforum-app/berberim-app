@@ -26,13 +26,18 @@ export function useDirty(value: unknown) {
 /** Kaydedilmemiş değişiklik varken geri tuşu / geri hareketi önce sorar. */
 export function useUnsavedGuard(isDirty: () => boolean) {
   const nav = useNavigation();
+  // "Kaydetmeden çık" seçilince aynı geri hareketi yeniden gönderilir; o sırada tekrar sorma
+  // (yoksa soru döngüye giriyor, ekrandan çıkılamıyordu).
+  const leavingRef = useRef(false);
   useEffect(
     () =>
       nav.addListener('beforeRemove', (e) => {
-        if (!isDirty()) return;
+        if (leavingRef.current || !isDirty()) return;
         e.preventDefault();
         void confirm('Kaydedilmedi', 'Yaptığın değişiklikler kaydedilmedi. Çıkarsan kaybolacak.', 'Kaydetmeden çık', true).then((ok) => {
-          if (ok) nav.dispatch(e.data.action);
+          if (!ok) return;
+          leavingRef.current = true;
+          nav.dispatch(e.data.action);
         });
       }),
     [nav, isDirty],

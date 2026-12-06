@@ -51,6 +51,12 @@ export function useVoiceInput(onResult: (text: string) => void): VoiceInput {
   }, [onResult]);
   const latestRef = useRef('');
   const aliveRef = useRef(true);
+  /**
+   * Tanıma olayları uygulama genelinde yayınlanır; aynı anda birden çok ekranda bu hook açık olabilir
+   * (Bugün'deki pencere + randevu formu). Yalnız dinlemeyi BU örnek başlattıysa olaylara tepki ver;
+   * yoksa formda konuşunca arkadaki Bugün de formu yeniden açıyordu (üst üste sayfalar).
+   */
+  const ownsRef = useRef(false);
 
   useEffect(() => {
     aliveRef.current = true;
@@ -74,6 +80,7 @@ export function useVoiceInput(onResult: (text: string) => void): VoiceInput {
           return;
         }
         latestRef.current = '';
+        ownsRef.current = true;
         setTranscript('');
         setHeard('');
         setMissed(false);
@@ -100,6 +107,7 @@ export function useVoiceInput(onResult: (text: string) => void): VoiceInput {
   }, []);
 
   useSpeechRecognitionEvent('result', (e) => {
+    if (!ownsRef.current) return;
     const text = e.results?.[0]?.transcript ?? '';
     if (!text) return;
     latestRef.current = text;
@@ -107,6 +115,8 @@ export function useVoiceInput(onResult: (text: string) => void): VoiceInput {
   });
 
   useSpeechRecognitionEvent('end', () => {
+    if (!ownsRef.current) return;
+    ownsRef.current = false;
     const text = latestRef.current.trim();
     if (!aliveRef.current) return;
     setStatus('idle');
@@ -119,6 +129,7 @@ export function useVoiceInput(onResult: (text: string) => void): VoiceInput {
   });
 
   useSpeechRecognitionEvent('error', (e) => {
+    if (!ownsRef.current) return;
     if (!aliveRef.current) return;
     setStatus('error');
     if (e.error !== 'aborted') setMissed(true);
