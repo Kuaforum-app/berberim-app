@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#F5F8FA",
+    "backgroundColor": "#F5EDE6",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.hadibakima.isletme",
@@ -27,7 +27,7 @@
       "package": "app.hadibakima.isletme",
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#0B0815",
+        "backgroundColor": "#8B4A35",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -58,8 +58,8 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
           "resizeMode": "contain",
-          "backgroundColor": "#F5F8FA",
-          "dark": { "image": "./assets/splash-icon-dark.png", "backgroundColor": "#0B1A2E" }
+          "backgroundColor": "#F5EDE6",
+          "dark": { "image": "./assets/splash-icon-dark.png", "backgroundColor": "#1D1511" }
         }
       ],
       [
