@@ -61,7 +61,7 @@ export function QrScreen() {
           )}
           {qrState === 'loading' ? <ActivityIndicator style={{ position: 'absolute', alignSelf: 'center', top: '45%' }} color={colors.brand2} /> : null}
         </View>
-        <Text style={s.domainBadge}>hadibakima.com/b/{name.toLowerCase().replace(/\s+/g, '-')}</Text>
+        <Text style={s.domainBadge}>{url.replace(/^https?:\/\//, '')}</Text>
         <View style={s.posterActions}>
           <Button
             label="Afiş İndir"

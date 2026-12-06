@@ -218,7 +218,8 @@ export function TodayScreen() {
     const t = new Date(x.startTime);
     return t.getHours() * 60 + t.getMinutes();
   };
-  const freeGaps: GapItem[] = closedToday ? [] : gaps.gaps.map((g) => ({ start: g.start, end: g.end }));
+  // Boşluklar tek personelin takviminden gelir; 'Herkes' görünümünde (çok personel) yanıltır, gösterilmez
+  const freeGaps: GapItem[] = closedToday || (staffFilter === null && (data.staffSummaries?.length ?? 0) > 1) ? [] : gaps.gaps.map((g) => ({ start: g.start, end: g.end }));
   const gapsBetween = (from: number, to: number) => freeGaps.filter((g) => toMin(g.start) >= from && toMin(g.start) < to);
   const nowMin = new Date(now).getHours() * 60 + new Date(now).getMinutes();
   const multiStaff = (data.staffSummaries?.length ?? 0) > 1;

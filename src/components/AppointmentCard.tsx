@@ -79,6 +79,7 @@ export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, 
               <Text style={typography.caption} numberOfLines={1} maxFontSizeMultiplier={MAX_FONT}>
                 {showDay ? `${relativeDay(item.startTime.slice(0, 10))} · ` : ''}
                 {timeText}
+                {' · '}
                 {item.services.map((x) => x.name).join(', ') || 'Hizmet seçilmedi'}
                 {showStaff && item.staffAssigned !== false ? ` · ${item.staffName}` : ''}
                 {item.totalPrice > 0 ? ` · ${money(item.totalPrice)}` : ''}
