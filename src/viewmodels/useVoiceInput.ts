@@ -10,6 +10,18 @@ import { notify } from '../core/dialog';
  */
 export type VoiceInputStatus = 'idle' | 'listening' | 'error';
 
+/**
+ * Cihazda konuşma tanıma servisi var mı? Ekranlar mikrofon düğmesini buna göre gösterir;
+ * servis çağrısı ekranda değil burada yapılır (tanıma yoksa düğme hiç görünmez).
+ */
+export function isVoiceAvailable(): boolean {
+  try {
+    return ExpoSpeechRecognitionModule.isRecognitionAvailable();
+  } catch {
+    return false;
+  }
+}
+
 export interface VoiceInput {
   /** Cihazda konuşma tanıma var mı (yoksa düğme gizlenir). */
   available: boolean;
@@ -31,13 +43,7 @@ export function useVoiceInput(onResult: (text: string) => void): VoiceInput {
   const [heard, setHeard] = useState('');
   /** Son dinlemede hiçbir şey anlaşılmadıysa true; yeni dinlemede sıfırlanır. */
   const [missed, setMissed] = useState(false);
-  const [available] = useState(() => {
-    try {
-      return ExpoSpeechRecognitionModule.isRecognitionAvailable();
-    } catch {
-      return false;
-    }
-  });
+  const [available] = useState(isVoiceAvailable);
 
   const resultRef = useRef(onResult);
   useEffect(() => {

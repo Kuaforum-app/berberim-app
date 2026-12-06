@@ -6,6 +6,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, Chip, DurationStepper, Field, Screen, SectionTitle } from '../../components/ui';
 import { DayChip } from '../../components/DayChip';
 import { PhoneField } from '../../components/PhoneField';
+import { VoiceExamples } from '../../components/VoiceExamples';
 import { hm, money, phoneText, relativeDay } from '../../core/format';
 import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
@@ -24,16 +25,24 @@ export function ManualAppointmentScreen() {
   const voice = useVoiceInput(vm.applyVoice);
   const [showHelp, setShowHelp] = useState(false);
 
-  // "Sesle randevu ekle" kısayolundan gelindiyse dinlemeyi bir kez kendiliğinden başlat.
-  const autoVoiceRef = useRef(false);
-  const autoVoice = route.params?.voice === true;
-  const voiceAvailable = voice.available;
-  const voiceStart = voice.start;
+  // Bugün ekranından duyulan cümle geldiyse form onunla DOLU açılır: hizmet/personel listesi
+  // yüklendikten sonra BİR KEZ uygulanır. Kayıt yok; kullanıcı "Randevuyu ekle"ye basar.
+  const voiceText = typeof route.params?.voiceText === 'string' ? route.params.voiceText : '';
+  /** Ekran açılırken duyulan cümle "Duyduğum: ..." satırında kalsın. */
+  const [initialHeard] = useState(voiceText);
+  /** "Duyduğum" satırı: önce bu ekranda dinlenen, yoksa Bugün'den gelen cümle. */
+  const heard = voice.heard || initialHeard;
+  const applyVoiceRef = useRef(vm.applyVoice);
+  const voiceAppliedRef = useRef(false);
+  const servicesReady = vm.services.length > 0 && !vm.servicesLoading;
   useEffect(() => {
-    if (!autoVoice || !voiceAvailable || autoVoiceRef.current) return;
-    autoVoiceRef.current = true;
-    voiceStart();
-  }, [autoVoice, voiceAvailable, voiceStart]);
+    applyVoiceRef.current = vm.applyVoice;
+  }, [vm.applyVoice]);
+  useEffect(() => {
+    if (!voiceText || voiceAppliedRef.current || !servicesReady) return;
+    voiceAppliedRef.current = true;
+    applyVoiceRef.current(voiceText);
+  }, [voiceText, servicesReady]);
 
   return (
     <Screen footer={<Button label="Randevuyu ekle" icon="checkmark-outline" onPress={vm.submit} loading={vm.busy} disabled={!vm.canSubmit} />}>
@@ -69,12 +78,12 @@ export function ManualAppointmentScreen() {
               {voice.transcript}
             </Text>
           ) : null}
-          {!voice.listening && voice.heard ? (
+          {!voice.listening && heard ? (
             <Text style={typography.caption} numberOfLines={2}>
-              Duyduğum: “{voice.heard}”
+              Duyduğum: “{heard}”
             </Text>
           ) : null}
-          {!voice.listening && !voice.heard && voice.missed ? (
+          {!voice.listening && !heard && voice.missed ? (
             <Text style={[typography.caption, { color: colors.danger }]}>Anlaşılamadı, tekrar dene.</Text>
           ) : null}
           {!voice.listening ? (
@@ -89,17 +98,7 @@ export function ManualAppointmentScreen() {
                 <Text style={[typography.caption, s.helpToggleLabel]}>Neler söyleyebilirim?</Text>
                 <Ionicons name={showHelp ? 'chevron-up' : 'chevron-down'} size={16} color={colors.brand2} />
               </Pressable>
-              {showHelp ? (
-                <View style={s.helpBox}>
-                  <Text style={typography.caption}>• Yarın saat 3’te Ahmet Yılmaz, saç sakal</Text>
-                  <Text style={typography.caption}>• Cuma 10 buçukta Mehmet’e Zeynep Kaya, boya</Text>
-                  <Text style={typography.caption}>• Bugün akşam 7’de Can Öztürk sakal, 0532 123 45 67</Text>
-                  <Text style={typography.caption}>• 15 Aralık sabah 9’da cilt bakımı</Text>
-                  <Text style={[typography.caption, s.helpHint]}>
-                    Gün, saat, hizmet, müşteri adı ve telefon söyleyebilirsin. Personel için adın sonuna -e ekle (Mehmet’e).
-                  </Text>
-                </View>
-              ) : null}
+              {showHelp ? <VoiceExamples /> : null}
             </>
           ) : null}
         </View>
@@ -265,15 +264,6 @@ const useStyles = makeStyles((colors) => ({
     minHeight: 44,
   },
   helpToggleLabel: { color: colors.brand2, fontWeight: '600' },
-  helpBox: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: 12,
-    gap: 6,
-  },
-  helpHint: { color: colors.muted },
   italic: { fontStyle: 'italic' },
   section: { gap: spacing.sm },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

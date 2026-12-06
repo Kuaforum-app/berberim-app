@@ -8,6 +8,7 @@ import { AppointmentActionSheets } from '../../components/AppointmentActionSheet
 import { ApprovalSheets } from '../../components/ApprovalSheets';
 import { MenuButton } from '../../components/MenuDrawer';
 import { SetupCard } from '../../components/SetupCard';
+import { VoiceSheet } from '../../components/VoiceSheet';
 import { Avatar, Button, Empty, ErrorView, Loading, Screen, Sheet, Note, Pill } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
@@ -23,6 +24,7 @@ import { useEarlyClose } from '../../viewmodels/useEarlyClose';
 import { useMyGaps } from '../../viewmodels/useMyGaps';
 import { useProfileHint } from '../../viewmodels/useProfileHint';
 import { useToday } from '../../viewmodels/useToday';
+import { isVoiceAvailable } from '../../viewmodels/useVoiceInput';
 import { NextStrip } from './NextStrip';
 
 /** Dakikada bir yenilenen "şu an" (akıştaki saat çizgisi ve "x dk sonra" için). */
@@ -156,9 +158,14 @@ export function TodayScreen() {
   const hint = useProfileHint();
   const [blockOpen, setBlockOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
   const link = useBusinessLink();
   const now = useNow();
   const gaps = useMyGaps(now);
+
+  // Sesle randevu: cihazda tanıma servisi yoksa mikrofon düğmesi hiç görünmez. Servis çağrısı
+  // ekranda değil; kullanılabilirlik viewmodel'den bir kez sorulur.
+  const [voiceAvailable] = useState(isVoiceAvailable);
 
   const hintReload = hint.silentReload;
   const gapsReload = gaps.silentReload;
@@ -366,16 +373,24 @@ export function TodayScreen() {
         <View style={{ height: 72 }} />
       </Screen>
 
-      {/* 8) Sesle randevu: FAB'ın hemen üstünde küçük mikrofon */}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Sesle randevu ekle"
-        accessibilityHint="Elle randevu ekle ekranını açar ve dinlemeyi başlatır"
-        onPress={() => nav.navigate('ManualAppointment', { voice: true })}
-        style={({ pressed }) => [s.micFab, pressed && { opacity: 0.85 }]}
-      >
-        <Ionicons name="mic" size={24} color={colors.brand2} />
-      </Pressable>
+      {/* 8) Sesle randevu: mikrofon bir pencere açar; dinleme pencerenin içinde başlar */}
+      {voiceAvailable ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Sesle randevu ekle"
+          accessibilityHint="Mikrofona dokun; açılan pencerede örnekleri görüp randevuyu söyle"
+          onPress={() => setVoiceOpen(true)}
+          style={({ pressed }) => [s.micFab, pressed && { opacity: 0.85 }]}
+        >
+          <Ionicons name="mic" size={24} color={colors.brand2} />
+        </Pressable>
+      ) : null}
+
+      <VoiceSheet
+        visible={voiceOpen}
+        onClose={() => setVoiceOpen(false)}
+        onResult={(text) => nav.navigate('ManualAppointment', { voiceText: text })}
+      />
 
       {/* 9) FAB */}
       <Pressable
