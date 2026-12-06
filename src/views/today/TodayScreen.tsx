@@ -160,6 +160,7 @@ export function TodayScreen() {
   const [blockOpen, setBlockOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [voiceOpen, setVoiceOpen] = useState(false);
+  const [flowAll, setFlowAll] = useState(false); // akış: varsayılan şimdinin çevresi (1 önce, 2 sonra)
   const link = useBusinessLink();
   const now = useNow();
   const gaps = useMyGaps(now, staffFilter ?? undefined);
@@ -193,6 +194,9 @@ export function TodayScreen() {
     [appointments],
   );
   const nowIndex = useMemo(() => items.findIndex((a) => new Date(a.startTime).getTime() > now), [items, now]);
+  // Akış penceresi: bir önceki (ya da süren) + sıradaki 2; "Tümünü gör" ile hepsi
+  const flowEnd = flowAll ? items.length : Math.min(items.length, Math.max(0, (nowIndex === -1 ? items.length : nowIndex) - 1) + 3);
+  const flowStart = flowAll ? 0 : Math.max(0, flowEnd - 3);
 
   if (loading && !data) return <Loading />;
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
@@ -381,7 +385,7 @@ export function TodayScreen() {
             </>
           ) : (
             <View style={s.flowCard}>
-              {items.map((a, i) => (
+              {items.map((a, i) => i < flowStart || i >= flowEnd ? null : (
                 <React.Fragment key={a.id}>
                   {/* Şimdi çizgisi bu aralıktaki boşluklarla saat sırasına göre yerleşir */}
                   {gapsBetween(i === 0 ? 0 : apptMin(items[i - 1]), apptMin(a))
@@ -407,9 +411,22 @@ export function TodayScreen() {
                 </React.Fragment>
               ))}
               {nowIndex === -1 ? <NowLine now={now} /> : null}
-              {gapsBetween(items.length ? apptMin(items[items.length - 1]) : 0, 24 * 60).map((g) => (
-                <GapRow key={`g${g.start}`} gap={g} onPress={() => addAt(g.start)} />
-              ))}
+              {flowEnd === items.length
+                ? gapsBetween(items.length ? apptMin(items[items.length - 1]) : 0, 24 * 60).map((g) => (
+                    <GapRow key={`g${g.start}`} gap={g} onPress={() => addAt(g.start)} />
+                  ))
+                : null}
+              {items.length > 3 ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setFlowAll((v) => !v)}
+                  style={({ pressed }) => [{ paddingVertical: spacing.md, alignItems: 'center' }, pressed && { opacity: 0.6 }]}
+                >
+                  <Text style={[typography.link, { color: colors.brand2 }]}>
+                    {flowAll ? 'Şimdinin çevresini göster' : `Tümünü gör (${items.length})`}
+                  </Text>
+                </Pressable>
+              ) : null}
             </View>
           )}
         </View>
