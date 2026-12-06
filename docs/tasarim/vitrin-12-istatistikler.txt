@@ -1,0 +1,112 @@
+/* Tasarim vitrini (Gemini, 6 Ara 2026) - tema degiskenleri */
+.phone-shell {
+      --p-bg: #F5EDE6;
+      --p-card: #FFFFFF;
+      --p-card-soft: #EFE4DA;
+      --p-border: #E6D8CC;
+      --p-ink: #231A15;
+      --p-muted: #76675D;
+      --p-brand: #95543E;
+      --p-brand-soft: #F3E3DC;
+      --p-brand-ink: #FFFFFF;
+      --p-olive: #4F6832;
+      --p-olive-soft: #E9F0E1;
+      --p-amber: #A66B20;
+      --p-amber-soft: #FBF1DF;
+      --p-danger: #B33B2E;
+      --p-danger-soft: #FCEAE8;
+      --p-tab-bg: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .phone-shell.phone-dark {
+      --p-bg: #16110E;
+      --p-card: #221B17;
+      --p-card-soft: #2C231E;
+      --p-border: #352A24;
+      --p-ink: #F5EDE6;
+      --p-muted: #A99A90;
+      --p-brand: #C47A5E;
+      --p-brand-soft: #33221B;
+      --p-brand-ink: #16110E;
+      --p-olive: #8FB463;
+      --p-olive-soft: #222B1B;
+      --p-amber: #E2A957;
+      --p-amber-soft: #2E2417;
+      --p-danger: #E07065;
+      --p-danger-soft: #331D1B;
+      --p-tab-bg: #1D1713;
+    }
+
+    
+/* Ekran */
+      {
+        id: 'istatistikler',
+        short: '12 İstatistikler',
+        tag: 'İşletme Zekâsı',
+        title: 'İstatistikler — 2×2 Ferah KPI Kartları & Yoğun Gün Grafiği',
+        summary: 'Sıkışan 4’lü satır 2×2 KPI kartlarına dönüştürüldü, aylar en yeniden eskiye sıralandı ve en alta görsel Cumartesi vurgulu sütun grafiği eklendi.',
+        changes: [
+          '48.500 ₺’nin çizgiye sıkışmasını bitiren 2×2 KPI kart ızgarası (Tamamlanan, Toplam Ciro, Gelmeyen %8, İptal/Red).',
+          'Aylar en güncel aydan geriye (Aralık → Kasım → Ekim) sıralandı; tepede 0 ₺ görme sorunu kalktı.',
+          'Yoğun Günler bölümüne Pzt–Paz sütun grafiği (en yoğun gün Cumartesi terakota vurgulu) eklendi.'
+        ],
+        render: () => `
+          <div class="flex flex-col h-full">
+            ${statusBar(false)}
+            ${backHeader('İstatistikler')}
+            <div class="phone-scroll px-4 py-3.5 space-y-3.5 pb-6">
+              <!-- Period Segmented -->
+              <div class="grid grid-cols-3 p-1 rounded-full border text-[11px] font-bold" style="background:var(--p-card-soft); border-color:var(--p-border);">
+                <div class="text-center py-1.5" style="color:var(--p-muted);">Son 3 Ay</div>
+                <div class="text-center py-1.5 rounded-full shadow-sm" style="background:var(--p-card);">Son 6 Ay</div>
+                <div class="text-center py-1.5" style="color:var(--p-muted);">Bu Yıl</div>
+              </div>
+
+              <!-- 2x2 KPI Grid -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="p-3 rounded-[16px] border" style="background:var(--p-card); border-color:var(--p-border);">
+                  <div class="text-[11px]" style="color:var(--p-muted);">Toplam Ciro</div>
+                  <div class="text-lg font-extrabold tabular-nums mt-0.5" style="color:var(--p-olive);">48.500 ₺</div>
+                </div>
+                <div class="p-3 rounded-[16px] border" style="background:var(--p-card); border-color:var(--p-border);">
+                  <div class="text-[11px]" style="color:var(--p-muted);">Tamamlanan</div>
+                  <div class="text-lg font-extrabold tabular-nums mt-0.5">116</div>
+                </div>
+                <div class="p-3 rounded-[16px] border" style="background:var(--p-card); border-color:var(--p-border);">
+                  <div class="text-[11px]" style="color:var(--p-muted);">Gelmeyen</div>
+                  <div class="text-lg font-extrabold tabular-nums mt-0.5">10 <span class="text-xs font-semibold" style="color:var(--p-amber);">(%8)</span></div>
+                </div>
+                <div class="p-3 rounded-[16px] border" style="background:var(--p-card); border-color:var(--p-border);">
+                  <div class="text-[11px]" style="color:var(--p-muted);">İptal / Red</div>
+                  <div class="text-lg font-extrabold tabular-nums mt-0.5">8</div>
+                </div>
+              </div>
+
+              <!-- Months (Newest First) -->
+              <div class="p-3.5 rounded-[18px] border space-y-2.5" style="background:var(--p-card); border-color:var(--p-border);">
+                <div class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--p-muted);">Aylara Göre</div>
+                ${[['Kasım 2026','26.350 ₺','59 randevu',100],['Ekim 2026','8.000 ₺','20 randevu',32],['Aralık 2026','7.850 ₺','21 randevu (devam)',30],['Eylül 2026','6.300 ₺','16 randevu',24]].map(([m,p,sub,w]) => `
+                  <div>
+                    <div class="flex justify-between text-xs"><span class="font-bold">${m}</span><span class="font-bold tabular-nums">${p}</span></div>
+                    <div class="h-1.5 rounded-full my-1 overflow-hidden" style="background:var(--p-card-soft);"><div class="h-full rounded-full" style="width:${w}%; background:var(--p-brand);"></div></div>
+                    <div class="text-[10px]" style="color:var(--p-muted);">${sub}</div>
+                  </div>`).join('')}
+              </div>
+
+              <!-- Busiest Days Mini Bar Chart -->
+              <div class="p-3.5 rounded-[18px] border" style="background:var(--p-card); border-color:var(--p-border);">
+                <div class="flex justify-between items-center mb-3">
+                  <span class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--p-muted);">Yoğun Günler</span>
+                  <span class="text-xs font-bold" style="color:var(--p-brand);">En yoğun: Cumartesi</span>
+                </div>
+                <div class="grid grid-cols-7 gap-1.5 items-end h-20 pt-2">
+                  ${[['Pt',8,20],['Sa',16,38],['Ça',15,35],['Pe',25,60],['Cu',15,35],['Ct',42,100],['Pz',5,14]].map(([d,v,h]) => `
+                    <div class="flex flex-col items-center gap-1 h-full justify-end">
+                      <span class="text-[10px] font-bold tabular-nums" style="color:${d==='Ct' ? 'var(--p-brand)' : 'var(--p-muted)'};">${v}</span>
+                      <div class="w-full rounded-t-md" style="height:${h}%; background:${d==='Ct' ? 'var(--p-brand)' : 'var(--p-card-soft)'};"></div>
+                      <span class="text-[10px] font-semibold" style="color:var(--p-muted);">${d}</span>
+                    </div>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>`

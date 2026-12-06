@@ -27,17 +27,22 @@ export function QrScreen() {
   if (loading) return <Loading />;
   if (error || !url) return <ErrorView message={error ?? 'Bağlantı alınamadı.'} onRetry={reload} />;
 
+  const qrImageUrl = `${API_BASE_URL}/api/panel/qr?size=720&u=${encodeURIComponent(url)}`;
+
   return (
     <Screen>
       {session && !session.businessPublished ? (
-        <View style={[s.tip, { backgroundColor: colors.dangerSoft }]}>
+        <View style={[s.notice, { backgroundColor: colors.dangerSoft }]}>
           <Ionicons name="eye-off-outline" size={18} color={colors.danger} />
           <Text style={{ flex: 1, color: colors.danger }}>Sayfan şu an müşterilere kapalı. Açılması için destekle iletişime geç.</Text>
         </View>
       ) : null}
-      <View style={s.qrCard}>
+
+      {/* Poster Frame QR Card */}
+      <View style={s.posterCard}>
+        <View style={s.badge}>Randevu İçin Okutun</View>
         <Text style={s.businessName}>{name}</Text>
-        <View style={s.qr}>
+        <View style={s.qrFrame}>
           {qrState === 'error' ? (
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm }}>
               <Text style={[typography.caption, { textAlign: 'center' }]}>QR kod yüklenemedi.</Text>
@@ -46,7 +51,7 @@ export function QrScreen() {
           ) : (
             <Image
               key={qrTry}
-              source={{ uri: `${API_BASE_URL}/api/panel/qr?size=720&u=${encodeURIComponent(url)}`, headers: authHeader() }}
+              source={{ uri: qrImageUrl, headers: authHeader() }}
               style={{ width: '100%', height: '100%' }}
               resizeMode="contain"
               accessibilityLabel="İşletmenin randevu QR kodu"
@@ -56,85 +61,153 @@ export function QrScreen() {
           )}
           {qrState === 'loading' ? <ActivityIndicator style={{ position: 'absolute', alignSelf: 'center', top: '45%' }} color={colors.brand2} /> : null}
         </View>
-        <Text style={[typography.caption, { textAlign: 'center' }]}>Müşteri bu kodu okutunca profilini görür ve randevu isteği gönderir.</Text>
-      </View>
-      <View style={s.sectionWrapper}>
-        <SectionTitle title="Randevu linkin" />
-        <Text selectable style={[typography.subtitle, { color: colors.brand2 }]}>
-          {url}
-        </Text>
-        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+        <Text style={s.domainBadge}>hadibakima.com/b/{name.toLowerCase().replace(/\s+/g, '-')}</Text>
+        <View style={s.posterActions}>
           <Button
-            label="Kopyala"
-            icon="copy-outline"
+            label="Afiş İndir"
+            icon="download-outline"
             variant="secondary"
             small
             style={{ flex: 1 }}
             onPress={async () => {
-              await Clipboard.setStringAsync(url);
               markShared();
-              notify('Kopyalandı', 'Linki Instagram biyografine ya da WhatsApp\'a yapıştırabilirsin.');
+              try {
+                await Share.share({ message: `Randevu afişi: ${qrImageUrl}`, url: qrImageUrl });
+              } catch {
+                notify('Paylaşılamadı', 'Afiş paylaşılırken bir sorun oluştu.');
+              }
             }}
           />
-          <Button label="Paylaş" icon="share-outline" small style={{ flex: 1 }} onPress={() => {
+          <Button
+            label="Paylaş"
+            icon="share-outline"
+            small
+            style={{ flex: 1 }}
+            onPress={() => {
               markShared();
               void Share.share({ message: `${name} için online randevu isteği: ${url}` });
-            }} />
+            }}
+          />
         </View>
       </View>
-      <WhatsappWelcome name={name} url={url} />
+
+      {/* WhatsApp Greeting Card with Inline Copy */}
+      <View style={s.whatsappCard}>
+        <View style={s.whatsappHeader}>
+          <Text style={s.eyebrow}>WhatsApp Karşılama</Text>
+          <Text style={s.copyBadge} accessibilityRole="button" accessibilityLabel="Karşılama mesajını kopyala" onPress={() => void copyWelcome()}>Kopyala</Text>
+        </View>
+        <View style={s.messageBox}>
+          <Text selectable style={typography.body}>{welcomeText()}</Text>
+        </View>
+      </View>
+
       <View style={s.tip}>
         <Ionicons name="bulb-outline" size={18} color={colors.warning} />
         <Text style={{ flex: 1, color: colors.warning }}>QR kodu ekranından görüntüleyip işletmeye asmak için çıktı alabilir ya da ekran görüntüsü alıp matbaaya gönderebilirsin.</Text>
       </View>
     </Screen>
   );
-}
 
-/**
- * WhatsApp Business karşılama mesajı: işletmeye yazan herkese randevu linki otomatik gider.
- * Bot ya da API yok; sahip metni kopyalayıp WhatsApp Business'a kendisi yapıştırır.
- */
-function WhatsappWelcome({ name, url }: { name: string; url: string }) {
-  const { colors, typography } = useTheme();
-  const s = useStyles();
-  // İşletme adı ekle çekimlenmez ("jador'na" olmasın): ayrı başlık satırı. Link kendi satırında, bölünmesin.
-  const welcome = `${name} 👋\nMerhaba, hoş geldiniz! Randevunuzu buradan saniyeler içinde alabilirsiniz:\n${url}`;
-  const quick = `Randevu için buraya dokunun, uygun saati seçin: ${url}`;
-  const copy = async (text: string, what: string) => {
-    await Clipboard.setStringAsync(text);
-    notify('Kopyalandı', `${what} WhatsApp Business'a yapıştırmaya hazır.`);
-  };
-  const steps = [
-    'WhatsApp Business\'ı aç → Araçlar (Ayarlar → İşletme araçları).',
-    'Karşılama mesajı → aç → mesajı sil, kopyaladığın metni yapıştır → Kaydet.',
-    'İstersen Hızlı yanıtlar → yeni → kısayol "/randevu" → ikinci metni yapıştır.',
-  ];
-  return (
-    <View style={s.sectionWrapper}>
-      <SectionTitle title="WhatsApp karşılama mesajı" />
-      <Text style={typography.caption}>
-        Sana WhatsApp'tan yazan her müşteriye randevu linkin otomatik gitsin. Yalnız WhatsApp Business'ta var; normal WhatsApp'ta bu ayar yok.
-      </Text>
-      <View style={{ backgroundColor: colors.soft, borderRadius: radius.md, padding: spacing.md }}>
-        <Text selectable style={typography.body}>{welcome}</Text>
-      </View>
-      <Button label="Karşılama mesajını kopyala" icon="copy-outline" small onPress={() => void copy(welcome, 'Karşılama mesajı')} />
-      {steps.map((t, i) => (
-        <View key={i} style={{ flexDirection: 'row', gap: spacing.sm }}>
-          <Text style={[typography.eyebrow, { color: colors.brand2, width: 18 }]}>{i + 1}.</Text>
-          <Text style={[typography.caption, { flex: 1 }]}>{t}</Text>
-        </View>
-      ))}
-      <Button label="/randevu hızlı yanıtını kopyala" icon="flash-outline" variant="secondary" small onPress={() => void copy(quick, 'Hızlı yanıt')} />
-    </View>
-  );
+  function welcomeText() {
+    return `${name} 👋\nMerhaba, hoş geldiniz! Randevunuzu buradan saniyeler içinde alabilirsiniz:\n${url}`;
+  }
+
+  async function copyWelcome() {
+    await Clipboard.setStringAsync(welcomeText());
+    markShared();
+    notify('Kopyalandı', 'Karşılama mesajı WhatsApp Business\'a yapıştırmaya hazır.');
+  }
 }
 
 const useStyles = makeStyles((colors, { typography }) => ({
-  qrCard: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
-  qr: { width: 240, height: 240, borderWidth: 1, borderColor: colors.border, borderRadius: radius.lg, padding: spacing.sm, overflow: 'hidden' },
-  businessName: { ...typography.title, letterSpacing: -0.2 },
-  sectionWrapper: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.md, gap: spacing.sm },
-  tip: { flexDirection: 'row', gap: spacing.xs, backgroundColor: colors.warningSoft, padding: spacing.md, borderRadius: radius.md },
+  notice: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md },
+  posterCard: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.xl,
+    padding: spacing.lg,
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  badge: {
+    backgroundColor: colors.brand2 + '15', // brand-soft equivalent
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  businessName: {
+    ...typography.display,
+    fontSize: 22,
+    textAlign: 'center',
+    letterSpacing: -0.2,
+  },
+  qrFrame: {
+    width: 220,
+    height: 220,
+    borderWidth: 2,
+    borderColor: colors.brand2,
+    borderRadius: radius.xl,
+    padding: spacing.md,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  domainBadge: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.brand2,
+  },
+  posterActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    width: '100%',
+    marginTop: spacing.xs,
+  },
+  whatsappCard: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.xl,
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  whatsappHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  eyebrow: {
+    ...typography.eyebrow,
+    color: colors.muted,
+  },
+  copyBadge: {
+    ...typography.eyebrow,
+    fontSize: 12,
+    backgroundColor: colors.brand2 + '15',
+    color: colors.brand2,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.pill,
+  },
+  messageBox: {
+    backgroundColor: colors.soft,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+  },
+  sectionWrapper: {
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: spacing.lg,
+    gap: spacing.md,
+  },
+  tip: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    backgroundColor: colors.warningSoft,
+    padding: spacing.md,
+    borderRadius: radius.md,
+  },
 }));

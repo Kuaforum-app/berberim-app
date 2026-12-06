@@ -1,0 +1,84 @@
+/* Tasarim vitrini (Gemini, 6 Ara 2026) - tema degiskenleri */
+.phone-shell {
+      --p-bg: #F5EDE6;
+      --p-card: #FFFFFF;
+      --p-card-soft: #EFE4DA;
+      --p-border: #E6D8CC;
+      --p-ink: #231A15;
+      --p-muted: #76675D;
+      --p-brand: #95543E;
+      --p-brand-soft: #F3E3DC;
+      --p-brand-ink: #FFFFFF;
+      --p-olive: #4F6832;
+      --p-olive-soft: #E9F0E1;
+      --p-amber: #A66B20;
+      --p-amber-soft: #FBF1DF;
+      --p-danger: #B33B2E;
+      --p-danger-soft: #FCEAE8;
+      --p-tab-bg: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .phone-shell.phone-dark {
+      --p-bg: #16110E;
+      --p-card: #221B17;
+      --p-card-soft: #2C231E;
+      --p-border: #352A24;
+      --p-ink: #F5EDE6;
+      --p-muted: #A99A90;
+      --p-brand: #C47A5E;
+      --p-brand-soft: #33221B;
+      --p-brand-ink: #16110E;
+      --p-olive: #8FB463;
+      --p-olive-soft: #222B1B;
+      --p-amber: #E2A957;
+      --p-amber-soft: #2E2417;
+      --p-danger: #E07065;
+      --p-danger-soft: #331D1B;
+      --p-tab-bg: #1D1713;
+    }
+
+    
+/* Ekran */
+      {
+        id: 'hizmetler',
+        short: '08 Hizmetler',
+        tag: 'Fiyat & Paketler',
+        title: 'Hizmetler — Beyaz Kart Kapsayıcı + Akıllı Paket Önerisi',
+        summary: 'Krem zeminde yüzen satırlar yerine diğer ekranlarla aynı beyaz kart diline geçildi; harika olan kesikli paket öneri kartları korundu.',
+        changes: [
+          'Tek İşlemler listesi beyaz yuvarlak kart içine alındı; her satırda süre küçük yumuşak rozet olarak ayrıldı.',
+          'Akıllı paket öneri kartları (“Saç + Sakal → Pakete çevir”) sıcak terakota kesikli çerçeveyle korundu.'
+        ],
+        render: () => `
+          <div class="flex flex-col h-full">
+            ${statusBar(false)}
+            ${backHeader('Hizmetler', '<span class="text-xs font-bold" style="color:var(--p-brand);">+ Paket</span>')}
+            <div class="phone-scroll px-4 py-3.5 space-y-3.5 pb-16">
+              <div class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--p-muted);">Tek İşlemler (5)</div>
+              <div class="rounded-[18px] border divide-y overflow-hidden" style="background:var(--p-card); border-color:var(--p-border);">
+                ${[['Saç Kesimi','~30 dk','300 ₺'],['Sakal Tıraşı','~15 dk','150 ₺'],['Saç + Sakal','~45 dk','400 ₺'],['Saç Boyama','~1 sa','800 ₺'],['Cilt Bakımı','~30 dk','350 ₺']].map(([n,d,p]) => `
+                  <div class="px-3.5 py-2.5 flex items-center justify-between" style="border-color:var(--p-border);">
+                    <div>
+                      <div class="text-xs font-bold">${n}</div>
+                      <span class="inline-block text-[11px] mt-0.5 px-2 py-0.2 rounded-full" style="background:var(--p-card-soft); color:var(--p-muted);">${d}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold tabular-nums">${p}</span>
+                      <span class="text-xs" style="color:var(--p-muted);">›</span>
+                    </div>
+                  </div>`).join('')}
+              </div>
+
+              <div class="text-[11px] font-bold uppercase tracking-wider pt-1" style="color:var(--p-muted);">Önerilen Paketler</div>
+              <div class="p-3.5 rounded-[18px] border border-dashed flex items-center justify-between gap-2" style="background:var(--p-brand-soft); border-color:var(--p-brand);">
+                <div>
+                  <div class="text-xs font-bold">✨ Saç + Sakal Paketi</div>
+                  <div class="text-[11px] mt-0.5" style="color:var(--p-muted);">Ayrı ayrı 450 ₺ · tek pakette sun</div>
+                </div>
+                <span class="text-xs font-bold px-3 py-1 rounded-full shrink-0" style="background:var(--p-card); color:var(--p-brand);">Çevir</span>
+              </div>
+            </div>
+            <div class="p-3.5 border-t shrink-0" style="background:var(--p-bg); border-color:var(--p-border);">
+              <button class="w-full py-3 rounded-full text-xs font-bold" style="background:var(--p-brand); color:var(--p-brand-ink);">+ Tek işlem ekle</button>
+            </div>
+          </div>`

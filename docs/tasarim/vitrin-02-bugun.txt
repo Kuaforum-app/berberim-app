@@ -1,0 +1,186 @@
+/* Tasarim vitrini (Gemini, 6 Ara 2026) - tema degiskenleri */
+.phone-shell {
+      --p-bg: #F5EDE6;
+      --p-card: #FFFFFF;
+      --p-card-soft: #EFE4DA;
+      --p-border: #E6D8CC;
+      --p-ink: #231A15;
+      --p-muted: #76675D;
+      --p-brand: #95543E;
+      --p-brand-soft: #F3E3DC;
+      --p-brand-ink: #FFFFFF;
+      --p-olive: #4F6832;
+      --p-olive-soft: #E9F0E1;
+      --p-amber: #A66B20;
+      --p-amber-soft: #FBF1DF;
+      --p-danger: #B33B2E;
+      --p-danger-soft: #FCEAE8;
+      --p-tab-bg: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .phone-shell.phone-dark {
+      --p-bg: #16110E;
+      --p-card: #221B17;
+      --p-card-soft: #2C231E;
+      --p-border: #352A24;
+      --p-ink: #F5EDE6;
+      --p-muted: #A99A90;
+      --p-brand: #C47A5E;
+      --p-brand-soft: #33221B;
+      --p-brand-ink: #16110E;
+      --p-olive: #8FB463;
+      --p-olive-soft: #222B1B;
+      --p-amber: #E2A957;
+      --p-amber-soft: #2E2417;
+      --p-danger: #E07065;
+      --p-danger-soft: #331D1B;
+      --p-tab-bg: #1D1713;
+    }
+
+    
+/* Ekran */
+      {
+        id: 'bugun',
+        short: '02 Bugün',
+        tag: 'Ana Komuta Merkezi',
+        title: 'Bugün Ekranı — İlerleme Çubuklu KPI & Sıradaki Müşteri',
+        summary: 'Fiyatları kapatan yüzen buton hatası giderildi; üstte sabit başlık, ilerleme çubuklu KPI kartları ve tek dokunuşla arama/WhatsApp sunan “Şu An” odak kartı eklendi.',
+        changes: [
+          'Personel filtre hapları (Herkes / Ben / Mehmet) KPI kartlarının ÜSTÜNDE sabitlendi; seçim değişince KPI kartları anlamlı şekilde güncellenir.',
+          'BUGÜN ve KAZANÇ kartlarına ince ilerleme çubukları eklendi — günün doluluğu ve hedef kazancı yarım saniyede okunur.',
+          '“ŞU AN · 13:30” odak kartı geri geldi: tek dokunuşla Ara, WhatsApp Hatırlat ve Tamamla aksiyonları var.',
+          'Mikrofon ve + butonları fiyatların üstüne binmiyor: liste üstünde/altında temiz yüzen kompakt aksiyon hapına (Sesle + Ekle) dönüştü.',
+          'Sabit krem üst bar sayesinde kaydırırken kartlar saat/pil (status bar) altına girip çakışmıyor.'
+        ],
+        render: () => {
+          const isMehmet = bugunStaff === 'mehmet';
+          const isBen = bugunStaff === 'ben';
+          const count = isMehmet ? 4 : isBen ? 5 : 9;
+          const rev = isMehmet ? '0 ₺' : '300 ₺';
+          const exp = isMehmet ? '1.900 ₺' : isBen ? '1.500 ₺' : '3.400 ₺';
+          const pct = isMehmet ? 10 : isBen ? 28 : 20;
+          return `
+          <div class="flex flex-col h-full">
+            <div class="shrink-0 border-b" style="background:var(--p-bg); border-color:var(--p-border);">
+              ${statusBar(false)}
+              <div class="px-4 pb-2.5 flex items-center justify-between">
+                <div>
+                  <h2 class="font-serif-display text-2xl font-bold leading-none">Bugün</h2>
+                  <p class="text-xs mt-1" style="color:var(--p-muted);">Cumartesi, 6 Aralık · 09:00–20:00</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  ${avatarCircle('AD', '#95543E', 34)}
+                  <button onclick="selectScreen('menu')" class="w-8 h-8 rounded-full border flex items-center justify-center" style="background:var(--p-card); border-color:var(--p-border);">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="phone-scroll px-4 pt-3 pb-20 space-y-3">
+              <!-- Staff Filter Pills ABOVE KPIs -->
+              <div class="flex items-center gap-1.5">
+                ${[['herkes','Herkes · 9'],['ben','Ben · 5'],['mehmet','Mehmet · 4']].map(([k, lbl]) => {
+                  const act = bugunStaff === k;
+                  return `<button onclick="setBugunStaff('${k}')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition" style="background:${act ? 'var(--p-brand)' : 'var(--p-card)'}; color:${act ? 'var(--p-brand-ink)' : 'var(--p-ink)'}; border-color:${act ? 'var(--p-brand)' : 'var(--p-border)'};">${lbl}</button>`;
+                }).join('')}
+              </div>
+
+              <!-- 2 KPI Cards with Progress Bars -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="p-3.5 rounded-[18px] border" style="background:var(--p-card); border-color:var(--p-border);">
+                  <div class="text-[11px] font-bold tracking-wider uppercase" style="color:var(--p-muted);">Bugün</div>
+                  <div class="text-2xl font-extrabold mt-0.5 tabular-nums">${count}</div>
+                  <div class="text-[11px] mt-0.5" style="color:var(--p-muted);">1 bitti · ${count - 1} kaldı</div>
+                  <div class="h-1.5 rounded-full mt-2.5 overflow-hidden" style="background:var(--p-card-soft);">
+                    <div class="h-full rounded-full" style="width:${pct}%; background:var(--p-brand);"></div>
+                  </div>
+                </div>
+                <div class="p-3.5 rounded-[18px] border" style="background:var(--p-card); border-color:var(--p-border);">
+                  <div class="text-[11px] font-bold tracking-wider uppercase" style="color:var(--p-muted);">Kazanç</div>
+                  <div class="text-2xl font-extrabold mt-0.5 tabular-nums" style="color:var(--p-olive);">${rev}</div>
+                  <div class="text-[11px] mt-0.5" style="color:var(--p-muted);">${exp} bekleniyor</div>
+                  <div class="h-1.5 rounded-full mt-2.5 overflow-hidden" style="background:var(--p-card-soft);">
+                    <div class="h-full rounded-full" style="width:${isMehmet ? 5 : 22}%; background:var(--p-olive);"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Spotlight Card: NOW / NEXT -->
+              <div class="p-3.5 rounded-[18px] border" style="background:var(--p-brand-soft); border-color:var(--p-brand);">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold tracking-wider uppercase" style="color:var(--p-brand);">● Şu An · 13:30</span>
+                  <span class="text-xs font-bold tabular-nums">400 ₺</span>
+                </div>
+                <div class="flex items-center justify-between mt-1.5">
+                  <div>
+                    <div class="text-sm font-bold">Kerem Demir</div>
+                    <div class="text-xs" style="color:var(--p-muted);">Saç + Sakal · 45 dk · Ahmet</div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs shadow-sm" style="background:var(--p-card); color:var(--p-ink);">📞</span>
+                    <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs shadow-sm" style="background:var(--p-olive); color:#fff;">✓</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Timeline -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[11px] font-bold tracking-wider uppercase" style="color:var(--p-muted);">Günün Akışı</span>
+                  <span class="text-xs" style="color:var(--p-muted);">${count} randevu · ${rev} alındı</span>
+                </div>
+
+                <div class="rounded-[18px] border divide-y overflow-hidden" style="background:var(--p-card); border-color:var(--p-border);">
+                  <div class="px-3.5 py-2.5 flex items-center justify-between opacity-70" style="border-color:var(--p-border);">
+                    <div class="flex items-center gap-3">
+                      <span class="text-xs font-semibold tabular-nums w-10">09:30</span>
+                      <div class="w-1 h-8 rounded-full" style="background:var(--p-olive);"></div>
+                      <div>
+                        <div class="text-xs font-bold flex items-center gap-1">Oğuz Yıldız <span style="color:var(--p-olive);">✓</span></div>
+                        <div class="text-[11px]" style="color:var(--p-muted);">Saç Kesimi · 30 dk</div>
+                      </div>
+                    </div>
+                    <span class="text-xs font-bold tabular-nums">300 ₺</span>
+                  </div>
+
+                  <div class="px-3.5 py-2.5 flex items-center justify-between" style="border-color:var(--p-border);">
+                    <div class="flex items-center gap-3">
+                      <span class="text-xs font-semibold tabular-nums w-10">14:30</span>
+                      <div class="w-1 h-8 rounded-full" style="background:var(--p-border);"></div>
+                      <div>
+                        <div class="text-xs font-bold">Emre Şahin</div>
+                        <div class="text-[11px]" style="color:var(--p-muted);">Saç Kesimi · 30 dk · Mehmet</div>
+                      </div>
+                    </div>
+                    <span class="text-xs font-bold tabular-nums">300 ₺</span>
+                  </div>
+
+                  <div class="px-3.5 py-2.5 flex items-center justify-between" style="border-color:var(--p-border);">
+                    <div class="flex items-center gap-3">
+                      <span class="text-xs font-semibold tabular-nums w-10">17:00</span>
+                      <div class="w-1 h-8 rounded-full" style="background:var(--p-border);"></div>
+                      <div>
+                        <div class="text-xs font-bold">Deniz Arslan</div>
+                        <div class="text-[11px]" style="color:var(--p-muted);">Cilt Bakımı · 30 dk · Ahmet</div>
+                      </div>
+                    </div>
+                    <span class="text-xs font-bold tabular-nums">350 ₺</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Compact Bottom Floating Action Pill (Never overlaps prices!) -->
+            <div class="absolute bottom-[68px] left-1/2 -translate-x-1/2 flex items-center gap-1.5 p-1.5 rounded-full shadow-lg border" style="background:var(--p-card); border-color:var(--p-border);">
+              <button onclick="selectScreen('sesle')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold" style="background:var(--p-brand-soft); color:var(--p-brand);">
+                🎙 Sesle
+              </button>
+              <button onclick="selectScreen('ekle')" class="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold" style="background:var(--p-brand); color:var(--p-brand-ink);">
+                + Ekle
+              </button>
+            </div>
+
+            ${tabBar('bugun')}
+          </div>`;
+        }

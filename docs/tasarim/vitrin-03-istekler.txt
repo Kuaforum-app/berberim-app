@@ -1,0 +1,99 @@
+/* Tasarim vitrini (Gemini, 6 Ara 2026) - tema degiskenleri */
+.phone-shell {
+      --p-bg: #F5EDE6;
+      --p-card: #FFFFFF;
+      --p-card-soft: #EFE4DA;
+      --p-border: #E6D8CC;
+      --p-ink: #231A15;
+      --p-muted: #76675D;
+      --p-brand: #95543E;
+      --p-brand-soft: #F3E3DC;
+      --p-brand-ink: #FFFFFF;
+      --p-olive: #4F6832;
+      --p-olive-soft: #E9F0E1;
+      --p-amber: #A66B20;
+      --p-amber-soft: #FBF1DF;
+      --p-danger: #B33B2E;
+      --p-danger-soft: #FCEAE8;
+      --p-tab-bg: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .phone-shell.phone-dark {
+      --p-bg: #16110E;
+      --p-card: #221B17;
+      --p-card-soft: #2C231E;
+      --p-border: #352A24;
+      --p-ink: #F5EDE6;
+      --p-muted: #A99A90;
+      --p-brand: #C47A5E;
+      --p-brand-soft: #33221B;
+      --p-brand-ink: #16110E;
+      --p-olive: #8FB463;
+      --p-olive-soft: #222B1B;
+      --p-amber: #E2A957;
+      --p-amber-soft: #2E2417;
+      --p-danger: #E07065;
+      --p-danger-soft: #331D1B;
+      --p-tab-bg: #1D1713;
+    }
+
+    
+/* Ekran */
+      {
+        id: 'istekler',
+        short: '03 İstekler',
+        tag: 'Onay Kuyruğu',
+        title: 'İstekler Ekranı — Hızlı Onay & Zengin Boş Durum',
+        summary: 'Bekleyen istek varken tek dokunuşla süre seçip onaylama; boş olduğunda ise ölü krem boşluk yerine “QR Paylaş” aksiyonlu sıcak bir kart.',
+        changes: [
+          'Üstteki açıklama metni küçük bilgi rozetine sadeleştirildi, ekran nefes aldı.',
+          'Gelen istek kartında müşteri adı, istediği saat, hizmet ve “30 dk / 45 dk / 60 dk” hızlı süre haplarıyla tek dokunuşta Onayla/Reddet eklendi.',
+          'Alt kısımda istek olmadığında görünecek sıcak boş-durum kartı + “QR Kodunu Paylaş” aksiyon butonu tasarlandı.'
+        ],
+        render: () => `
+          <div class="flex flex-col h-full">
+            <div class="shrink-0 border-b" style="background:var(--p-bg); border-color:var(--p-border);">
+              ${statusBar(false)}
+              <div class="px-4 pb-2.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <h2 class="font-serif-display text-2xl font-bold leading-none">İstekler</h2>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full" style="background:var(--p-brand); color:var(--p-brand-ink);">1 yeni</span>
+                </div>
+                <button onclick="selectScreen('menu')" class="w-8 h-8 rounded-full border flex items-center justify-center" style="background:var(--p-card); border-color:var(--p-border);">☰</button>
+              </div>
+            </div>
+            <div class="phone-scroll px-4 py-3.5 space-y-3.5">
+              <!-- Active Pending Request Card -->
+              <div class="p-4 rounded-[18px] border space-y-3" style="background:var(--p-card); border-color:var(--p-border);">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full" style="background:var(--p-amber-soft); color:var(--p-amber);">Yanıt bekliyor · 4 dk önce</span>
+                    <div class="text-sm font-bold mt-1.5">Selin Aydın</div>
+                    <div class="text-xs" style="color:var(--p-muted);">Yarın · 14:00 · Saç Boyama · 800 ₺</div>
+                  </div>
+                  ${avatarCircle('SA', '#A66B20', 34)}
+                </div>
+                <div>
+                  <div class="text-[11px] font-semibold mb-1.5" style="color:var(--p-muted);">Süreyi belirle</div>
+                  <div class="flex gap-1.5 text-xs">
+                    <span class="px-2.5 py-1 rounded-full border" style="border-color:var(--p-border);">45 dk</span>
+                    <span class="px-2.5 py-1 rounded-full font-bold" style="background:var(--p-brand-soft); color:var(--p-brand);">1 saat</span>
+                    <span class="px-2.5 py-1 rounded-full border" style="border-color:var(--p-border);">1.5 saat</span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button class="py-2 rounded-full text-xs font-bold border" style="border-color:var(--p-border); color:var(--p-danger);">Uygun değil</button>
+                  <button class="py-2 rounded-full text-xs font-bold" style="background:var(--p-brand); color:var(--p-brand-ink);">Onayla</button>
+                </div>
+              </div>
+
+              <!-- Empty State Preview Card -->
+              <div class="p-5 rounded-[18px] border text-center space-y-2.5" style="background:var(--p-card); border-color:var(--p-border);">
+                <div class="w-11 h-11 rounded-full mx-auto flex items-center justify-center text-base" style="background:var(--p-olive-soft); color:var(--p-olive);">✓✓</div>
+                <div class="text-sm font-bold">Tüm istekler tamam!</div>
+                <p class="text-xs leading-relaxed" style="color:var(--p-muted);">Müşteriler QR’ı okuttuğunda istekleri anında buraya düşer. Daha fazla randevu için linkini paylaş.</p>
+                <button onclick="selectScreen('qr')" class="px-4 py-2 rounded-full text-xs font-bold" style="background:var(--p-brand-soft); color:var(--p-brand);">QR Kodumu Paylaş</button>
+              </div>
+            </div>
+            ${tabBar('istekler')}
+          </div>`

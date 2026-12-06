@@ -1,0 +1,100 @@
+/* Tasarim vitrini (Gemini, 6 Ara 2026) - tema degiskenleri */
+.phone-shell {
+      --p-bg: #F5EDE6;
+      --p-card: #FFFFFF;
+      --p-card-soft: #EFE4DA;
+      --p-border: #E6D8CC;
+      --p-ink: #231A15;
+      --p-muted: #76675D;
+      --p-brand: #95543E;
+      --p-brand-soft: #F3E3DC;
+      --p-brand-ink: #FFFFFF;
+      --p-olive: #4F6832;
+      --p-olive-soft: #E9F0E1;
+      --p-amber: #A66B20;
+      --p-amber-soft: #FBF1DF;
+      --p-danger: #B33B2E;
+      --p-danger-soft: #FCEAE8;
+      --p-tab-bg: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .phone-shell.phone-dark {
+      --p-bg: #16110E;
+      --p-card: #221B17;
+      --p-card-soft: #2C231E;
+      --p-border: #352A24;
+      --p-ink: #F5EDE6;
+      --p-muted: #A99A90;
+      --p-brand: #C47A5E;
+      --p-brand-soft: #33221B;
+      --p-brand-ink: #16110E;
+      --p-olive: #8FB463;
+      --p-olive-soft: #222B1B;
+      --p-amber: #E2A957;
+      --p-amber-soft: #2E2417;
+      --p-danger: #E07065;
+      --p-danger-soft: #331D1B;
+      --p-tab-bg: #1D1713;
+    }
+
+    
+/* Ekran */
+      {
+        id: 'profil',
+        short: '06 Profil',
+        tag: 'İşletme Vitrini',
+        title: 'Profil Ekranı — Müşteri Gözünden Önizleme Odaklı',
+        summary: 'Zaten güçlü olan kapak + avatar düzeni korundu; tekrar eden “Profili düzenle” butonu yerine çok daha değerli olan “Müşteri Gözünden Gör” aksiyonu eklendi.',
+        changes: [
+          'Her kartın sağ üstünde ince kalem/Düzenle aksiyonu varken alttaki büyük buton “Müşteri Gözünden Gör (Önizle)” olarak konumlandı.',
+          'Kapak görselinin alt kenarına hafif koyu geçiş ve yuvarlak logoya temiz beyaz halka gölge eklendi.',
+          'Hizmet / Personel / Gönderi 3’lü sayaç çubuğu korundu.'
+        ],
+        render: () => `
+          <div class="flex flex-col h-full">
+            <div class="shrink-0 border-b" style="background:var(--p-bg); border-color:var(--p-border);">
+              ${statusBar(false)}
+              <div class="px-4 pb-2.5 flex items-center justify-between">
+                <h2 class="font-serif-display text-2xl font-bold leading-none">Profil</h2>
+                <button onclick="selectScreen('menu')" class="w-8 h-8 rounded-full border flex items-center justify-center" style="background:var(--p-card); border-color:var(--p-border);">☰</button>
+              </div>
+            </div>
+            <div class="phone-scroll px-4 py-3.5 space-y-3 pb-16">
+              <div class="rounded-[20px] border overflow-hidden" style="background:var(--p-card); border-color:var(--p-border);">
+                <div class="h-24 relative" style="background: linear-gradient(135deg, #2D201A 0%, #6A3E2E 55%, #A96C50 100%);">
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                  <span class="absolute top-2.5 right-2.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-black/45 text-white">Kapak düzenle</span>
+                </div>
+                <div class="px-4 pb-4 text-center -mt-9 relative">
+                  <div class="w-[70px] h-[70px] rounded-full mx-auto border-4 shadow-md flex items-center justify-center font-serif-display text-xl font-bold text-[#F5EDE6]" style="border-color:var(--p-card); background:linear-gradient(145deg,#231A15,#95543E);">NH</div>
+                  <div class="text-base font-bold mt-2">Nova Hair Design</div>
+                  <p class="text-xs mt-1 leading-relaxed" style="color:var(--p-muted);">Kesim, renk ve bakımda 12 yıllık deneyim. Kadın ve erkek için modern, ferah bir salon.</p>
+                  <div class="grid grid-cols-3 border-t mt-3 pt-3" style="border-color:var(--p-border);">
+                    <div><div class="text-sm font-extrabold">5</div><div class="text-[11px]" style="color:var(--p-muted);">Hizmet</div></div>
+                    <div class="border-x" style="border-color:var(--p-border);"><div class="text-sm font-extrabold">2</div><div class="text-[11px]" style="color:var(--p-muted);">Personel</div></div>
+                    <div><div class="text-sm font-extrabold">2</div><div class="text-[11px]" style="color:var(--p-muted);">Gönderi</div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-[18px] border space-y-1.5" style="background:var(--p-card); border-color:var(--p-border);">
+                <div class="flex justify-between items-center">
+                  <span class="text-xs font-bold">Çalışma saatleri</span>
+                  <span class="text-xs font-semibold" style="color:var(--p-brand);">Düzenle</span>
+                </div>
+                <div class="text-xs" style="color:var(--p-muted);">🕘 09:00 – 20:00 · 🌙 Kapalı: Paz</div>
+              </div>
+
+              <div class="p-3.5 rounded-[18px] border space-y-1.5" style="background:var(--p-card); border-color:var(--p-border);">
+                <div class="flex justify-between items-center">
+                  <span class="text-xs font-bold">İletişim</span>
+                  <span class="text-xs font-semibold" style="color:var(--p-brand);">Düzenle</span>
+                </div>
+                <div class="text-xs" style="color:var(--p-muted);">📞 0216 123 45 67</div>
+                <div class="text-xs" style="color:var(--p-muted);">📍 Atatürk Cad. No:42, Kadıköy</div>
+              </div>
+
+              <button class="w-full py-3 rounded-full text-xs font-bold shadow-sm" style="background:var(--p-brand); color:var(--p-brand-ink);">👁 Müşteri Gözünden Gör</button>
+            </div>
+            ${tabBar('profil')}
+          </div>`

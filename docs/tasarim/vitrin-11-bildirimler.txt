@@ -1,0 +1,91 @@
+/* Tasarim vitrini (Gemini, 6 Ara 2026) - tema degiskenleri */
+.phone-shell {
+      --p-bg: #F5EDE6;
+      --p-card: #FFFFFF;
+      --p-card-soft: #EFE4DA;
+      --p-border: #E6D8CC;
+      --p-ink: #231A15;
+      --p-muted: #76675D;
+      --p-brand: #95543E;
+      --p-brand-soft: #F3E3DC;
+      --p-brand-ink: #FFFFFF;
+      --p-olive: #4F6832;
+      --p-olive-soft: #E9F0E1;
+      --p-amber: #A66B20;
+      --p-amber-soft: #FBF1DF;
+      --p-danger: #B33B2E;
+      --p-danger-soft: #FCEAE8;
+      --p-tab-bg: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .phone-shell.phone-dark {
+      --p-bg: #16110E;
+      --p-card: #221B17;
+      --p-card-soft: #2C231E;
+      --p-border: #352A24;
+      --p-ink: #F5EDE6;
+      --p-muted: #A99A90;
+      --p-brand: #C47A5E;
+      --p-brand-soft: #33221B;
+      --p-brand-ink: #16110E;
+      --p-olive: #8FB463;
+      --p-olive-soft: #222B1B;
+      --p-amber: #E2A957;
+      --p-amber-soft: #2E2417;
+      --p-danger: #E07065;
+      --p-danger-soft: #331D1B;
+      --p-tab-bg: #1D1713;
+    }
+
+    
+/* Ekran */
+      {
+        id: 'bildirimler',
+        short: '11 Bildirimler',
+        tag: 'Akış & Uyarılar',
+        title: 'Bildirimler — Kesilmeyen İzin Bandı & Kartlı Geçmiş',
+        summary: 'Alttan kesilen sarı uyarı bandı esnek yüksekliğe kavuştu; eski “Berber” metni “Personel” oldu ve durum rozetleri anlamlarına göre renklendirildi.',
+        changes: [
+          'Üstteki bildirim izni bandı artık kesilmiyor: 2 satır net metin + sağda kompakt “Ayarlar” hapı.',
+          'Bildirim satırları beyaz kart içine alındı; “Hatırlatılmadı” kehribar, “Süresi doldu” nötr gri rozet kullanıyor.',
+          '“Berber seçilmedi” metni sektör diline uygun olarak “Personel seçilmedi, sen ata” şeklinde güncellendi.'
+        ],
+        render: () => `
+          <div class="flex flex-col h-full">
+            ${statusBar(false)}
+            ${backHeader('Bildirimler')}
+            <div class="phone-scroll px-4 py-3.5 space-y-3.5">
+              <!-- Fixed Non-Clipping Warning Banner -->
+              <div class="p-3 rounded-2xl border flex items-center justify-between gap-2.5" style="background:var(--p-amber-soft); border-color:var(--p-amber);">
+                <div class="flex items-start gap-2 min-w-0">
+                  <span class="text-sm shrink-0">🔕</span>
+                  <div class="text-xs leading-snug">
+                    <div class="font-bold" style="color:var(--p-amber);">Bildirim izni kapalı</div>
+                    <div style="color:var(--p-ink);">Yeni istekleri kaçırmamak için aç.</div>
+                  </div>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0" style="background:var(--p-card); color:var(--p-amber);">Ayarlar</span>
+              </div>
+
+              <div class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--p-muted);">Geçmiş</div>
+              <div class="rounded-[18px] border divide-y overflow-hidden" style="background:var(--p-card); border-color:var(--p-border);">
+                <div class="p-3.5 space-y-1" style="border-color:var(--p-border);">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold">⏰ 13:30 · Kerem D.</span>
+                    <span class="text-[11px]" style="color:var(--p-muted);">11:30</span>
+                  </div>
+                  <p class="text-xs" style="color:var(--p-muted);">Saç + Sakal · 2 saat sonra. Hatırlatma göndermek için dokun.</p>
+                  <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--p-amber-soft); color:var(--p-amber);">Hatırlatılmadı</span>
+                </div>
+                <div class="p-3.5 space-y-1">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold">✉️ Yeni randevu isteği</span>
+                    <span class="text-[11px]" style="color:var(--p-muted);">Dün 13:42</span>
+                  </div>
+                  <p class="text-xs" style="color:var(--p-muted);">Deneme Müşteri · 16:30 · Saç Kesimi · Personel seçilmedi, sen ata.</p>
+                  <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--p-card-soft); color:var(--p-muted);">Süresi doldu</span>
+                </div>
+              </div>
+              <p class="text-center text-[11px]" style="color:var(--p-muted);">Bildirimler 90 gün saklanır.</p>
+            </div>
+          </div>`

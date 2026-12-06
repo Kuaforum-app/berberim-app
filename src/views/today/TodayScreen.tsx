@@ -61,6 +61,7 @@ function NowLine({ now }: { now: number }) {
 
 /** Boşluk satırı. */
 function GapRow({ gap, onPress }: { gap: GapItem; onPress: () => void }) {
+  const { colors } = useTheme();
   const s = useStyles();
   return (
     <Pressable
@@ -69,7 +70,7 @@ function GapRow({ gap, onPress }: { gap: GapItem; onPress: () => void }) {
       onPress={onPress}
       style={s.gapRow}
     >
-      <Text style={s.gapText}>+ {gap.start}–{gap.end} boş</Text>
+      <Text style={[s.gapText, { color: colors.muted }]}>+ {gap.start}–{gap.end} boş</Text>
     </Pressable>
   );
 }
@@ -94,13 +95,11 @@ function FlowRow({
 }) {
   const { colors, typography } = useTheme();
   const s = useStyles();
-  // Saat önerisi müşteride: işletme onaylamaz, müşteri yanıtını bekler
   const proposed = a.status === 'PENDING' && !!a.proposedStartTime;
   const pending = a.status === 'PENDING' && !proposed;
   const done = a.status === 'COMPLETED' || a.status === 'NO_SHOW';
   const stripeColor = pending ? colors.pending : next ? colors.brand2 : done ? colors.done : colors.border;
   const service = a.services.map((x) => x.name).join(' + ');
-  // Satır sonundaki fiyat: fiyatı olmayan (ya da 0 olan) randevuda yazı çıkmaz.
   const price = Number.isFinite(a.totalPrice) ? a.totalPrice : 0;
   const dimPrice = a.status === 'NO_SHOW' || a.status === 'CANCELED';
   return (
@@ -165,8 +164,7 @@ export function TodayScreen() {
   const now = useNow();
   const gaps = useMyGaps(now, staffFilter ?? undefined);
 
-  // Sesle randevu: cihazda tanıma servisi yoksa mikrofon düğmesi hiç görünmez. Servis çağrısı
-  // ekranda değil; kullanılabilirlik viewmodel'den bir kez sorulur.
+  // Sesle randevu: cihazda tanıma servisi yoksa mikrofon düğmesi hiç görünmez.
   const [voiceAvailable] = useState(isVoiceAvailable);
 
   const hintReload = hint.silentReload;
@@ -207,12 +205,10 @@ export function TodayScreen() {
   const dateLine = `${weekday.charAt(0).toLocaleUpperCase('tr')}${weekday.slice(1)}, ${d0.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}${closedNote ? ` · ${closedNote}` : ''}`;
   const trialDays =
     session?.trial && session.subscriptionEndsAt ? Math.max(0, Math.ceil((new Date(session.subscriptionEndsAt).getTime() - now) / 86400000)) : null;
-  // pickNext: staffFilter varsa o personel, yoksa sahipse kendi personeli (session.staffId), personelse null
   const pickNextStaffId = staffFilter ?? (isOwner ? (session?.staffId ?? null) : null);
   const next = pickNext(data.todayAppointments, now, pickNextStaffId);
   const nextId = next?.appt.id;
   const closedToday = closedNote?.startsWith('bugün') ?? false;
-  // Akış: randevular ve boş aralıklar saat sırasıyla
   const toMin = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
   const apptMin = (x: Appointment) => {
     const t = new Date(x.startTime);
@@ -240,6 +236,10 @@ export function TodayScreen() {
   // Satırlarda personel adı gösterimi: sadece sahip, çoklu personel ve filtre yoksa
   const showStaffInRows = isOwner && multiStaff && staffFilter == null;
 
+  // Progress hesaplamaları
+  const bugunPct = totals.count > 0 ? Math.round((totals.completedCount / totals.count) * 100) : 0;
+  const kazancPct = totals.total > 0 ? Math.round((totals.completed / totals.total) * 100) : 0;
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
       <Screen padded={false} refreshing={refreshing} onRefresh={refresh}>
@@ -261,9 +261,7 @@ export function TodayScreen() {
             <View
               style={s.statCard}
               accessible
-              accessibilityLabel={`Bugün ${totals.count} randevu, ${totals.completedCount} bitti, ${totals.remaining} kaldı${
-                totals.noShowCount > 0 ? `, ${totals.noShowCount} gelmedi` : ''
-              }`}
+              accessibilityLabel={`Bugün ${totals.count} randevu, ${totals.completedCount} bitti, ${totals.remaining} kaldı${totals.noShowCount > 0 ? `, ${totals.noShowCount} gelmedi` : ''}`}
             >
               <Text style={s.cardLabel}>BUGÜN</Text>
               <Text style={s.cardValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
@@ -272,13 +270,14 @@ export function TodayScreen() {
               <Text style={s.cardFoot} numberOfLines={2}>
                 {totals.completedCount} bitti · {totals.remaining} kaldı
               </Text>
+              <View style={s.progressTrack}>
+                <View style={[s.progressFill, { width: `${bugunPct}%`, backgroundColor: colors.brand2 }]} />
+              </View>
             </View>
             <View
               style={s.statCard}
               accessible
-              accessibilityLabel={`Kazanç ${paraMetni(totals.completed)} lira${
-                totals.total > 0 ? `, ${paraMetni(totals.total)} lira bekleniyor` : ', henüz fiyatlı randevu yok'
-              }`}
+              accessibilityLabel={`Kazanç ${paraMetni(totals.completed)} lira${totals.total > 0 ? `, ${paraMetni(totals.total)} lira bekleniyor` : ', henüz fiyatlı randevu yok'}`}
             >
               <Text style={s.cardLabel}>KAZANÇ</Text>
               <Text
@@ -292,6 +291,9 @@ export function TodayScreen() {
               <Text style={s.cardFoot} numberOfLines={2}>
                 {totals.total > 0 ? `${money(totals.total)} bekleniyor` : 'Henüz fiyatlı randevu yok'}
               </Text>
+              <View style={s.progressTrack}>
+                <View style={[s.progressFill, { width: `${kazancPct}%`, backgroundColor: colors.done }]} />
+              </View>
             </View>
           </View>
           {data.pendingCount > 0 ? (
@@ -335,7 +337,10 @@ export function TodayScreen() {
           ) : null}
         </View>
 
-        {/* Personel seçici: randevu akışının üstünde (sıradaki + akış seçilen kişiye göre) */}
+        {/* 4) Sıradaki kart */}
+        {!closedToday && items.length > 0 ? <NextStrip info={next} onOpen={act.select} /> : null}
+
+        {/* 5) Personel seçici: KPI kartlarının ALTINDA, günün akışının ÜSTÜNDE */}
         {showStaffSelector && (
           <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.lg }}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
@@ -351,10 +356,7 @@ export function TodayScreen() {
           </View>
         )}
 
-        {/* 4) Sıradaki kart */}
-        {!closedToday && items.length > 0 ? <NextStrip info={next} onOpen={act.select} /> : null}
-
-        {/* 5) Günün akışı */}
+        {/* 6) Günün akışı */}
         <View style={[s.sectionRow, { paddingHorizontal: spacing.lg }]}>
           <Text style={s.sectionLabel} accessibilityRole="header">
             GÜNÜN AKIŞI
@@ -412,43 +414,50 @@ export function TodayScreen() {
           )}
         </View>
 
-        {/* Liste sonu boşluğu */}
-        <View style={{ height: 72 }} />
+        {/* Liste sonu boşluğu (yüzen hap için) */}
+        <View style={{ height: 88 }} />
       </Screen>
 
-      {/* 8) Sesle randevu: mikrofon bir pencere açar; dinleme pencerenin içinde başlar */}
-      {voiceAvailable ? (
+      {/* 7) Alt şerit: alt menünün hemen üstünde sabit [Sesle] [+ Ekle]; listenin üstüne binmez */}
+      <View style={s.actionBar}>
+        <View style={s.actionPill}>
+        {voiceAvailable ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Sesle randevu ekle"
+            accessibilityHint="Mikrofona dokun; açılan pencerede örnekleri görüp randevuyu söyle"
+            onPress={() => setVoiceOpen(true)}
+            style={({ pressed }) => [s.barBtn, s.barBtnVoice, pressed && { opacity: 0.85 }]}
+          >
+            <Ionicons name="mic" size={16} color={colors.brand2} />
+            <Text style={[s.barBtnText, { color: colors.brand2 }]}>Sesle</Text>
+          </Pressable>
+        ) : null}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Sesle randevu ekle"
-          accessibilityHint="Mikrofona dokun; açılan pencerede örnekleri görüp randevuyu söyle"
-          onPress={() => setVoiceOpen(true)}
-          style={({ pressed }) => [s.micFab, pressed && { opacity: 0.85 }]}
+          accessibilityLabel="Ekle: randevu, mola, mesaiyi bitir"
+          onPress={() => setAddOpen(true)}
+          style={({ pressed }) => [s.barBtn, { backgroundColor: colors.brand2 }, pressed && { opacity: 0.85 }]}
         >
-          <Ionicons name="mic" size={24} color={colors.brand2} />
+          <Ionicons name="add" size={18} color={colors.onBrand} />
+          <Text style={[s.barBtnText, { color: colors.onBrand }]}>Ekle</Text>
         </Pressable>
-      ) : null}
+        </View>
+      </View>
 
+      {/* 8) Sesle randevu: mikrofon bir pencere açar; dinleme pencerenin içinde başlar */}
       <VoiceSheet
         visible={voiceOpen}
         onClose={() => setVoiceOpen(false)}
         onResult={(text) => nav.navigate('ManualAppointment', { voiceText: text })}
       />
 
-      {/* 9) FAB */}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Ekle: randevu, mola, mesaiyi bitir"
-        onPress={() => setAddOpen(true)}
-        style={({ pressed }) => [s.fab, { backgroundColor: colors.brand2 }, pressed && { opacity: 0.85 }]}
-      >
-        <Ionicons name="add" size={30} color={colors.onBrand} />
-      </Pressable>
-
-      <Sheet visible={addOpen} title="Ekle" onClose={() => setAddOpen(false)}>
+      {/* 9) Ekle alt penceresi (vitrin-13) */}
+      <Sheet visible={addOpen} title="Hızlı ekle" onClose={() => setAddOpen(false)}>
         <Button
           label="Randevu ekle"
           icon="add"
+          variant="primary"
           onPress={() => {
             setAddOpen(false);
             nav.navigate('ManualAppointment');
@@ -489,57 +498,60 @@ const useStyles = makeStyles((colors, { typography }) => ({
   statsRow: { flexDirection: 'row', gap: spacing.sm },
   statCard: {
     flex: 1,
-    minHeight: 96,
+    minHeight: 104,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: spacing.md,
-    gap: spacing.sm,
+    gap: spacing.xs,
     justifyContent: 'space-between',
   },
   cardLabel: { ...typography.eyebrow },
   cardValue: { ...typography.valueLg },
   cardFoot: { ...typography.caption },
+  progressTrack: { height: 1.5, borderRadius: 999, backgroundColor: colors.soft, marginTop: spacing.xs, overflow: 'hidden' },
+  progressFill: { height: '100%', borderRadius: 999 },
   pendingLink: { minHeight: 44, justifyContent: 'center' },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.lg, minHeight: 28, gap: spacing.sm },
   sectionLabel: { ...typography.eyebrow },
   sectionMeta: { ...typography.caption, flexShrink: 1, textAlign: 'right' },
   gapRow: { minHeight: 44, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border, borderRadius: radius.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, marginVertical: spacing.xs, marginLeft: 48 + spacing.md, justifyContent: 'center' },
-  gapText: { ...typography.caption, color: colors.muted },
+  gapText: { ...typography.caption },
   row: { flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.sm, minHeight: 44 },
   rowDivider: { borderBottomWidth: 1, borderBottomColor: colors.border },
   time: { width: 48, ...typography.valueSm },
   stripe: { width: 3, borderRadius: 2 },
   priceWrap: { justifyContent: 'flex-start', alignItems: 'flex-end' },
-  price: { ...typography.subtitle, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  price: { ...typography.subtitle, textAlign: 'right', fontVariant: ['tabular-nums' as const] },
   nowRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginVertical: spacing.xs },
   nowText: { width: 48, ...typography.eyebrow },
   nowDot: { width: 8, height: 8, borderRadius: 4, marginLeft: 2 },
   nowLine: { flex: 1, height: 1.5 },
-  micFab: {
-    position: 'absolute',
-    right: spacing.lg + 4,
-    bottom: spacing.lg + 56 + spacing.md,
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 2,
+  actionBar: { alignItems: 'center', paddingVertical: spacing.sm },
+  actionPill: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    padding: 6,
+    borderRadius: radius.pill,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 4,
   },
-  fab: {
-    position: 'absolute',
-    right: spacing.lg,
-    bottom: spacing.lg,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+  barBtn: {
+    minHeight: 40,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 3,
+    gap: 6,
   },
+  barBtnVoice: { backgroundColor: colors.soft },
+  barBtnText: { fontSize: 15, fontWeight: '700' },
 }));

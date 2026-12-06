@@ -1,6 +1,6 @@
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import React, { useCallback } from 'react';
-import { Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { ApprovalSheets } from '../../components/ApprovalSheets';
 import { AppointmentCard } from '../../components/AppointmentCard';
@@ -11,7 +11,8 @@ import { useApprovalFlow } from '../../viewmodels/useApprovalFlow';
 import { useRequests } from '../../viewmodels/useRequests';
 
 export function RequestsScreen() {
-  const { typography } = useTheme();
+  const nav = useNavigation<any>();
+  const { colors, typography } = useTheme();
   const { isOwner } = useSession();
   const { data, loading, error, reload, refresh, refreshing, silentReload } = useRequests();
   useFocusEffect(useCallback(() => void silentReload(), [silentReload]));
@@ -39,10 +40,38 @@ export function RequestsScreen() {
       onRefresh={refresh}
       footer={<ApprovalSheets flow={flow} />}
     >
-      <SectionTitle title={`BEKLEYEN İSTEKLER${items.length ? ` · ${items.length}` : ''}`} />
-      <Text style={typography.caption}>Müşteriler saat önerisiyle istek gönderir. Süreyi sen belirleyip onaylarsın; onaylanana kadar o saat başkasına açık kalır.</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+        <View />
+        {items.length > 0 && (
+          <View style={{ backgroundColor: colors.brand2, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 }}>
+            <Text style={{ ...typography.eyebrow, color: colors.onBrand }}>{items.length} yeni</Text>
+          </View>
+        )}
+      </View>
       {items.length === 0 ? (
-        <Empty icon="checkmark-done-outline" title="Bekleyen istek yok" text="Yeni istek geldiğinde burada görünür." />
+        <View style={{ backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 18, padding: 20, alignItems: 'center', gap: 10 }}>
+          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.doneSoft, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ fontSize: 20, color: colors.done }}>✓✓</Text>
+          </View>
+          <Text style={{ ...typography.subtitle, textAlign: 'center' }}>Tüm istekler tamam!</Text>
+          <Text style={{ ...typography.caption, textAlign: 'center', color: colors.muted }}>
+            Müşteriler QR'ı okuttuğunda istekleri anında buraya düşer. Daha fazla randevu için linkini paylaş.
+          </Text>
+          <Pressable
+            style={{
+              backgroundColor: colors.brand2 + '15',
+              borderRadius: 999,
+              paddingHorizontal: 16,
+              paddingVertical: 8,
+              marginTop: 4,
+            }}
+            onPress={() => nav.navigate('QuickQr')}
+            accessibilityRole="button"
+            accessibilityLabel="QR kodumu paylaş"
+          >
+            <Text style={{ ...typography.eyebrow, color: colors.brand2, fontSize: 12 }}>QR Kodumu Paylaş</Text>
+          </Pressable>
+        </View>
       ) : null}
     </ListScreen>
   );

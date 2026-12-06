@@ -1,0 +1,83 @@
+/* Tasarim vitrini (Gemini, 6 Ara 2026) - tema degiskenleri */
+.phone-shell {
+      --p-bg: #F5EDE6;
+      --p-card: #FFFFFF;
+      --p-card-soft: #EFE4DA;
+      --p-border: #E6D8CC;
+      --p-ink: #231A15;
+      --p-muted: #76675D;
+      --p-brand: #95543E;
+      --p-brand-soft: #F3E3DC;
+      --p-brand-ink: #FFFFFF;
+      --p-olive: #4F6832;
+      --p-olive-soft: #E9F0E1;
+      --p-amber: #A66B20;
+      --p-amber-soft: #FBF1DF;
+      --p-danger: #B33B2E;
+      --p-danger-soft: #FCEAE8;
+      --p-tab-bg: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .phone-shell.phone-dark {
+      --p-bg: #16110E;
+      --p-card: #221B17;
+      --p-card-soft: #2C231E;
+      --p-border: #352A24;
+      --p-ink: #F5EDE6;
+      --p-muted: #A99A90;
+      --p-brand: #C47A5E;
+      --p-brand-soft: #33221B;
+      --p-brand-ink: #16110E;
+      --p-olive: #8FB463;
+      --p-olive-soft: #222B1B;
+      --p-amber: #E2A957;
+      --p-amber-soft: #2E2417;
+      --p-danger: #E07065;
+      --p-danger-soft: #331D1B;
+      --p-tab-bg: #1D1713;
+    }
+
+    
+/* Ekran */
+      {
+        id: 'ekle',
+        short: '13 Ekle',
+        tag: 'Hızlı Aksiyon',
+        title: 'Ekle Alt Sayfası — Açıklamalı Seçenekler',
+        summary: 'Temiz alt pencereye her aksiyonun altına 1 satır rehber alt metin eklendi; yeni başlayan kullanıcı neye bastığını anında anlar.',
+        changes: [
+          'Her aksiyonun altına tek satırlık net açıklama eklendi.',
+          'İkonlar yumuşak rozetler içinde dengelendi; ana aksiyon (Randevu ekle) terakota vurgulu.'
+        ],
+        render: () => `
+          <div class="flex flex-col h-full relative">
+            <div class="flex-1 p-4 opacity-35 pointer-events-none">
+              ${statusBar(false)}
+              <div class="font-serif-display text-2xl font-bold mt-2">Bugün</div>
+              <div class="grid grid-cols-2 gap-2.5 mt-4">
+                <div class="h-24 rounded-2xl border" style="background:var(--p-card); border-color:var(--p-border);"></div>
+                <div class="h-24 rounded-2xl border" style="background:var(--p-card); border-color:var(--p-border);"></div>
+              </div>
+            </div>
+            <div class="absolute inset-0 bg-black/40 flex items-end">
+              <div class="w-full rounded-t-[28px] p-4 pb-6 space-y-2.5 shadow-2xl" style="background:var(--p-bg);">
+                <div class="w-10 h-1 rounded-full mx-auto mb-1" style="background:var(--p-border);"></div>
+                <div class="flex items-center justify-between px-1">
+                  <span class="font-serif-display text-lg font-bold">Hızlı ekle</span>
+                  <button onclick="selectScreen('bugun')" class="w-7 h-7 rounded-full border text-xs" style="background:var(--p-card); border-color:var(--p-border);">✕</button>
+                </div>
+                <button class="w-full p-3.5 rounded-2xl flex items-center gap-3 text-left shadow-sm" style="background:var(--p-brand); color:var(--p-brand-ink);">
+                  <span class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-base font-bold">+</span>
+                  <div><div class="text-xs font-bold">Randevu ekle</div><div class="text-[11px] opacity-85">Telefonla arayan veya dükkâna gelen müşteri</div></div>
+                </button>
+                <button class="w-full p-3.5 rounded-2xl border flex items-center gap-3 text-left" style="background:var(--p-card); border-color:var(--p-border);">
+                  <span class="w-9 h-9 rounded-full flex items-center justify-center text-sm" style="background:var(--p-brand-soft);">☕</span>
+                  <div><div class="text-xs font-bold">Mola ekle</div><div class="text-[11px]" style="color:var(--p-muted);">Öğle arası, kısa izin veya kapalı saat</div></div>
+                </button>
+                <button class="w-full p-3.5 rounded-2xl border flex items-center gap-3 text-left" style="background:var(--p-card); border-color:var(--p-border);">
+                  <span class="w-9 h-9 rounded-full flex items-center justify-center text-sm" style="background:var(--p-card-soft);">🌙</span>
+                  <div><div class="text-xs font-bold">Mesaiyi erken bitir</div><div class="text-[11px]" style="color:var(--p-muted);">Bugün kalan tüm saatleri randevuya kapat</div></div>
+                </button>
+              </div>
+            </div>
+          </div>`

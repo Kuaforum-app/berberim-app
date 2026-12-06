@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View, Animated } from 'react-native';
 
 import { makeStyles, useTheme } from '../context/ThemeContext';
-import { spacing } from '../core/theme';
+import { spacing, radius } from '../core/theme';
 import { useVoiceInput } from '../viewmodels/useVoiceInput';
 import { Sheet } from './ui';
 import { VoiceExamples } from './VoiceExamples';
@@ -44,18 +44,45 @@ export function VoiceSheet({
       ? 'Anlaşılamadı, tekrar dene.'
       : '';
 
+  // Mikrofon etrafında yumuşak bakır nabız halkası.
+  const haloAnim = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    if (voice.listening) {
+      haloAnim.setValue(0);
+      Animated.loop(
+        Animated.timing(haloAnim, {
+          toValue: 1,
+          duration: 1500,
+          useNativeDriver: true,
+        })
+      ).start();
+    } else {
+      haloAnim.stopAnimation();
+    }
+  }, [voice.listening, haloAnim]);
+
+  const haloStyle = {
+    transform: [
+      { scale: haloAnim.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.4] }) },
+    ],
+    opacity: haloAnim.interpolate({ inputRange: [0, 1], outputRange: [0.4, 0] }),
+  };
+
   return (
     <Sheet visible={visible} title="Sesle randevu" onClose={close}>
-      <Text style={typography.caption}>Düğmeye bas, randevuyu söyle; form dolu açılır, sen onaylarsın.</Text>
+      <Text style={s.hint}>Düğmeye bas, randevuyu söyle; form dolu açılır, sen onaylarsın.</Text>
       <VoiceExamples />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={voice.listening ? 'Dinlemeyi bitir' : 'Konuşmaya başla'}
-        onPress={voice.listening ? voice.stop : voice.start}
-        style={({ pressed }) => [s.mic, pressed && { opacity: 0.85 }]}
-      >
-        <Ionicons name={voice.listening ? 'stop' : 'mic'} size={32} color={colors.onBrand} />
-      </Pressable>
+      <View style={s.micContainer}>
+        <Animated.View style={[s.halo, haloStyle]} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={voice.listening ? 'Dinlemeyi bitir' : 'Konuşmaya başla'}
+          onPress={voice.listening ? voice.stop : voice.start}
+          style={({ pressed }) => [s.mic, pressed && { opacity: 0.85 }]}
+        >
+          <Ionicons name={voice.listening ? 'stop' : 'mic'} size={32} color={colors.onBrand} />
+        </Pressable>
+      </View>
       <Text style={[typography.subtitle, s.center]}>{voice.listening ? 'Bitirdim' : 'Konuşmaya başla'}</Text>
       <Text
         style={[
@@ -72,18 +99,35 @@ export function VoiceSheet({
   );
 }
 
-const useStyles = makeStyles((colors) => ({
+const useStyles = makeStyles((colors, { typography }) => ({
+  hint: {
+    ...typography.caption,
+    textAlign: 'center',
+    color: colors.muted,
+    marginBottom: spacing.md,
+  },
+  micContainer: {
+    alignItems: 'center',
+    marginTop: spacing.lg,
+    marginBottom: spacing.sm,
+  },
+  halo: {
+    position: 'absolute',
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: colors.brand2,
+  },
   mic: {
     backgroundColor: colors.brand2,
     width: 72,
     height: 72,
     borderRadius: 36,
-    alignSelf: 'center',
-    marginTop: spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 1,
   },
-  center: { textAlign: 'center', marginTop: spacing.sm },
+  center: { textAlign: 'center', marginTop: spacing.xs },
   status: { minHeight: 40, textAlign: 'center', marginTop: spacing.sm },
   italic: { fontStyle: 'italic' },
 }));

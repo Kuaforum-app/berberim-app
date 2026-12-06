@@ -1,0 +1,112 @@
+/* Tasarim vitrini (Gemini, 6 Ara 2026) - tema degiskenleri */
+.phone-shell {
+      --p-bg: #F5EDE6;
+      --p-card: #FFFFFF;
+      --p-card-soft: #EFE4DA;
+      --p-border: #E6D8CC;
+      --p-ink: #231A15;
+      --p-muted: #76675D;
+      --p-brand: #95543E;
+      --p-brand-soft: #F3E3DC;
+      --p-brand-ink: #FFFFFF;
+      --p-olive: #4F6832;
+      --p-olive-soft: #E9F0E1;
+      --p-amber: #A66B20;
+      --p-amber-soft: #FBF1DF;
+      --p-danger: #B33B2E;
+      --p-danger-soft: #FCEAE8;
+      --p-tab-bg: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .phone-shell.phone-dark {
+      --p-bg: #16110E;
+      --p-card: #221B17;
+      --p-card-soft: #2C231E;
+      --p-border: #352A24;
+      --p-ink: #F5EDE6;
+      --p-muted: #A99A90;
+      --p-brand: #C47A5E;
+      --p-brand-soft: #33221B;
+      --p-brand-ink: #16110E;
+      --p-olive: #8FB463;
+      --p-olive-soft: #222B1B;
+      --p-amber: #E2A957;
+      --p-amber-soft: #2E2417;
+      --p-danger: #E07065;
+      --p-danger-soft: #331D1B;
+      --p-tab-bg: #1D1713;
+    }
+
+    
+/* Ekran */
+      {
+        id: 'sesle',
+        short: '14 Sesle Randevu',
+        tag: 'Yapay Zekâ Farkı',
+        title: 'Sesle Randevu — Tıklanabilir Örnek Çipler & Nabız Halkası',
+        summary: 'Metin duvarı yerine tıklanabilir konuşma balonları, canlı ayrıştırılan alan önizlemesi ve nefes alan mikrofon halkasıyla ürünün “vay be” anı.',
+        changes: [
+          '4 maddelik düz metin kutusu yerine 3 tıklanabilir örnek cümle çipi konuldu (aşağıda tıklayıp dene!).',
+          'Ayrıştırılan alanlar (Gün/Saat, Müşteri, Hizmet, Personel) anında renkli etiketler halinde görünür.',
+          'Mikrofon butonuna yumuşak terakota nabız halkası eklendi.'
+        ],
+        render: () => {
+          const s = VOICE_SAMPLES[voiceSampleIdx];
+          return `
+          <div class="flex flex-col h-full relative">
+            <div class="flex-1 p-4 opacity-30 pointer-events-none">
+              ${statusBar(false)}
+              <div class="font-serif-display text-2xl font-bold mt-2">Bugün</div>
+            </div>
+            <div class="absolute inset-0 bg-black/45 flex items-end">
+              <div class="w-full rounded-t-[28px] p-4 pb-6 space-y-3.5 shadow-2xl" style="background:var(--p-bg);">
+                <div class="w-10 h-1 rounded-full mx-auto" style="background:var(--p-border);"></div>
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider" style="color:var(--p-brand);">✨ Yapay Zekâ Destekli</span>
+                    <div class="font-serif-display text-lg font-bold leading-tight">Sesle randevu</div>
+                  </div>
+                  <button onclick="selectScreen('bugun')" class="w-7 h-7 rounded-full border text-xs" style="background:var(--p-card); border-color:var(--p-border);">✕</button>
+                </div>
+
+                <!-- Tappable Sample Chips -->
+                <div class="space-y-1.5">
+                  <div class="text-[11px] font-semibold" style="color:var(--p-muted);">Örnek cümleler (tıkla, önizle):</div>
+                  ${VOICE_SAMPLES.map((item, idx) => `
+                    <button onclick="setVoiceSample(${idx})" class="w-full text-left px-3 py-2 rounded-xl border text-xs transition" style="background:${idx===voiceSampleIdx ? 'var(--p-brand-soft)' : 'var(--p-card)'}; border-color:${idx===voiceSampleIdx ? 'var(--p-brand)' : 'var(--p-border)'}; font-weight:${idx===voiceSampleIdx ? '700' : '500'};">${item.text}</button>
+                  `).join('')}
+                </div>
+
+                <!-- Live Parsed Preview Pills -->
+                <div class="p-3 rounded-2xl border grid grid-cols-2 gap-1.5 text-[11px]" style="background:var(--p-card); border-color:var(--p-border);">
+                  <div><span style="color:var(--p-muted);">Zaman:</span> <strong>${s.day}</strong></div>
+                  <div><span style="color:var(--p-muted);">Personel:</span> <strong>${s.staff}</strong></div>
+                  <div><span style="color:var(--p-muted);">Müşteri:</span> <strong>${s.customer}</strong></div>
+                  <div><span style="color:var(--p-muted);">Hizmet:</span> <strong>${s.service}</strong></div>
+                </div>
+
+                <!-- Pulsing Mic CTA -->
+                <div class="flex flex-col items-center pt-1">
+                  <div class="relative flex items-center justify-center">
+                    <div class="voice-halo absolute w-16 h-16 rounded-full" style="background:var(--p-brand);"></div>
+                    <button class="relative w-16 h-16 rounded-full flex items-center justify-center text-2xl shadow-lg" style="background:var(--p-brand); color:var(--p-brand-ink);">🎙</button>
+                  </div>
+                  <span class="text-xs font-bold mt-2">Konuşmaya başla</span>
+                </div>
+              </div>
+            </div>
+          </div>`;
+        }
+      }
+    ];
+
+    function buildPhoneMarkup(screen) {
+      return `
+        <div class="phone-shell ${isDarkPhone ? 'phone-dark' : ''}">
+          <div class="phone-bezel">
+            <div class="phone-screen">
+              ${screen.render()}
+            </div>
+          </div>
+        </div>`;
+    }

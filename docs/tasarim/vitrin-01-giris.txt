@@ -1,0 +1,115 @@
+/* Tasarim vitrini (Gemini, 6 Ara 2026) - tema degiskenleri */
+.phone-shell {
+      --p-bg: #F5EDE6;
+      --p-card: #FFFFFF;
+      --p-card-soft: #EFE4DA;
+      --p-border: #E6D8CC;
+      --p-ink: #231A15;
+      --p-muted: #76675D;
+      --p-brand: #95543E;
+      --p-brand-soft: #F3E3DC;
+      --p-brand-ink: #FFFFFF;
+      --p-olive: #4F6832;
+      --p-olive-soft: #E9F0E1;
+      --p-amber: #A66B20;
+      --p-amber-soft: #FBF1DF;
+      --p-danger: #B33B2E;
+      --p-danger-soft: #FCEAE8;
+      --p-tab-bg: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .phone-shell.phone-dark {
+      --p-bg: #16110E;
+      --p-card: #221B17;
+      --p-card-soft: #2C231E;
+      --p-border: #352A24;
+      --p-ink: #F5EDE6;
+      --p-muted: #A99A90;
+      --p-brand: #C47A5E;
+      --p-brand-soft: #33221B;
+      --p-brand-ink: #16110E;
+      --p-olive: #8FB463;
+      --p-olive-soft: #222B1B;
+      --p-amber: #E2A957;
+      --p-amber-soft: #2E2417;
+      --p-danger: #E07065;
+      --p-danger-soft: #331D1B;
+      --p-tab-bg: #1D1713;
+    }
+
+    
+/* Ekran */
+      {
+        id: 'giris',
+        short: '01 Giriş',
+        tag: 'Kimlik & İlk İzlenim',
+        title: 'Giriş Ekranı — Yeni Sıcak Marka İkonuyla',
+        summary: 'Neon mor-turuncu ikon yerine sıcak espresso-terakota yeni logo, okunaklı açık status bar ve alttan taşmayan temiz form düzeni.',
+        changes: [
+          'Koyu espresso üst kahramanda Status Bar artık açık renk (light-content) — saat ve pil net okunuyor.',
+          'Neon mor-turuncu ikon, tüm uygulamanın sıcak terakota/krem kimliğiyle uyumlu yeni logo rozetine dönüştürüldü.',
+          'Form tek bir temiz yükseltilmiş kart akışına alındı; alttaki “Çalışan olarak davet kodun mu var?” linki kesilmeden sığıyor.',
+          'Son giriş yapan hesap kartı kompakt tek satır hızlı-giriş hapı olarak düzenlendi.'
+        ],
+        render: () => `
+          <div class="flex flex-col h-full">
+            <div class="pb-6 rounded-b-[28px] shrink-0" style="background: linear-gradient(160deg, #1E1612 0%, #3F271E 55%, #7E4734 100%);">
+              ${statusBar(true)}
+              <div class="pt-3 px-6 flex flex-col items-center text-center">
+                <div class="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg border border-white/15 mb-3" style="background: linear-gradient(145deg, #2A1E18 0%, #95543E 100%);">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="4.5" width="18" height="16" rx="4" stroke="#F5EDE6" stroke-width="1.8"/>
+                    <path d="M8 2.5V6M16 2.5V6M3 9.5H21" stroke="#F5EDE6" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M8.5 14.5L11 17L15.8 12.2" stroke="#F3C6AE" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="font-serif-display text-2xl font-bold text-[#F5EDE6]"><span style="color:#E8B298;">Hadi</span>Bakıma</div>
+                <p class="text-xs text-[#E5D5C8] mt-1">İşletme hesabınla giriş yap, gününü yönet.</p>
+              </div>
+            </div>
+            <div class="phone-scroll px-4 py-4 space-y-3.5">
+              <div>
+                <div class="text-[11px] font-bold tracking-wider uppercase mb-1.5" style="color:var(--p-muted);">Hızlı Giriş</div>
+                <div class="flex items-center justify-between p-2.5 rounded-2xl border" style="background:var(--p-card); border-color:var(--p-border);">
+                  <div class="flex items-center gap-2.5">
+                    ${avatarCircle('NH', '#95543E', 34)}
+                    <div>
+                      <div class="text-xs font-bold">Nova Hair Design</div>
+                      <div class="text-[11px]" style="color:var(--p-muted);">Ahmet Demir · E-posta</div>
+                    </div>
+                  </div>
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background:var(--p-brand-soft); color:var(--p-brand);">Devam</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 p-1 rounded-full border text-xs font-semibold" style="background:var(--p-card-soft); border-color:var(--p-border);">
+                <div class="text-center py-1.5 rounded-full shadow-sm" style="background:var(--p-card); color:var(--p-ink);">Giriş yap</div>
+                <div class="text-center py-1.5" style="color:var(--p-muted);">İşletme kaydı</div>
+              </div>
+
+              <div class="space-y-2.5">
+                <div>
+                  <label class="text-xs font-semibold block mb-1">E-posta</label>
+                  <div class="px-3.5 py-2.5 rounded-2xl border text-xs" style="background:var(--p-card); border-color:var(--p-border); color:var(--p-muted);">ornek@salon.com</div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <label class="text-xs font-semibold">Şifre</label>
+                    <span class="text-xs font-semibold" style="color:var(--p-brand);">Unuttum</span>
+                  </div>
+                  <div class="px-3.5 py-2.5 rounded-2xl border text-xs flex justify-between items-center" style="background:var(--p-card); border-color:var(--p-border); color:var(--p-muted);">
+                    <span>••••••••</span>
+                    <span>👁</span>
+                  </div>
+                </div>
+                <button onclick="selectScreen('bugun')" class="w-full py-3 rounded-full text-xs font-bold shadow-sm" style="background:var(--p-brand); color:var(--p-brand-ink);">Giriş yap</button>
+                <div class="flex items-center gap-2 text-[11px] py-0.5" style="color:var(--p-muted);">
+                  <div class="flex-1 h-px" style="background:var(--p-border);"></div><span>veya</span><div class="flex-1 h-px" style="background:var(--p-border);"></div>
+                </div>
+                <button class="w-full py-2.5 rounded-full border text-xs font-semibold flex items-center justify-center gap-2" style="background:var(--p-card); border-color:var(--p-border);">
+                  <span class="font-bold">G</span> Google ile devam et
+                </button>
+                <p class="text-center text-xs pt-1" style="color:var(--p-muted);">Ekibe mi katılıyorsun? <span class="font-semibold underline" style="color:var(--p-brand);">Davet kodu gir</span></p>
+              </div>
+            </div>
+          </div>`

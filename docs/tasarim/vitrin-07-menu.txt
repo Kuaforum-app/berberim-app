@@ -1,0 +1,107 @@
+/* Tasarim vitrini (Gemini, 6 Ara 2026) - tema degiskenleri */
+.phone-shell {
+      --p-bg: #F5EDE6;
+      --p-card: #FFFFFF;
+      --p-card-soft: #EFE4DA;
+      --p-border: #E6D8CC;
+      --p-ink: #231A15;
+      --p-muted: #76675D;
+      --p-brand: #95543E;
+      --p-brand-soft: #F3E3DC;
+      --p-brand-ink: #FFFFFF;
+      --p-olive: #4F6832;
+      --p-olive-soft: #E9F0E1;
+      --p-amber: #A66B20;
+      --p-amber-soft: #FBF1DF;
+      --p-danger: #B33B2E;
+      --p-danger-soft: #FCEAE8;
+      --p-tab-bg: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .phone-shell.phone-dark {
+      --p-bg: #16110E;
+      --p-card: #221B17;
+      --p-card-soft: #2C231E;
+      --p-border: #352A24;
+      --p-ink: #F5EDE6;
+      --p-muted: #A99A90;
+      --p-brand: #C47A5E;
+      --p-brand-soft: #33221B;
+      --p-brand-ink: #16110E;
+      --p-olive: #8FB463;
+      --p-olive-soft: #222B1B;
+      --p-amber: #E2A957;
+      --p-amber-soft: #2E2417;
+      --p-danger: #E07065;
+      --p-danger-soft: #331D1B;
+      --p-tab-bg: #1D1713;
+    }
+
+    
+/* Ekran */
+      {
+        id: 'menu',
+        short: '07 Menü',
+        tag: 'Navigasyon Çekmecesi',
+        title: 'Menü — Tam Genişlik Tema Seçici & Profil Avatarı',
+        summary: 'Mevcut temiz gruplama korundu; üst profilde gerçek avatar, Görünüm kartında ise boşluk bırakmayan tam genişlik Açık/Koyu seçici eklendi.',
+        changes: [
+          'En üstte AD baş harfleri yerine gerçek profil avatarı + “İşletme sahibi” rozeti konuldu.',
+          'Görünüm kartındaki küçük Açık/Koyu hapları tam genişlik 2’li güneş/ay segmented kontrolüne dönüştürüldü.',
+          'Her satır doğrudan ilgili ekrana tıklanabilir şekilde bağlandı.'
+        ],
+        render: () => `
+          <div class="flex flex-col h-full">
+            ${statusBar(false)}
+            <div class="px-4 py-2 flex items-center justify-between">
+              <h2 class="font-serif-display text-xl font-bold">Menü</h2>
+              <button onclick="selectScreen('bugun')" class="w-8 h-8 rounded-full border flex items-center justify-center text-xs" style="background:var(--p-card); border-color:var(--p-border);">✕</button>
+            </div>
+            <div class="phone-scroll px-4 pb-5 space-y-3.5">
+              <div class="flex items-center gap-3 py-1">
+                ${avatarCircle('AD', '#95543E', 42)}
+                <div>
+                  <div class="text-sm font-bold">Ahmet Demir</div>
+                  <div class="text-xs" style="color:var(--p-muted);">Nova Hair Design · İşletme sahibi</div>
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider mb-1.5" style="color:var(--p-muted);">İşletme</div>
+                <div class="rounded-[18px] border divide-y overflow-hidden" style="background:var(--p-card); border-color:var(--p-border);">
+                  <button onclick="selectScreen('hizmetler')" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left" style="border-color:var(--p-border);">
+                    <div class="flex items-center gap-2.5"><span class="w-8 h-8 rounded-full flex items-center justify-center text-xs" style="background:var(--p-brand-soft);">✂️</span><div><div class="text-xs font-bold">Hizmetler ve fiyatlar</div><div class="text-[11px]" style="color:var(--p-muted);">Müşterilerin seçtiği liste</div></div></div><span>›</span>
+                  </button>
+                  <button onclick="selectScreen('calisanlar')" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left">
+                    <div class="flex items-center gap-2.5"><span class="w-8 h-8 rounded-full flex items-center justify-center text-xs" style="background:var(--p-brand-soft);">👥</span><div><div class="text-xs font-bold">Çalışanlar</div><div class="text-[11px]" style="color:var(--p-muted);">Ekle, pasife al, şifre sıfırla</div></div></div><span>›</span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider mb-1.5" style="color:var(--p-muted);">Ben & Raporlar</div>
+                <div class="rounded-[18px] border divide-y overflow-hidden" style="background:var(--p-card); border-color:var(--p-border);">
+                  <button onclick="selectScreen('kisisel')" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left" style="border-color:var(--p-border);">
+                    <div class="flex items-center gap-2.5"><span class="w-8 h-8 rounded-full flex items-center justify-center text-xs" style="background:var(--p-brand-soft);">👤</span><div><div class="text-xs font-bold">Kişisel bilgilerim</div><div class="text-[11px]" style="color:var(--p-muted);">Adın, telefonun, mesai saatlerin</div></div></div><span>›</span>
+                  </button>
+                  <button onclick="selectScreen('bildirimler')" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left" style="border-color:var(--p-border);">
+                    <div class="flex items-center gap-2.5"><span class="w-8 h-8 rounded-full flex items-center justify-center text-xs" style="background:var(--p-brand-soft);">🔔</span><div><div class="text-xs font-bold">Bildirimler</div><div class="text-[11px]" style="color:var(--p-muted);">İstekler, iptaller, hatırlatmalar</div></div></div><span>›</span>
+                  </button>
+                  <button onclick="selectScreen('istatistikler')" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left">
+                    <div class="flex items-center gap-2.5"><span class="w-8 h-8 rounded-full flex items-center justify-center text-xs" style="background:var(--p-brand-soft);">📊</span><div><div class="text-xs font-bold">İstatistikler</div><div class="text-[11px]" style="color:var(--p-muted);">Randevular, ciro, gelmeyenler</div></div></div><span>›</span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider mb-1.5" style="color:var(--p-muted);">Görünüm</div>
+                <div class="p-3 rounded-[18px] border space-y-2" style="background:var(--p-card); border-color:var(--p-border);">
+                  <div class="grid grid-cols-2 p-1 rounded-full border text-xs font-bold" style="background:var(--p-card-soft); border-color:var(--p-border);">
+                    <button onclick="setPhoneTheme(false)" class="py-1.5 rounded-full transition" style="background:${!isDarkPhone ? 'var(--p-brand)' : 'transparent'}; color:${!isDarkPhone ? 'var(--p-brand-ink)' : 'var(--p-muted)'};">☀️ Açık</button>
+                    <button onclick="setPhoneTheme(true)" class="py-1.5 rounded-full transition" style="background:${isDarkPhone ? 'var(--p-brand)' : 'transparent'}; color:${isDarkPhone ? 'var(--p-brand-ink)' : 'var(--p-muted)'};">🌙 Koyu</button>
+                  </div>
+                  <p class="text-[11px] text-center" style="color:var(--p-muted);">Koyu mod akşam ve loş salonda gözü yormaz.</p>
+                </div>
+              </div>
+            </div>
+          </div>`

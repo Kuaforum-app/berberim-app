@@ -37,9 +37,9 @@ export function StatsScreen() {
               accessibilityLabel={seg.label}
               accessibilityState={{ selected: on }}
               onPress={() => setDonem(seg.key)}
-              style={({ pressed }) => [s.segment, on && { backgroundColor: colors.surface }, pressed && { opacity: 0.7 }]}
+              style={({ pressed }) => [s.segment, on && s.segmentActive, pressed && { opacity: 0.7 }]}
             >
-              <Text style={[typography.eyebrow, on && { color: colors.ink }]}>{seg.label}</Text>
+              <Text style={[typography.eyebrow, on && s.segmentTextActive]}>{seg.label}</Text>
             </Pressable>
           );
         })}
@@ -63,7 +63,10 @@ export function StatsScreen() {
 
   const t = data.totals;
   const bos = t.completedCount + t.noShowCount + t.canceledCount + t.rejectedCount === 0;
-  const enYuksek = data.months.reduce((max, m) => Math.max(max, m.revenue), 0);
+
+  // Ayları en yeniden eskiye sırala (vitrine: en güncel ay üstte)
+  const monthsSorted = [...data.months].sort((a, b) => b.month.localeCompare(a.month));
+  const enYuksek = monthsSorted.reduce((max, m) => Math.max(max, m.revenue), 0);
 
   return (
     <Screen refreshing={res.refreshing} onRefresh={res.refresh}>
@@ -73,39 +76,54 @@ export function StatsScreen() {
         <Empty icon="stats-chart-outline" title="Bu dönemde geçmiş randevu yok" text="Tamamlanan randevular biriktikçe burada görünecek." />
       ) : (
         <>
-          {/* İstatistik satırı: 4 sütun, üst/alt çizgi, aralarına dikey çizgi */}
-          <View style={s.statsRow}>
-            <Stat value={String(t.completedCount)} label="Tamamlanan" />
-            <Stat value={money(t.revenue)} label="Ciro" />
-            <Stat value={String(t.noShowCount)} label="Gelmeyen" sub={`%${t.noShowPercent}`} />
-            <Stat value={String(t.canceledCount + t.rejectedCount)} label="İptal/Red" last />
+          {/* 2x2 KPI Grid */}
+          <View style={s.kpiGrid}>
+            <KPICard label="Toplam Ciro" value={money(t.revenue)} valueColor={colors.done} />
+            <KPICard label="Tamamlanan" value={String(t.completedCount)} />
+            <KPICard
+              label="Gelmeyen"
+              value={String(t.noShowCount)}
+              sub={`%${t.noShowPercent}`}
+              subColor={colors.warning}
+            />
+            <KPICard label="İptal / Red" value={String(t.canceledCount + t.rejectedCount)} />
           </View>
 
-          {/* Aylara göre */}
-          <SectionTitle title="Aylara göre" />
-          <View style={s.sectionContent}>
-            {data.months.map((m) => (
+          {/* Aylara Göre */}
+          <View style={s.sectionCard}>
+            <Text style={s.sectionHeader}>Aylara Göre</Text>
+            {monthsSorted.map((m) => (
               <View key={m.month} style={s.monthRow}>
                 <View style={s.monthHead}>
-                  <Text style={[typography.subtitle, { flex: 1 }]}>{ayEtiketi(m.month)}</Text>
-                  <Text style={typography.subtitle}>{money(m.revenue)}</Text>
+                  <Text style={[typography.caption, { flex: 1 }]}>{ayEtiketi(m.month)}</Text>
+                  <Text style={[typography.caption, { fontWeight: '600' }]}>{money(m.revenue)}</Text>
                 </View>
                 <View style={s.track}>
-                  <View style={[s.bar, { width: enYuksek > 0 ? `${Math.round((m.revenue / enYuksek) * 100)}%` : '0%' }]} />
+                  <View
+                    style={[
+                      s.bar,
+                      {
+                        width: enYuksek > 0 ? `${Math.round((m.revenue / enYuksek) * 100)}%` : '0%',
+                        backgroundColor: colors.brand2,
+                      },
+                    ]}
+                  />
                 </View>
-                <Text style={typography.caption}>{m.completedCount} randevu{m.noShowCount > 0 ? ` · ${m.noShowCount} gelmeyen` : ''}</Text>
+                <Text style={s.monthSub}>
+                  {m.completedCount} randevu{m.noShowCount > 0 ? ` · ${m.noShowCount} gelmeyen` : ''}
+                </Text>
               </View>
             ))}
           </View>
 
-          {/* Yoğun günler */}
+          {/* Yoğun Günler */}
           {data.weekdays && data.weekdays.length === 7 ? <YogunGunler days={data.weekdays} /> : null}
 
           {/* Ekip */}
           {data.staff.length > 0 ? (
             <>
               <SectionTitle title="Ekip" />
-              <View style={s.sectionContent}>
+              <View style={s.sectionCard}>
                 {data.staff.map((st, idx) => (
                   <View key={st.staffId} style={[s.row, idx !== data.staff.length - 1 && s.rowDivider]}>
                     <Text style={[typography.subtitle, { flex: 1 }]} numberOfLines={1}>{st.fullName}</Text>
@@ -123,7 +141,7 @@ export function StatsScreen() {
           {data.topServices.length > 0 ? (
             <>
               <SectionTitle title="En çok yapılan hizmetler" />
-              <View style={s.sectionContent}>
+              <View style={s.sectionCard}>
                 {data.topServices.map((svc, idx) => (
                   <View key={svc.serviceId} style={[s.row, idx !== data.topServices.length - 1 && s.rowDivider]}>
                     <Text style={[typography.subtitle, { flex: 1 }]} numberOfLines={1}>{svc.name}</Text>
@@ -146,35 +164,93 @@ function YogunGunler({ days }: { days: { dayOfWeek: number; count: number }[] })
   const sirali = [...days].sort((a, b) => a.dayOfWeek - b.dayOfWeek);
   const max = sirali.reduce((m, d) => Math.max(m, d.count), 0);
   const enYogun = max > 0 ? sirali.find((d) => d.count === max) : undefined;
+
   return (
-    <>
-      <SectionTitle title="Yoğun günler" />
-      <View style={s.sectionContent}>
-        {max === 0 ? (
-          <Text style={typography.caption}>Henüz veri yok. Tamamlanan randevular biriktikçe en yoğun gün görünür.</Text>
-        ) : (
-          <>
-            <Text style={typography.caption}>
-              En yoğun gün: <Text style={{ color: colors.ink, fontWeight: '600' }}>{GUN_UZUN[enYogun!.dayOfWeek - 1]}</Text>
-            </Text>
-            <View style={s.days} accessible accessibilityLabel={sirali.map((d) => `${GUN_UZUN[d.dayOfWeek - 1]} ${d.count} randevu`).join(', ')}>
-              {sirali.map((d) => {
-                const top = d === enYogun;
-                return (
-                  <View key={d.dayOfWeek} style={s.dayCol}>
-                    <Text style={[typography.caption, top && { color: colors.ink, fontWeight: '600' }]}>{d.count}</Text>
-                    <View style={s.dayTrack}>
-                      <View style={[s.dayBar, { height: `${Math.max(4, Math.round((d.count / max) * 100))}%`, backgroundColor: top ? colors.brand2 : colors.border }]} />
-                    </View>
-                    <Text style={[typography.eyebrow, top && { color: colors.ink }]}>{GUN_KISA[d.dayOfWeek - 1]}</Text>
-                  </View>
-                );
-              })}
-            </View>
-          </>
+    <View style={s.sectionCard}>
+      <View style={s.busyHeader}>
+        <Text style={s.sectionHeader}>Yoğun Günler</Text>
+        {enYogun && (
+          <Text style={s.busyBadge}>En yoğun: {GUN_UZUN[enYogun.dayOfWeek - 1]}</Text>
         )}
       </View>
-    </>
+      {max === 0 ? (
+        <Text style={[typography.caption, { marginTop: spacing.sm }]}>Henüz veri yok. Tamamlanan randevular biriktikçe en yoğun gün görünür.</Text>
+      ) : (
+        <View
+          style={s.days}
+          accessible
+          accessibilityLabel={sirali.map((d) => `${GUN_UZUN[d.dayOfWeek - 1]} ${d.count} randevu`).join(', ')}
+        >
+          {sirali.map((d) => {
+            const top = d === enYogun;
+            const h = max > 0 ? Math.max(4, Math.round((d.count / max) * 100)) : 0;
+            return (
+              <View key={d.dayOfWeek} style={s.dayCol}>
+                <Text
+                  style={[
+                    typography.eyebrow,
+                    { fontSize: 10, fontWeight: '600' },
+                    top ? { color: colors.brand2 } : { color: colors.muted },
+                  ]}
+                >
+                  {d.count}
+                </Text>
+                <View style={s.dayTrack}>
+                  <View
+                    style={[
+                      s.dayBar,
+                      {
+                        height: `${h}%`,
+                        backgroundColor: top ? colors.brand2 : colors.soft,
+                        borderTopLeftRadius: radius.sm,
+                        borderTopRightRadius: radius.sm,
+                      },
+                    ]}
+                  />
+                </View>
+                <Text
+                  style={[
+                    typography.eyebrow,
+                    { fontSize: 10 },
+                    top ? { color: colors.ink, fontWeight: '600' } : { color: colors.muted },
+                  ]}
+                >
+                  {GUN_KISA[d.dayOfWeek - 1]}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function KPICard({
+  label,
+  value,
+  valueColor,
+  sub,
+  subColor,
+}: {
+  label: string;
+  value: string;
+  valueColor?: string;
+  sub?: string;
+  subColor?: string;
+}) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
+  return (
+    <View style={s.kpiCard}>
+      <Text style={[typography.eyebrow, { color: colors.muted }]}>{label}</Text>
+      <Text style={[typography.valueLg, { color: valueColor ?? colors.ink }]} numberOfLines={1} adjustsFontSizeToFit>
+        {value}
+      </Text>
+      {sub ? (
+        <Text style={[typography.eyebrow, { fontSize: 11, color: subColor ?? colors.warning }]}>{sub}</Text>
+      ) : null}
+    </View>
   );
 }
 
@@ -196,105 +272,108 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
   );
 }
 
-function Stat({ value, label, sub, last }: { value: string; label: string; sub?: string; last?: boolean }) {
-  const { colors } = useTheme();
-  const s = useStyles();
-  return (
-    <View style={[s.stat, !last && s.statDivider]}>
-      <Text style={[s.statValue, { color: colors.ink }]} numberOfLines={1} adjustsFontSizeToFit>
-        {value}
-      </Text>
-      <Text style={s.statLabel} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>
-        {label}
-      </Text>
-      {sub ? (
-        <Text style={[s.statLabel, { color: colors.faint }]} numberOfLines={1}>
-          {sub}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
 const useStyles = makeStyles((colors, { typography }) => ({
   head: { gap: spacing.sm },
   segmentRow: {
     flexDirection: 'row',
     backgroundColor: colors.soft,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radius.pill,
     padding: 4,
-    gap: 4
   },
   segment: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.pill
+    borderRadius: radius.pill,
+  },
+  segmentActive: {
+    backgroundColor: colors.surface,
+    shadowColor: colors.ink,
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  segmentTextActive: {
+    color: colors.ink,
   },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
-    minHeight: 44,
+    minHeight: 40,
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-    maxWidth: 200
+    maxWidth: 200,
   },
-  // İstatistik satırı
-  statsRow: {
+  // 2x2 KPI Grid
+  kpiGrid: {
     flexDirection: 'row',
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: colors.border,
-    paddingVertical: spacing.md
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    marginBottom: spacing.xs,
   },
-  stat: {
+  kpiCard: {
     flex: 1,
-    paddingHorizontal: spacing.xs,
-    gap: spacing.xs
+    minWidth: '48%',
+    maxWidth: '50%',
+    padding: spacing.md,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    gap: spacing.xs,
   },
-  statDivider: {
-    borderRightWidth: 1,
-    borderRightColor: colors.border
+  // Section Card (Aylara Göre, Yoğun Günler, Ekip, Hizmetler)
+  sectionCard: {
+    padding: spacing.lg,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    gap: spacing.md,
   },
-  statValue: {
-    ...typography.valueLg,
-  },
-  statLabel: {
+  sectionHeader: {
     ...typography.eyebrow,
-    textTransform: 'none' as const,
-    letterSpacing: 0,
-    lineHeight: 15
+    color: colors.muted,
   },
-  // Bölüm içerikleri
-  sectionContent: {
-    gap: 0
+  busyHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
-  // Aylara göre
+  busyBadge: {
+    ...typography.eyebrow,
+    fontSize: 11,
+    color: colors.brand2,
+  },
+  // Aylara Göre
   monthRow: {
     gap: spacing.xs,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border
   },
   monthHead: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm
+    gap: spacing.sm,
   },
   track: {
     height: 6,
     borderRadius: radius.pill,
     backgroundColor: colors.soft,
-    overflow: 'hidden'
+    overflow: 'hidden',
   },
   bar: {
     height: 6,
     borderRadius: radius.pill,
-    backgroundColor: colors.brand2
+  },
+  monthSub: {
+    ...typography.caption,
+    fontSize: 10,
   },
   // Ortak satır (ekip, hizmetler)
   row: {
@@ -302,25 +381,25 @@ const useStyles = makeStyles((colors, { typography }) => ({
     alignItems: 'center',
     gap: spacing.sm,
     paddingVertical: spacing.md,
-    minHeight: 52
+    minHeight: 52,
   },
   rowDivider: {
     borderBottomWidth: 1,
-    borderBottomColor: colors.border
+    borderBottomColor: colors.border,
   },
   rowEnd: {
-    alignItems: 'flex-end'
+    alignItems: 'flex-end',
   },
-  // Yoğun günler
+  // Yoğun Günler
   days: {
     flexDirection: 'row',
     gap: spacing.xs,
-    marginTop: spacing.sm
+    marginTop: spacing.sm,
   },
   dayCol: {
     flex: 1,
     alignItems: 'center',
-    gap: spacing.xs
+    gap: spacing.xs,
   },
   dayTrack: {
     height: 72,
@@ -328,10 +407,12 @@ const useStyles = makeStyles((colors, { typography }) => ({
     justifyContent: 'flex-end',
     borderRadius: radius.sm,
     backgroundColor: colors.soft,
-    overflow: 'hidden'
+    overflow: 'hidden',
   },
   dayBar: {
     width: '100%',
-    borderRadius: radius.sm
-  }
+    borderBottomLeftRadius: radius.sm,
+    borderBottomRightRadius: radius.sm,
+  },
 }));
+

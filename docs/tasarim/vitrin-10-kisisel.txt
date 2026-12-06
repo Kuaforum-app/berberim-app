@@ -1,0 +1,103 @@
+/* Tasarim vitrini (Gemini, 6 Ara 2026) - tema degiskenleri */
+.phone-shell {
+      --p-bg: #F5EDE6;
+      --p-card: #FFFFFF;
+      --p-card-soft: #EFE4DA;
+      --p-border: #E6D8CC;
+      --p-ink: #231A15;
+      --p-muted: #76675D;
+      --p-brand: #95543E;
+      --p-brand-soft: #F3E3DC;
+      --p-brand-ink: #FFFFFF;
+      --p-olive: #4F6832;
+      --p-olive-soft: #E9F0E1;
+      --p-amber: #A66B20;
+      --p-amber-soft: #FBF1DF;
+      --p-danger: #B33B2E;
+      --p-danger-soft: #FCEAE8;
+      --p-tab-bg: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .phone-shell.phone-dark {
+      --p-bg: #16110E;
+      --p-card: #221B17;
+      --p-card-soft: #2C231E;
+      --p-border: #352A24;
+      --p-ink: #F5EDE6;
+      --p-muted: #A99A90;
+      --p-brand: #C47A5E;
+      --p-brand-soft: #33221B;
+      --p-brand-ink: #16110E;
+      --p-olive: #8FB463;
+      --p-olive-soft: #222B1B;
+      --p-amber: #E2A957;
+      --p-amber-soft: #2E2417;
+      --p-danger: #E07065;
+      --p-danger-soft: #331D1B;
+      --p-tab-bg: #1D1713;
+    }
+
+    
+/* Ekran */
+      {
+        id: 'kisisel',
+        short: '10 Kişisel',
+        tag: 'Profil & Mesai',
+        title: 'Kişisel Bilgilerim — Tek Satıra Oturan 7 Gün & Kart Grupları',
+        summary: 'Alt satıra tek başına düşen “Paz” günü düzeltildi; tüm 7 gün eşit genişlikte tek satıra oturdu ve form iki net karta bölündü.',
+        changes: [
+          'İzin günleri 7 sütunlu eşit ızgarada (Pzt–Paz) tek satıra sığdırıldı; seçili izin günü net terakota vurgulu.',
+          'Mesai saatleri ve kişisel bilgiler iki ayrı beyaz kart içine alınarak okuma kolaylaştırıldı.'
+        ],
+        render: () => `
+          <div class="flex flex-col h-full">
+            ${statusBar(false)}
+            ${backHeader('Kişisel bilgilerim')}
+            <div class="phone-scroll px-4 py-3.5 space-y-3.5">
+              <div class="flex items-center gap-3.5">
+                ${avatarCircle('AD', '#95543E', 52)}
+                <div>
+                  <div class="text-sm font-bold">Ahmet Demir</div>
+                  <button class="text-xs font-semibold mt-0.5" style="color:var(--p-brand);">Fotoğrafı değiştir</button>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-[18px] border space-y-3" style="background:var(--p-card); border-color:var(--p-border);">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-xs font-bold">İşletme saatlerini kullan</div>
+                    <div class="text-[11px]" style="color:var(--p-muted);">Kapalıysa kendi saatlerini seçersin</div>
+                  </div>
+                  <div class="w-10 h-6 rounded-full p-0.5 flex justify-end" style="background:var(--p-brand);"><div class="w-5 h-5 rounded-full bg-white"></div></div>
+                </div>
+                <div>
+                  <div class="text-xs font-bold mb-2">İzin günlerim</div>
+                  <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold">
+                    ${['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map((d,i) => `
+                      <div class="py-2 rounded-xl border" style="background:${i===6 ? 'var(--p-brand)' : 'var(--p-card-soft)'}; color:${i===6 ? 'var(--p-brand-ink)' : 'var(--p-ink)'}; border-color:${i===6 ? 'var(--p-brand)' : 'var(--p-border)'};">${d}</div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-[18px] border space-y-2.5" style="background:var(--p-card); border-color:var(--p-border);">
+                <div>
+                  <div class="text-[11px] font-semibold mb-1" style="color:var(--p-muted);">Ad soyad</div>
+                  <div class="px-3 py-2 rounded-xl border text-xs font-medium" style="background:var(--p-bg); border-color:var(--p-border);">Ahmet Demir</div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="col-span-2">
+                    <div class="text-[11px] font-semibold mb-1" style="color:var(--p-muted);">Ünvan</div>
+                    <div class="px-3 py-2 rounded-xl border text-xs font-medium" style="background:var(--p-bg); border-color:var(--p-border);">Saç Tasarımcısı</div>
+                  </div>
+                  <div>
+                    <div class="text-[11px] font-semibold mb-1" style="color:var(--p-muted);">Deneyim</div>
+                    <div class="px-3 py-2 rounded-xl border text-xs font-medium" style="background:var(--p-bg); border-color:var(--p-border);">12 yıl</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="p-3.5 border-t shrink-0" style="background:var(--p-bg); border-color:var(--p-border);">
+              <button class="w-full py-3 rounded-full text-xs font-bold" style="background:var(--p-brand); color:var(--p-brand-ink);">Kaydet</button>
+            </div>
+          </div>`

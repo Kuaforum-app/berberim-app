@@ -104,24 +104,27 @@ export function CalendarScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
       <View style={s.stripWrap}>
-        <View style={s.weekNav}>
+        <View style={s.navRow}>
           <Pressable accessibilityRole="button" accessibilityLabel="Önceki hafta" onPress={() => cal.shiftWeek(-1)} style={s.weekBtn}>
-            <Ionicons name="chevron-back-outline" size={18} color={colors.ink} />
+            <Ionicons name="chevron-back-outline" size={22} color={colors.ink} />
           </Pressable>
-          <Text style={s.weekLabel}>{dayLong(cal.date)}</Text>
+          <Text style={s.screenTitle} numberOfLines={1} adjustsFontSizeToFit>{dayLong(cal.date)}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Sonraki hafta" onPress={() => cal.shiftWeek(1)} style={s.weekBtn}>
+            <Ionicons name="chevron-forward-outline" size={22} color={colors.ink} />
+          </Pressable>
+        </View>
+        <View style={s.dateRow}>
+          <View />
           {cal.date !== todayIso() ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Bugüne dön" onPress={cal.goToday} style={s.todayBtn}>
               <Text style={s.todayBtnText}>Bugün</Text>
             </Pressable>
           ) : null}
-          <Pressable accessibilityRole="button" accessibilityLabel="Sonraki hafta" onPress={() => cal.shiftWeek(1)} style={s.weekBtn}>
-            <Ionicons name="chevron-forward-outline" size={18} color={colors.ink} />
-          </Pressable>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.strip}>
           {cal.strip.map((d) => {
             const on = d === cal.date;
-            const isClosed = false; // closed days not in strip currently
+            const isClosed = false;
             return (
               <Pressable
                 accessibilityRole="button"
@@ -155,7 +158,7 @@ export function CalendarScreen() {
               )}
             </View>
             <Text style={s.staffSelectorName}>{selectedLabel}</Text>
-            <Ionicons name="chevron-down-outline" size={16} color={colors.muted} />
+            <Text style={s.staffSelectorChange}>Değiştir ▾</Text>
           </Pressable>
         )}
       </View>
@@ -170,6 +173,7 @@ export function CalendarScreen() {
             <DayGrid
               layout={cal.layout}
               nowMinutes={cal.nowMinutes}
+              dateKey={cal.date}
               onPressAppointment={act.select}
               onPressBlock={setEditing}
               onPressGap={(start) => nav.navigate('ManualAppointment', { date: cal.date, time: start.slice(0, 5), staffId: cal.staffId ?? undefined })}
@@ -186,7 +190,6 @@ export function CalendarScreen() {
                   <Button label="Mola ekle" icon="cafe-outline" variant="secondary" small onPress={() => setBlockOpen(true)} style={{ flex: 1 }} />
                 </View>
               }
-              dateKey={cal.date}
             />
           ) : (
             <ScrollView style={s.emptyScroll} contentContainerStyle={s.emptyContent}>
@@ -290,31 +293,27 @@ export function CalendarScreen() {
 
 const useStyles = makeStyles((colors, { typography }) => ({
   stripWrap: { backgroundColor: colors.cream, borderBottomWidth: 1, borderBottomColor: colors.border },
-  weekNav: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, paddingTop: spacing.sm, gap: spacing.xs },
+  navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xs },
   weekBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  weekLabel: { ...typography.heading, flex: 1, textAlign: 'center' },
-  todayBtn: { minHeight: 44, paddingHorizontal: spacing.md, justifyContent: 'center' },
+  screenTitle: { ...typography.display, textAlign: 'center', flex: 1 },
+  dateRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingBottom: spacing.md },
+  datePill: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  datePillText: { ...typography.caption, color: colors.ink },
+  todayBtn: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   todayBtnText: { ...typography.link, color: colors.brand2 },
   strip: { paddingHorizontal: spacing.md, paddingVertical: spacing.md, gap: spacing.xs },
-  day: { width: 48, paddingVertical: spacing.sm, borderRadius: radius.md, gap: 2, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  dayOn: { backgroundColor: colors.brand2 },
+  day: { width: 48, paddingVertical: spacing.md, borderRadius: radius.xl, gap: 2, minHeight: 56, alignItems: 'center', justifyContent: 'center' },
+  dayOn: { backgroundColor: colors.brand2, shadowColor: colors.brand2, shadowOpacity: 0.2, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
   dayClosed: { backgroundColor: colors.dangerSoft },
   dayName: { ...typography.eyebrow, color: colors.muted },
   dayNum: { ...typography.subtitle, color: colors.ink },
-  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.brand2 },
+  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.brand2, marginTop: 2 },
   dotEmpty: { height: 5 },
   closedBadge: { ...typography.eyebrow, color: colors.danger, marginTop: 2 },
-  gridHeader: { paddingTop: spacing.md, gap: 2 },
-  emptyScroll: { flex: 1 },
-  emptyContent: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xxxl },
-  listHeader: { paddingTop: spacing.md, gap: 2 },
-  blockRow: { flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, minHeight: 52 },
-  blockStripe: { width: 3, borderRadius: 2, backgroundColor: colors.border },
-  blockContent: { flex: 1, gap: spacing.xs },
-  blockTopRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   staffSelector: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: spacing.md,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
@@ -324,15 +323,24 @@ const useStyles = makeStyles((colors, { typography }) => ({
     borderTopColor: colors.border,
   },
   staffSelectorAvatar: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
     backgroundColor: colors.brand2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   staffSelectorInitials: { ...typography.eyebrow, color: colors.onBrand },
   staffSelectorName: { ...typography.subtitle, color: colors.ink, flex: 1 },
+  staffSelectorChange: { ...typography.caption, color: colors.muted },
+  gridHeader: { paddingTop: spacing.md, gap: 2 },
+  emptyScroll: { flex: 1 },
+  emptyContent: { flexGrow: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xxxl },
+  listHeader: { paddingTop: spacing.md, gap: 2 },
+  blockRow: { flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, minHeight: 52 },
+  blockStripe: { width: 3, borderRadius: 2, backgroundColor: colors.border },
+  blockContent: { flex: 1, gap: spacing.xs },
+  blockTopRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   sheetRow: {
     flexDirection: 'row',
     alignItems: 'center',

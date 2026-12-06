@@ -1,0 +1,108 @@
+/* Tasarim vitrini (Gemini, 6 Ara 2026) - tema degiskenleri */
+.phone-shell {
+      --p-bg: #F5EDE6;
+      --p-card: #FFFFFF;
+      --p-card-soft: #EFE4DA;
+      --p-border: #E6D8CC;
+      --p-ink: #231A15;
+      --p-muted: #76675D;
+      --p-brand: #95543E;
+      --p-brand-soft: #F3E3DC;
+      --p-brand-ink: #FFFFFF;
+      --p-olive: #4F6832;
+      --p-olive-soft: #E9F0E1;
+      --p-amber: #A66B20;
+      --p-amber-soft: #FBF1DF;
+      --p-danger: #B33B2E;
+      --p-danger-soft: #FCEAE8;
+      --p-tab-bg: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .phone-shell.phone-dark {
+      --p-bg: #16110E;
+      --p-card: #221B17;
+      --p-card-soft: #2C231E;
+      --p-border: #352A24;
+      --p-ink: #F5EDE6;
+      --p-muted: #A99A90;
+      --p-brand: #C47A5E;
+      --p-brand-soft: #33221B;
+      --p-brand-ink: #16110E;
+      --p-olive: #8FB463;
+      --p-olive-soft: #222B1B;
+      --p-amber: #E2A957;
+      --p-amber-soft: #2E2417;
+      --p-danger: #E07065;
+      --p-danger-soft: #331D1B;
+      --p-tab-bg: #1D1713;
+    }
+
+    
+/* Ekran */
+      {
+        id: 'qr',
+        short: '04 QR & Afiş',
+        tag: 'Salon Vitrini',
+        title: 'QR Ekranı — Hazır Ayna/Masa Afişi Görünümü',
+        summary: 'Düz siyah-beyaz teknik QR kutusu yerine, salonun logosuyla çerçevelenmiş yazdırılabilir ayna afişi kartı ve tek dokunuşla kopyalanan WhatsApp metni.',
+        changes: [
+          'QR kodu “Aynaya / Masaya Asmalık Kart” estetiğinde çerçevelendi; esnaf uygulamayı açtığı an profesyonel bir materyal elde ettiğini hisseder.',
+          'Raw IP/link yerine temiz alan adı rozeti (hadibakima.com/b/nova-hair) ve “Afiş İndir / Yazdır” + “Paylaş” butonları konuldu.',
+          'WhatsApp Karşılama Mesajı kartının başlığına doğrudan “Kopyala” butonu eklendi; ekranın altında kesilen buton sorunu bitti.'
+        ],
+        render: () => `
+          <div class="flex flex-col h-full">
+            <div class="shrink-0 border-b" style="background:var(--p-bg); border-color:var(--p-border);">
+              ${statusBar(false)}
+              <div class="px-4 pb-2.5 flex items-center justify-between">
+                <h2 class="font-serif-display text-2xl font-bold leading-none">QR & Link</h2>
+                <button onclick="selectScreen('menu')" class="w-8 h-8 rounded-full border flex items-center justify-center" style="background:var(--p-card); border-color:var(--p-border);">☰</button>
+              </div>
+            </div>
+            <div class="phone-scroll px-4 py-3.5 space-y-3.5">
+              <!-- Poster Frame QR Card -->
+              <div class="p-4 rounded-[22px] border text-center shadow-sm" style="background:var(--p-card); border-color:var(--p-border);">
+                <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2" style="background:var(--p-brand-soft); color:var(--p-brand);">Randevu İçin Okutun</div>
+                <div class="font-serif-display text-lg font-bold">Nova Hair Design</div>
+                <!-- Stylized QR -->
+                <div class="w-40 h-40 mx-auto my-3 p-3 rounded-2xl border-2 flex items-center justify-center bg-white" style="border-color:var(--p-brand);">
+                  <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <rect x="4" y="4" width="26" height="26" rx="5" fill="none" stroke="#231A15" stroke-width="6"/>
+                    <rect x="11" y="11" width="12" height="12" rx="2.5" fill="#95543E"/>
+                    <rect x="70" y="4" width="26" height="26" rx="5" fill="none" stroke="#231A15" stroke-width="6"/>
+                    <rect x="77" y="11" width="12" height="12" rx="2.5" fill="#95543E"/>
+                    <rect x="4" y="70" width="26" height="26" rx="5" fill="none" stroke="#231A15" stroke-width="6"/>
+                    <rect x="11" y="77" width="12" height="12" rx="2.5" fill="#95543E"/>
+                    <rect x="38" y="8" width="8" height="8" rx="2" fill="#231A15"/>
+                    <rect x="52" y="14" width="8" height="8" rx="2" fill="#231A15"/>
+                    <rect x="38" y="38" width="24" height="24" rx="6" fill="#95543E"/>
+                    <path d="M45 50l3.5 3.5L56 46" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <rect x="8" y="40" width="8" height="8" rx="2" fill="#231A15"/>
+                    <rect x="20" y="48" width="8" height="8" rx="2" fill="#231A15"/>
+                    <rect x="70" y="40" width="8" height="8" rx="2" fill="#231A15"/>
+                    <rect x="84" y="52" width="8" height="8" rx="2" fill="#231A15"/>
+                    <rect x="40" y="72" width="8" height="8" rx="2" fill="#231A15"/>
+                    <rect x="54" y="82" width="10" height="10" rx="2" fill="#231A15"/>
+                    <rect x="74" y="72" width="14" height="14" rx="3" fill="#231A15"/>
+                  </svg>
+                </div>
+                <div class="text-xs font-semibold truncate px-2" style="color:var(--p-brand);">hadibakima.com/b/nova-hair</div>
+                <div class="grid grid-cols-2 gap-2 mt-3">
+                  <button class="py-2 rounded-full text-xs font-bold border" style="border-color:var(--p-border); background:var(--p-card-soft);">Afiş İndir</button>
+                  <button class="py-2 rounded-full text-xs font-bold" style="background:var(--p-brand); color:var(--p-brand-ink);">Paylaş</button>
+                </div>
+              </div>
+
+              <!-- WhatsApp Greeting Card with Inline Copy -->
+              <div class="p-3.5 rounded-[18px] border space-y-2" style="background:var(--p-card); border-color:var(--p-border);">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider" style="color:var(--p-muted);">WhatsApp Karşılama</span>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full" style="background:var(--p-brand-soft); color:var(--p-brand);">Kopyala</span>
+                </div>
+                <div class="p-2.5 rounded-xl text-xs leading-relaxed" style="background:var(--p-card-soft);">
+                  Nova Hair Design 👋 Merhaba! Randevunuzu buradan 30 saniyede alabilirsiniz: hadibakima.com/b/nova-hair
+                </div>
+              </div>
+            </div>
+            ${tabBar('qr')}
+          </div>`

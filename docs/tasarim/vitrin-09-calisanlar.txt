@@ -1,0 +1,89 @@
+/* Tasarim vitrini (Gemini, 6 Ara 2026) - tema degiskenleri */
+.phone-shell {
+      --p-bg: #F5EDE6;
+      --p-card: #FFFFFF;
+      --p-card-soft: #EFE4DA;
+      --p-border: #E6D8CC;
+      --p-ink: #231A15;
+      --p-muted: #76675D;
+      --p-brand: #95543E;
+      --p-brand-soft: #F3E3DC;
+      --p-brand-ink: #FFFFFF;
+      --p-olive: #4F6832;
+      --p-olive-soft: #E9F0E1;
+      --p-amber: #A66B20;
+      --p-amber-soft: #FBF1DF;
+      --p-danger: #B33B2E;
+      --p-danger-soft: #FCEAE8;
+      --p-tab-bg: #FFFFFF;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .phone-shell.phone-dark {
+      --p-bg: #16110E;
+      --p-card: #221B17;
+      --p-card-soft: #2C231E;
+      --p-border: #352A24;
+      --p-ink: #F5EDE6;
+      --p-muted: #A99A90;
+      --p-brand: #C47A5E;
+      --p-brand-soft: #33221B;
+      --p-brand-ink: #16110E;
+      --p-olive: #8FB463;
+      --p-olive-soft: #222B1B;
+      --p-amber: #E2A957;
+      --p-amber-soft: #2E2417;
+      --p-danger: #E07065;
+      --p-danger-soft: #331D1B;
+      --p-tab-bg: #1D1713;
+    }
+
+    
+/* Ekran */
+      {
+        id: 'calisanlar',
+        short: '09 Çalışanlar',
+        tag: 'Ekip Yönetimi',
+        title: 'Çalışanlar — Rol Rozetli Ferah Ekip Kartları',
+        summary: 'Her personelin altındaki iki dev buton (Şifre sıfırla / Pasife al) yerine temiz ekip kartları ve sağ üstte kompakt aksiyon menüsü.',
+        changes: [
+          'Her çalışan kendi beyaz kartında; rolü renkli küçük rozetle (İşletme sahibi / Renk Uzmanı) ayrıştırıldı.',
+          'İkincil işlemler (Şifre sıfırla, Pasife al) sağ üstteki ⋯ menüsüne alınarak görsel karmaşa sıfırlandı.'
+        ],
+        render: () => `
+          <div class="flex flex-col h-full">
+            ${statusBar(false)}
+            ${backHeader('Çalışanlar')}
+            <div class="phone-scroll px-4 py-3.5 space-y-3">
+              <div class="p-3.5 rounded-[18px] border flex items-center justify-between" style="background:var(--p-card); border-color:var(--p-border);">
+                <div class="flex items-center gap-3">
+                  ${avatarCircle('AD', '#95543E', 42)}
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-bold">Ahmet Demir</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--p-brand-soft); color:var(--p-brand);">Sahip</span>
+                    </div>
+                    <div class="text-[11px] mt-0.5" style="color:var(--p-muted);">owner@demo.com</div>
+                  </div>
+                </div>
+                <span class="text-sm px-2" style="color:var(--p-muted);">⋯</span>
+              </div>
+
+              <div class="p-3.5 rounded-[18px] border flex items-center justify-between" style="background:var(--p-card); border-color:var(--p-border);">
+                <div class="flex items-center gap-3">
+                  ${avatarCircle('MK', '#4F6832', 42)}
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-bold">Mehmet Kaya</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:var(--p-olive-soft); color:var(--p-olive);">Aktif</span>
+                    </div>
+                    <div class="text-[11px] mt-0.5" style="color:var(--p-muted);">Renk Uzmanı · mehmet@demo.com</div>
+                  </div>
+                </div>
+                <span class="text-sm px-2" style="color:var(--p-muted);">⋯</span>
+              </div>
+            </div>
+            <div class="p-3.5 border-t grid grid-cols-5 gap-2 shrink-0" style="background:var(--p-bg); border-color:var(--p-border);">
+              <button class="col-span-3 py-3 rounded-full text-xs font-bold" style="background:var(--p-brand); color:var(--p-brand-ink);">✈ Davet et</button>
+              <button class="col-span-2 py-3 rounded-full text-xs font-bold border" style="background:var(--p-card); border-color:var(--p-border);">Elle ekle</button>
+            </div>
+          </div>`

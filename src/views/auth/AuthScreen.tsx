@@ -40,7 +40,9 @@ export function AuthScreen() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.cream }} behavior={KEYBOARD_BEHAVIOR}>
       <ScrollView contentContainerStyle={{ padding: spacing.xl, paddingTop: insets.top + spacing.xxl, paddingBottom: insets.bottom + spacing.xxxl, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
         <Gradient style={[s.hero, { marginTop: -(insets.top + spacing.xxl), paddingTop: insets.top + spacing.xxxl }]}>
-          <Image source={require('../../../assets/brand-mark-dark.png')} style={s.logo} accessibilityIgnoresInvertColors />
+          <View style={s.logoWrapper}>
+            <Image source={require('../../../assets/brand-mark.png')} style={s.logo} accessibilityIgnoresInvertColors />
+          </View>
           <Text style={s.heroTitle} accessibilityLabel="HadiBakıma">
             <Text style={{ color: colors.accent }}>Hadi</Text>Bakıma
           </Text>
@@ -53,9 +55,9 @@ export function AuthScreen() {
 
         {showRecent && (
           <View style={{ gap: spacing.sm }}>
-            <SectionTitle title="Son giriş yapanlar" />
+            <SectionTitle title="Hızlı Giriş" />
             {recentProfiles.map((p) => (
-              <View key={p.staffId} style={s.recentRow}>
+              <View key={p.staffId} style={s.recentCard}>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => vm.pickProfile(p)}
@@ -69,7 +71,18 @@ export function AuthScreen() {
                     </Text>
                   </View>
                 </Pressable>
+                <View style={s.recentPill}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${p.businessName} ile devam et`}
+                    onPress={() => vm.pickProfile(p)}
+                    hitSlop={8}
+                  >
+                    <Text style={s.recentPillText}>Devam</Text>
+                  </Pressable>
+                </View>
                 <Pressable
+                  accessibilityRole="button"
                   accessibilityLabel="Listeden kaldır"
                   hitSlop={12}
                   onPress={() => forgetRecentProfile(p.staffId)}
@@ -94,7 +107,7 @@ export function AuthScreen() {
         <View style={s.tabs}>
           {(['login', 'register'] as const).map((m) => (
             <Pressable accessibilityRole="tab" accessibilityState={{ selected: vm.mode === m }} key={m} style={[s.tab, vm.mode === m && s.tabOn]} onPress={() => vm.switchMode(m)}>
-              <Text style={[s.tabText, vm.mode === m && { color: colors.ink }]}>{m === 'login' ? 'Giriş yap' : 'İşletme hesabıyla kaydol'}</Text>
+              <Text style={[s.tabText, vm.mode === m && { color: colors.ink }]}>{m === 'login' ? 'Giriş yap' : 'İşletme kaydı'}</Text>
             </Pressable>
           ))}
         </View>
@@ -120,7 +133,7 @@ export function AuthScreen() {
         {social ? null : (
         <>
         {vm.picked ? (
-          <View style={[s.recentRow, { gap: spacing.md }]}>
+          <View style={[s.recentCard, { gap: spacing.md }]}>
             <Avatar name={vm.picked.businessName} size={36} />
             <View style={{ flex: 1 }}>
               <Text style={typography.subtitle}>{vm.picked.businessName}</Text>
@@ -232,10 +245,26 @@ const useStyles = makeStyles((colors: Palette, { typography }) => ({
     borderBottomRightRadius: radius.xl,
     overflow: 'hidden',
   },
+  logoWrapper: {
+    width: 56,
+    height: 56,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.sm,
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
+  },
+  logo: { width: 32, height: 32 },
   heroTitle: { ...typography.display, fontSize: 34, color: colors.onBrand, letterSpacing: -0.3 },
   heroLead: { color: 'rgba(251, 243, 238, 0.82)', fontSize: 15, lineHeight: 22, textAlign: 'center', maxWidth: 320 },
   invite: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, padding: spacing.lg, marginTop: spacing.sm },
-  logo: { width: 88, height: 88, marginBottom: spacing.xs },
   tabs: { flexDirection: 'row', backgroundColor: colors.neutralSoft, borderRadius: radius.pill, padding: 4 },
   tab: { flex: 1, paddingVertical: 11, alignItems: 'center', borderRadius: radius.pill },
   tabOn: { backgroundColor: colors.surface },
@@ -243,5 +272,26 @@ const useStyles = makeStyles((colors: Palette, { typography }) => ({
   link: { color: colors.brand2, fontWeight: '600' },
   orRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   orLine: { flex: 1, height: 1, backgroundColor: colors.border },
-  recentRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, paddingVertical: spacing.xs, paddingLeft: spacing.md, paddingRight: spacing.xs },
+  recentCard: { 
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    justifyContent: 'space-between',
+    backgroundColor: colors.surface, 
+    borderRadius: radius.xl, 
+    borderWidth: 1, 
+    borderColor: colors.border, 
+    paddingVertical: spacing.sm, 
+    paddingHorizontal: spacing.md 
+  },
+  recentPill: {
+    backgroundColor: colors.brand2 + '15',
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  recentPillText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.brand2,
+  },
 }));

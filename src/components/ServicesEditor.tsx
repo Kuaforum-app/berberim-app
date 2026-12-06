@@ -47,77 +47,119 @@ export function ServicesEditor({
       {/* ---------- Tek işlemler ---------- */}
       {section !== 'packages' ? (
         <>
-      <SectionTitle title="Tek işlemler" action={addLink ? { label: '+ Ekle', onPress: vm.openNew } : undefined} />
-      {ideas.length > 0 ? (
-        <View style={{ gap: 6 }}>
-          <Text style={typography.caption}>Hızlı ekle:</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {ideas.map((n) => (
-              <Chip
-                key={n}
-                label={`+ ${n}`}
-                onPress={() => {
-                  vm.openNew();
-                  vm.patch({ name: n });
-                }}
-              />
-            ))}
-          </View>
-        </View>
-      ) : null}
-      {singles.length === 0 ? (
-        <Empty icon="cut-outline" title="Henüz hizmet yok" text="Saç kesimi, sakal gibi tek işlemlerini ekle. Hizmet olmadan müşteri randevu isteyemez." />
-      ) : (
-        singles.map((s) => <ServiceRow key={s.id} s={s} onPress={() => vm.openEdit(s)} />)
-      )}
+          <SectionTitle title="Tek işlemler" action={addLink ? { label: '+ Ekle', onPress: vm.openNew } : undefined} />
+          {ideas.length > 0 ? (
+            <View style={{ gap: 6, marginBottom: spacing.sm }}>
+              <Text style={typography.caption}>Hızlı ekle:</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {ideas.map((n) => (
+                  <Chip
+                    key={n}
+                    label={`+ ${n}`}
+                    onPress={() => {
+                      vm.openNew();
+                      vm.patch({ name: n });
+                    }}
+                  />
+                ))}
+              </View>
+            </View>
+          ) : null}
+          {singles.length === 0 ? (
+            <Empty icon="cut-outline" title="Henüz hizmet yok" text="Saç kesimi, sakal gibi tek işlemlerini ekle. Hizmet olmadan müşteri randevu isteyemez." />
+          ) : (
+            <View
+              style={{
+                backgroundColor: colors.surface,
+                borderRadius: radius.xl,
+                borderWidth: 1,
+                borderColor: colors.border,
+                overflow: 'hidden',
+              }}
+            >
+              {singles.map((s, idx) => (
+                <ServiceRow key={s.id} s={s} onPress={() => vm.openEdit(s)} isLast={idx === singles.length - 1} />
+              ))}
+            </View>
+          )}
         </>
       ) : null}
 
       {/* ---------- Paket işlemler ---------- */}
       {section !== 'singles' ? (
         <>
-      <SectionTitle title="Paket işlemler" action={activeSingles.length >= 2 ? { label: '+ Paket oluştur', onPress: () => vm.openPackage() } : undefined} />
-      <Text style={typography.caption}>Birkaç işlemi tek fiyata sun. Müşteri paketi seçince içindekileri ayrıca seçemez.</Text>
-      {packages.map((s) => (
-        <ServiceRow
-          key={s.id}
-          s={s}
-          onPress={() => vm.openEdit(s)}
-          sub={(s.includesServiceIds ?? []).map(nameOf).filter(Boolean).join(' + ')}
-          saving={partsTotal(vm.services, s.includesServiceIds ?? []).price - s.price}
-        />
-      ))}
-      {packageIdeas.length > 0 ? (
-        <View style={{ gap: spacing.sm }}>
-          <Text style={[typography.caption, { fontWeight: '600' }]}>Önerilen paketler</Text>
-          {packageIdeas.map((p) => (
-            <Pressable
-              key={p.name}
-              accessibilityRole="button"
-              accessibilityLabel={p.convertId != null ? `${p.name} hizmetini pakete çevir` : `${p.name} paketini oluştur`}
-              onPress={() => vm.openPackage(p)}
-              style={({ pressed }) => [
-                { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, minHeight: 56, borderRadius: radius.lg, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.brand2, backgroundColor: colors.soft },
-                pressed && { opacity: 0.8 },
-              ]}
+          <SectionTitle
+            title="Paket işlemler"
+            action={activeSingles.length >= 2 ? { label: '+ Paket oluştur', onPress: () => vm.openPackage() } : undefined}
+          />
+          <Text style={typography.caption}>Birkaç işlemi tek fiyata sun. Müşteri paketi seçince içindekileri ayrıca seçemez.</Text>
+          {packages.length > 0 ? (
+            <View
+              style={{
+                backgroundColor: colors.surface,
+                borderRadius: radius.xl,
+                borderWidth: 1,
+                borderColor: colors.border,
+                overflow: 'hidden',
+              }}
             >
-              <Ionicons name="sparkles-outline" size={20} color={colors.brand2} />
-              <View style={{ flex: 1 }}>
-                <Text style={typography.subtitle}>{p.name}</Text>
-                <Text style={typography.caption}>
-                  {p.convertId != null ? 'Tek işlem olarak girilmiş; pakete çevir: ' : ''}
-                  {p.includes.map(nameOf).filter(Boolean).join(' + ')} · ayrı ayrı {money(p.sum)}
-                </Text>
-              </View>
-              <Text style={{ color: colors.brand2, fontWeight: '600' }}>{p.convertId != null ? 'Çevir' : 'Ekle'}</Text>
-            </Pressable>
-          ))}
-        </View>
-      ) : packages.length === 0 ? (
-        <Text style={typography.caption}>
-          {activeSingles.length < 2 ? 'Paket için önce en az iki tek işlem ekle.' : 'Henüz paket yok. “+ Paket oluştur” ile kendi paketini kur.'}
-        </Text>
-      ) : null}
+              {packages.map((s, idx) => (
+                <ServiceRow
+                  key={s.id}
+                  s={s}
+                  onPress={() => vm.openEdit(s)}
+                  sub={(s.includesServiceIds ?? []).map(nameOf).filter(Boolean).join(' + ')}
+                  saving={partsTotal(vm.services, s.includesServiceIds ?? []).price - s.price}
+                  isLast={idx === packages.length - 1}
+                />
+              ))}
+            </View>
+          ) : null}
+          {packageIdeas.length > 0 ? (
+            <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
+              <Text style={[typography.eyebrow, { marginTop: spacing.xs }]}>Önerilen Paketler</Text>
+              {packageIdeas.map((p) => (
+                <Pressable
+                  key={p.name}
+                  accessibilityRole="button"
+                  accessibilityLabel={p.convertId != null ? `${p.name} hizmetini pakete çevir` : `${p.name} paketini oluştur`}
+                  onPress={() => vm.openPackage(p)}
+                  style={({ pressed }) => [
+                    {
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: spacing.md,
+                      padding: spacing.md,
+                      minHeight: 56,
+                      borderRadius: radius.xl,
+                      borderWidth: 1.5,
+                      borderStyle: 'dashed',
+                      borderColor: colors.brand2,
+                      backgroundColor: colors.soft,
+                    },
+                    pressed && { opacity: 0.8 },
+                  ]}
+                >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, flex: 1 }}>
+                    <Ionicons name="sparkles-outline" size={20} color={colors.brand2} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={typography.subtitle}>{p.name}</Text>
+                      <Text style={typography.caption}>
+                        {p.convertId != null ? 'Tek işlem olarak girilmiş; pakete çevir: ' : ''}
+                        {p.includes.map(nameOf).filter(Boolean).join(' + ')} · ayrı ayrı {money(p.sum)}
+                      </Text>
+                    </View>
+                  </View>
+                  <Text style={{ color: colors.brand2, fontWeight: '600', fontSize: 13 }}>{p.convertId != null ? 'Çevir' : 'Ekle'}</Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : packages.length === 0 ? (
+            <Text style={typography.caption}>
+              {activeSingles.length < 2 ? 'Paket için önce en az iki tek işlem ekle.' : 'Henüz paket yok. "+ Paket oluştur" ile kendi paketini kur.'}
+            </Text>
+          ) : null}
         </>
       ) : null}
 
@@ -166,35 +208,65 @@ export function ServicesEditor({
   );
 }
 
-/** Liste satırı: ad, süre/içerik, fiyat; pakette kazanç rozeti. */
-function ServiceRow({ s, onPress, sub, saving }: { s: Service; onPress: () => void; sub?: string; saving?: number }) {
+/** Liste satırı: ad, süre hapi, sağda fiyat + chevron. */
+function ServiceRow({
+  s,
+  onPress,
+  sub,
+  saving,
+  isLast,
+}: {
+  s: Service;
+  onPress: () => void;
+  sub?: string;
+  saving?: number;
+  isLast: boolean;
+}) {
   const { colors, typography } = useTheme();
-  const meta = [sub || null, s.durationMinutes ? `~${minutesText(s.durationMinutes)}` : null, !s.active ? 'Pasif' : null].filter(Boolean).join(' · ');
+  const durationPill = s.durationMinutes ? `~${minutesText(s.durationMinutes)}` : null;
+  const metaParts = [sub || null, !s.active ? 'Pasif' : null].filter(Boolean);
+  const meta = metaParts.length > 0 ? metaParts.join(' · ') : null;
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${s.name}, ${money(s.price)}${sub ? `, içinde ${sub}` : ''}`}
       onPress={onPress}
       style={({ pressed }) => [
-        { paddingVertical: spacing.sm + 2, minHeight: 52, borderBottomWidth: 1, borderBottomColor: colors.border },
+        {
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+          paddingHorizontal: spacing.md + 2,
+          paddingVertical: spacing.sm + 1,
+          minHeight: 52,
+          borderBottomWidth: isLast ? 0 : 1,
+          borderBottomColor: colors.border,
+        },
         !s.active && { opacity: 0.55 },
         pressed && { backgroundColor: colors.neutralSoft },
       ]}
     >
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-        <View style={{ flex: 1 }}>
-          <Text style={typography.subtitle}>{s.name}</Text>
-          <Text style={typography.caption}>{meta || 'Süre belirtilmedi'}</Text>
+      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={typography.subtitle} numberOfLines={1}>{s.name}</Text>
+          {meta ? <Text style={typography.caption} numberOfLines={1}>{meta}</Text> : null}
         </View>
-        <View style={{ alignItems: 'flex-end', gap: 2 }}>
-          {s.price > 0 ? (
-            <Text style={typography.subtitle}>{money(s.price)}</Text>
-          ) : (
-            // Müşteri sitesinde "Fiyat sorunuz" görünür; sahibe girmesi hatırlatılır.
-            <Text style={[typography.caption, { color: colors.warning, fontWeight: '600' }]}>Fiyat girilmemiş</Text>
-          )}
-          {saving && saving > 0 ? <Text style={[typography.caption, { color: colors.brand2, fontWeight: '600' }]}>{money(saving)} avantajlı</Text> : null}
-        </View>
+        {durationPill ? (
+          <View style={{ backgroundColor: colors.surface, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 }}>
+            <Text style={{ ...typography.caption, fontSize: 11, color: colors.muted }}>{durationPill}</Text>
+          </View>
+        ) : null}
+      </View>
+      <View style={{ alignItems: 'flex-end', gap: 2, flexShrink: 0, marginLeft: 12 }}>
+        {s.price > 0 ? (
+          <Text style={{ ...typography.subtitle, fontVariant: ['tabular-nums'] }}>{money(s.price)}</Text>
+        ) : (
+          <Text style={[typography.caption, { color: colors.warning, fontWeight: '600' }]}>Fiyat girilmemiş</Text>
+        )}
+        {saving && saving > 0 ? <Text style={[typography.caption, { color: colors.brand2, fontWeight: '600' }]}>{money(saving)} avantajlı</Text> : null}
+        <Ionicons name="chevron-forward-outline" size={18} color={colors.muted} />
       </View>
     </Pressable>
   );
