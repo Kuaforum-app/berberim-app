@@ -245,6 +245,31 @@ export function TodayScreen() {
   const bugunPct = totals.count > 0 ? Math.round((totals.completedCount / totals.count) * 100) : 0;
   const kazancPct = totals.total > 0 ? Math.round((totals.completed / totals.total) * 100) : 0;
 
+  const notice =
+          session && !session.subscriptionActive ? (
+            <Note
+              icon="alert-circle-outline"
+              tone="danger"
+              text="Aboneliğin sona erdi; yeni istek alınamıyor."
+            />
+          ) : session?.setupCompleted !== true ? (
+            <SetupCard />
+          ) : hint.visible ? (
+            <Note
+              icon="sparkles-outline"
+              text={`Profilin %${hint.percent} hazır · ${hint.gaps.length} eksik`}
+              actionLabel="Tamamla"
+              onPress={() => nav.navigate('Preview')}
+              onClose={hint.dismiss}
+            />
+          ) : trialDays !== null ? (
+            <Note
+              icon="time-outline"
+              tone="warning"
+              text={`Deneme süresi: ${trialDays} gün kaldı.`}
+            />
+          ) : null;
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
       <Screen padded={false} refreshing={refreshing} onRefresh={refresh}>
@@ -331,35 +356,12 @@ export function TodayScreen() {
           ) : null}
         </View>
 
-        {/* 3) Tek duyuru */}
-        <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.md }}>
-          {session && !session.subscriptionActive ? (
-            <Note
-              icon="alert-circle-outline"
-              tone="danger"
-              text="Aboneliğin sona erdi; yeni istek alınamıyor."
-            />
-          ) : session?.setupCompleted !== true ? (
-            <SetupCard />
-          ) : hint.visible ? (
-            <Note
-              icon="sparkles-outline"
-              text={`Profilin %${hint.percent} hazır · ${hint.gaps.length} eksik`}
-              actionLabel="Tamamla"
-              onPress={() => nav.navigate('Preview')}
-              onClose={hint.dismiss}
-            />
-          ) : trialDays !== null ? (
-            <Note
-              icon="time-outline"
-              tone="warning"
-              text={`Deneme süresi: ${trialDays} gün kaldı.`}
-            />
-          ) : null}
-        </View>
+        {/* 3) Tek duyuru (yoksa boş blok da yok) */}
+        {notice ? <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.md }}>{notice}</View> : null}
 
         {/* 4) Sıradaki kart */}
-        {!closedToday && items.length > 0 ? <NextStrip info={next} onOpen={act.select} onComplete={(a) => act.setStatus(a, 'COMPLETED')} /> : null}
+        {/* Yalnız süren randevu varken (ara + tamamla); sıradakiler zaten akışta */}
+        {!closedToday && next?.inProgress ? <NextStrip info={next} onOpen={act.select} onComplete={(a) => act.setStatus(a, 'COMPLETED')} /> : null}
 
         {/* 6) Günün akışı */}
         <View style={[s.sectionRow, { paddingHorizontal: spacing.lg }]}>
