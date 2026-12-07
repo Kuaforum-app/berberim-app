@@ -33,6 +33,7 @@ import { ServicesScreen } from '../views/menu/ServicesScreen';
 import { StaffScreen } from '../views/menu/StaffScreen';
 import { PreviewScreen } from '../views/onboarding/PreviewScreen';
 import { SetupScreen } from '../views/onboarding/SetupScreen';
+import { VerifyEmailScreen } from '../views/auth/VerifyEmailScreen';
 import { WelcomeScreen } from '../views/onboarding/WelcomeScreen';
 import { RequestsScreen } from '../views/requests/RequestsScreen';
 import { TodayScreen } from '../views/today/TodayScreen';
@@ -131,7 +132,12 @@ export function RootNavigator() {
 
   return (
     <NavigationContainer ref={navigationRef} theme={navTheme(colors, scheme === 'dark')} linking={inviteLinking}>
-      {session ? (
+      {session && !session.emailVerified ? (
+        // Kayıttan sonra önce e-posta doğrulanır; doğrulanınca aşağıdaki normal akış açılır
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="VerifyEmail" component={VerifyEmailScreen} />
+        </Stack.Navigator>
+      ) : session ? (
         // key: hesap değişince tüm ekranlar sıfırdan kurulur (önceki hesabın verisi ekranda kalmaz)
         <Stack.Navigator key={session.staffId} screenOptions={{ ...header, animation: 'slide_from_right' }} initialRouteName={shouldSkipWelcome ? 'Tabs' : 'Welcome'}>
           <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false, animation: 'fade' }} />

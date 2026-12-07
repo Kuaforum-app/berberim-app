@@ -7,7 +7,7 @@ import * as auth from '../services/authService';
 
 /**
  * Uygulamadan kaydolan sahip e-postasını doğrulayana kadar müşteri sayfası kapalıdır.
- * Bugün ekranındaki kart bu kancayı kullanır.
+ * Kayıttan sonraki doğrulama ekranı (VerifyEmailScreen) bu kancayı kullanır.
  */
 export function useEmailVerification() {
   const { session, patchSession } = useSession();
