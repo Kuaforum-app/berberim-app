@@ -73,7 +73,7 @@ export function StatsScreen() {
       {secici}
 
       {bos ? (
-        <Empty icon="stats-chart-outline" title="Bu dönemde geçmiş randevu yok" text="Tamamlanan randevular biriktikçe burada görünecek." />
+        <Empty icon="stats-chart-outline" title={donem === 'hafta' ? 'Bu hafta henüz biten randevu yok' : 'Bu dönemde geçmiş randevu yok'} text="Tamamlanan randevular biriktikçe burada görünecek." />
       ) : (
         <>
           {/* 2x2 KPI Grid */}
@@ -89,7 +89,8 @@ export function StatsScreen() {
             <KPICard label="İptal / Red" value={String(t.canceledCount + t.rejectedCount)} />
           </View>
 
-          {/* Aylara Göre */}
+          {/* Aylara Göre: yalnız birden çok ay varken anlamlı (hafta/bu ay tek satır olurdu) */}
+          {monthsSorted.length > 1 ? (
           <View style={s.sectionCard}>
             <Text style={s.sectionHeader}>Aylara Göre</Text>
             {monthsSorted.map((m) => (
@@ -115,6 +116,7 @@ export function StatsScreen() {
               </View>
             ))}
           </View>
+          ) : null}
 
           {/* Yoğun Günler */}
           {data.weekdays && data.weekdays.length === 7 ? <YogunGunler days={data.weekdays} /> : null}
