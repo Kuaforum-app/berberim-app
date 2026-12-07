@@ -56,6 +56,42 @@ function SetupCardInner({ onHide }: { onHide: () => void }) {
   );
 }
 
+/**
+ * Kurulum bittikten sonra aynı görünümle profil eksiklerini gösterir (logo, hakkında, fiyat, fotoğraf).
+ * İnce not satırı yerine "İşletmeni hazırla" kartının devamı gibi durur; dokununca profil önizlemesine gider.
+ */
+export function ProfileHintCard({ gaps, total, onPress, onHide }: { gaps: { label: string }[]; total: number; onPress: () => void; onHide: () => void }) {
+  const { colors, typography } = useTheme();
+  const s = useStyles();
+  const done = total - gaps.length;
+  return (
+    <FadeIn>
+      <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => pressed && { opacity: 0.92 }}>
+        <Gradient style={s.card}>
+          <View style={s.row}>
+            <View style={s.icon}>
+              <Ionicons name="sparkles-outline" size={22} color={colors.white} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={[typography.subtitle, { color: colors.white }]}>Profilini tamamla</Text>
+              <Text style={{ color: colors.accent, fontSize: 13 }}>
+                {gaps.length ? `Eksik: ${gaps.map((g) => g.label).join(', ')}` : 'Neredeyse bitti'}
+              </Text>
+            </View>
+            <Text style={s.count}>
+              {done}/{total}
+            </Text>
+          </View>
+          <ProgressBar value={total ? done / total : 0} color={colors.white} track="rgba(255,255,255,0.22)" height={6} />
+          <Pressable accessibilityRole="button" onPress={onHide} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
+            <Text style={s.hide}>Gizle</Text>
+          </Pressable>
+        </Gradient>
+      </Pressable>
+    </FadeIn>
+  );
+}
+
 const useStyles = makeStyles((colors, { typography }) => ({
   card: { borderRadius: radius.lg, overflow: 'hidden', padding: spacing.lg, gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

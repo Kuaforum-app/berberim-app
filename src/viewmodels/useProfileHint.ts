@@ -41,5 +41,5 @@ export function useProfileHint() {
 
   const gaps = active ? (res.data ?? []) : [];
   const total = 4;
-  return { visible: gaps.length > 0, gaps, percent: Math.round(((total - gaps.length) / total) * 100), dismiss, silentReload: res.silentReload };
+  return { visible: gaps.length > 0, gaps, total, percent: Math.round(((total - gaps.length) / total) * 100), dismiss, silentReload: res.silentReload };
 }

@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppointmentActionSheets } from '../../components/AppointmentActionSheets';
 import { ApprovalSheets } from '../../components/ApprovalSheets';
 import { MenuButton } from '../../components/MenuDrawer';
-import { SetupCard } from '../../components/SetupCard';
+import { ProfileHintCard, SetupCard } from '../../components/SetupCard';
 import { VerifyEmailCard } from '../../components/VerifyEmailCard';
 import { VoiceSheet } from '../../components/VoiceSheet';
 import { Avatar, Button, Empty, ErrorView, Loading, Screen, Sheet, Note, Pill, Chip } from '../../components/ui';
@@ -256,13 +256,7 @@ export function TodayScreen() {
           ) : session?.setupCompleted !== true ? (
             <SetupCard />
           ) : hint.visible ? (
-            <Note
-              icon="sparkles-outline"
-              text={`Profilin %${hint.percent} hazır · ${hint.gaps.length} eksik`}
-              actionLabel="Tamamla"
-              onPress={() => nav.navigate('Preview')}
-              onClose={hint.dismiss}
-            />
+            <ProfileHintCard gaps={hint.gaps} total={hint.total} onPress={() => nav.navigate('Preview')} onHide={hint.dismiss} />
           ) : trialDays !== null ? (
             <Note
               icon="time-outline"
