@@ -66,7 +66,7 @@
         "expo-image-picker",
         {
           "photosPermission": "İşletme profiline fotoğraf ve video yükleyebilmek için galerinize erişim gerekir.",
-          "microphonePermission": false,
+          "microphonePermission": "Sesle randevu eklemek için mikrofon kullanılır.",
           "cameraPermission": false
         }
       ],
