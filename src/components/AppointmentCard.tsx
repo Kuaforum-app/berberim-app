@@ -152,7 +152,8 @@ export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, 
               <View style={s.actionButtons}>
                 <Button
                   label="Uygun değil"
-                  variant="secondary"
+                  variant="outlineDanger"
+                  icon="close"
                   small
                   onPress={() => setRejectArmed(true)}
                   style={{ flex: 1 }}

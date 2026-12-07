@@ -150,7 +150,7 @@ export function SectionTitle({ title, action }: { title: string; action?: { labe
 interface ButtonProps {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'outlineDanger';
   icon?: IconName;
   loading?: boolean;
   disabled?: boolean;
@@ -166,6 +166,8 @@ export function Button({ label, onPress, variant = 'primary', icon, loading, dis
     secondary: { bg: colors.soft, fg: colors.greenDark, border: colors.soft },
     danger: { bg: colors.dangerSoft, fg: colors.danger, border: colors.dangerSoft },
     ghost: { bg: 'transparent', fg: colors.ink, border: colors.border },
+    // Onayla'nın yanındaki ikincil ret: içi boş, ince kenar, kırmızı yazı (dolu düğmeyle yarışmaz)
+    outlineDanger: { bg: 'transparent', fg: colors.danger, border: colors.border },
   }[variant];
   const off = disabled || loading;
   return (
