@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { mediaUrl } from '../core/api/client';
+import { isPackage, partsTotal } from '../core/combo';
 import { hm, money, WEEKDAYS } from '../core/format';
 import { displayPhone } from '../core/phone';
 import { radius, spacing } from '../core/theme';
@@ -34,6 +35,8 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
   if (res.error && !res.data) return <ErrorView message={res.error} onRetry={res.reload} />;
   if (!res.data) return null;
   const { b, services, staff } = res.data;
+  const singles = services.filter((x) => !isPackage(x));
+  const packages = services.filter(isPackage);
   const cover = mediaUrl(b.coverImageUrl);
   const logo = mediaUrl(b.avatarUrl);
   const closed = WEEKDAYS.filter((d) => b.closedDays.includes(d.value)).map((d) => d.short);
@@ -88,13 +91,13 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
         </Section>
       </FadeIn>
 
-      {/* Hizmetler */}
+      {/* Hizmetler: tek işlemler ve paketler ayrı kartlarda */}
       <FadeIn delay={120}>
-        <Section title={`Hizmetler (${services.length})`} onEdit={onEdit?.services}>
-          {services.length === 0 ? (
+        <Section title={`Hizmetler (${singles.length})`} onEdit={onEdit?.services}>
+          {singles.length === 0 ? (
             <Text style={[typography.caption, { color: colors.danger }]}>Henüz hizmet yok.</Text>
           ) : (
-            services.map((sv, i) => (
+            singles.map((sv, i) => (
               <View key={sv.id} style={[s.service, i > 0 && s.divider]}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={typography.body}>{sv.name}</Text>
@@ -106,6 +109,31 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
           )}
         </Section>
       </FadeIn>
+
+      {packages.length > 0 ? (
+        <FadeIn delay={150}>
+          <Section title={`Paketler (${packages.length})`} onEdit={onEdit?.services}>
+            {packages.map((sv, i) => {
+              const parts = partsTotal(services, sv.includesServiceIds ?? []);
+              const kar = parts.price - sv.price;
+              const icerik = (sv.includesServiceIds ?? []).map((id) => services.find((x) => x.id === id)?.name).filter(Boolean).join(' + ');
+              return (
+                <View key={sv.id} style={[s.service, i > 0 && s.divider]}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={typography.body}>{sv.name}</Text>
+                    {icerik ? <Text style={typography.caption} numberOfLines={2}>{icerik}</Text> : null}
+                    {sv.durationMinutes ? <Text style={typography.caption}>~{sv.durationMinutes} dk</Text> : null}
+                  </View>
+                  <View style={{ alignItems: 'flex-end', gap: 2 }}>
+                    <Text style={{ color: colors.brand2, fontWeight: '600' }}>{money(sv.price)}</Text>
+                    {kar > 0 ? <Text style={[typography.caption, { color: colors.brand2 }]}>{money(kar)} avantajlı</Text> : null}
+                  </View>
+                </View>
+              );
+            })}
+          </Section>
+        </FadeIn>
+      ) : null}
 
       {/* Ekip */}
       {staff.length > 0 ? (
