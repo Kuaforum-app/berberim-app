@@ -19,16 +19,17 @@ export function useEmailVerification() {
 
   const needed = !!session && !session.emailVerified;
 
-  async function verify() {
+  /** c: kutular dolunca gelen kod (state henüz güncellenmemiş olabilir). */
+  async function verify(c: string = code) {
     setError(null);
     setInfo(null);
-    if (!/^\d{6}$/.test(code)) {
+    if (!/^\d{6}$/.test(c)) {
       setError('E-postadaki 6 haneli kodu gir.');
       return;
     }
     setBusy(true);
     try {
-      const r = await auth.verifyEmail(code);
+      const r = await auth.verifyEmail(c);
       patchSession({ emailVerified: r.emailVerified, businessPublished: r.businessPublished ?? true });
       setCode('');
       bump();
