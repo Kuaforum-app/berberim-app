@@ -61,31 +61,30 @@ function SetupCardInner({ onHide }: { onHide: () => void }) {
  * İnce not satırı yerine "İşletmeni hazırla" kartının devamı gibi durur; dokununca profil önizlemesine gider.
  */
 export function ProfileHintCard({ gaps, total, onPress, onHide }: { gaps: { label: string }[]; total: number; onPress: () => void; onHide: () => void }) {
-  const { colors, typography } = useTheme();
+  const { colors } = useTheme();
   const s = useStyles();
   const done = total - gaps.length;
   return (
     <FadeIn>
       <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => pressed && { opacity: 0.92 }}>
-        <Gradient style={s.card}>
+        <Gradient style={s.slim}>
           <View style={s.row}>
-            <View style={s.icon}>
-              <Ionicons name="sparkles-outline" size={22} color={colors.white} />
+            <View style={s.slimIcon}>
+              <Ionicons name="sparkles-outline" size={17} color={colors.white} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[typography.subtitle, { color: colors.white }]}>Profilini tamamla</Text>
-              <Text style={{ color: colors.accent, fontSize: 13 }}>
+              <Text style={s.slimTitle} numberOfLines={1}>
+                Profilini tamamla · {done}/{total}
+              </Text>
+              <Text style={{ color: colors.accent, fontSize: 12 }} numberOfLines={1}>
                 {gaps.length ? `Eksik: ${gaps.map((g) => g.label).join(', ')}` : 'Neredeyse bitti'}
               </Text>
             </View>
-            <Text style={s.count}>
-              {done}/{total}
-            </Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Gizle" onPress={onHide} hitSlop={10}>
+              <Ionicons name="close" size={18} color={colors.accent} />
+            </Pressable>
           </View>
-          <ProgressBar value={total ? done / total : 0} color={colors.white} track="rgba(255,255,255,0.22)" height={6} />
-          <Pressable accessibilityRole="button" onPress={onHide} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
-            <Text style={s.hide}>Gizle</Text>
-          </Pressable>
+          <ProgressBar value={total ? done / total : 0} color={colors.white} track="rgba(255,255,255,0.22)" height={3} />
         </Gradient>
       </Pressable>
     </FadeIn>
@@ -98,4 +97,7 @@ const useStyles = makeStyles((colors, { typography }) => ({
   icon: { width: 42, height: 42, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
   count: { ...typography.valueLg, color: colors.white },
   hide: { ...typography.eyebrow, color: colors.accent },
+  slim: { borderRadius: radius.lg, overflow: 'hidden', paddingHorizontal: spacing.md, paddingVertical: spacing.sm + 2, gap: spacing.sm },
+  slimIcon: { width: 30, height: 30, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
+  slimTitle: { color: colors.white, fontSize: 14, fontWeight: '700' },
 }));
