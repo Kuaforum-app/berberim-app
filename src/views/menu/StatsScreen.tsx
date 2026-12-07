@@ -97,7 +97,7 @@ export function StatsScreen() {
               <View key={m.month} style={s.monthRow}>
                 <View style={s.monthHead}>
                   <Text style={[typography.caption, { flex: 1 }]}>{ayEtiketi(m.month)}</Text>
-                  <Text style={[typography.caption, { fontWeight: '600' }]}>{money(m.revenue)}</Text>
+                  <Text style={typography.valueSm}>{money(m.revenue)}</Text>
                 </View>
                 <View style={s.track}>
                   <View
@@ -191,7 +191,6 @@ function YogunGunler({ days }: { days: { dayOfWeek: number; count: number }[] })
                 <Text
                   style={[
                     typography.eyebrow,
-                    { fontSize: 10, fontWeight: '600' },
                     top ? { color: colors.brand2 } : { color: colors.muted },
                   ]}
                 >
@@ -213,8 +212,7 @@ function YogunGunler({ days }: { days: { dayOfWeek: number; count: number }[] })
                 <Text
                   style={[
                     typography.eyebrow,
-                    { fontSize: 10 },
-                    top ? { color: colors.ink, fontWeight: '600' } : { color: colors.muted },
+                    top ? { color: colors.ink } : { color: colors.muted },
                   ]}
                 >
                   {GUN_KISA[d.dayOfWeek - 1]}
@@ -250,7 +248,7 @@ function KPICard({
         {value}
       </Text>
       {sub ? (
-        <Text style={[typography.eyebrow, { fontSize: 11, color: subColor ?? colors.warning }]}>{sub}</Text>
+        <Text style={[typography.eyebrow, { color: subColor ?? colors.warning }]}>{sub}</Text>
       ) : null}
     </View>
   );
@@ -351,7 +349,6 @@ const useStyles = makeStyles((colors, { typography }) => ({
   },
   busyBadge: {
     ...typography.eyebrow,
-    fontSize: 11,
     color: colors.brand2,
   },
   // Aylara Göre
@@ -375,7 +372,6 @@ const useStyles = makeStyles((colors, { typography }) => ({
   },
   monthSub: {
     ...typography.caption,
-    fontSize: 10,
   },
   // Ortak satır (ekip, hizmetler)
   row: {
