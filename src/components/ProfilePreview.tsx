@@ -3,6 +3,10 @@ import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { mediaUrl } from '../core/api/client';
+import { toast } from '../core/toast';
+import { pickMedia } from '../services/mediaPicker';
+import * as panel from '../services/panelService';
+import { useAction } from '../viewmodels/useAction';
 import { isPackage, partsTotal } from '../core/combo';
 import { hm, money, WEEKDAYS } from '../core/format';
 import { displayPhone } from '../core/phone';
@@ -30,6 +34,23 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
   const [coverFailed, setCoverFailed] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
   const grid = useGridTile(3, GRID_GAP);
+  const { busy, run } = useAction();
+
+  /** Kapak ya da logo: fotoğraf seçilir, yüklenir, işletmeye yazılır (yalnız düzenlenebilir profilde). */
+  async function changeImage(kind: 'avatarUrl' | 'coverImageUrl') {
+    const [file] = await pickMedia(kind === 'avatarUrl' ? { aspect: [1, 1] } : { aspect: [16, 9] });
+    if (!file) return;
+    const b = await run(async () => {
+      const up = await panel.uploadFile(file);
+      return owner.updateBusiness({ [kind]: up.url });
+    }, 'Fotoğraf yüklenemedi');
+    if (b && res.data) {
+      res.setData({ ...res.data, b });
+      if (kind === 'coverImageUrl') setCoverFailed(false);
+      else setLogoFailed(false);
+      toast(kind === 'coverImageUrl' ? 'Kapak fotoğrafı güncellendi' : 'Logo güncellendi');
+    }
+  }
 
   if (res.loading && !res.data) return <Loading label="Profil yükleniyor…" />;
   if (res.error && !res.data) return <ErrorView message={res.error} onRetry={res.reload} />;
@@ -37,7 +58,9 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
   const { b, services, staff } = res.data;
   const singles = services.filter((x) => !isPackage(x));
   const packages = services.filter(isPackage);
-  const cover = mediaUrl(b.coverImageUrl);
+  // Kapak yoksa web sitesindeki gibi ilk galeri fotoğrafı görünür (renk seçilmediyse)
+  const cover = mediaUrl(b.coverImageUrl ?? (b.coverColor ? null : (b.galleryImages[0] ?? null)));
+  const editable = !!onEdit;
   const logo = mediaUrl(b.avatarUrl);
   const closed = WEEKDAYS.filter((d) => b.closedDays.includes(d.value)).map((d) => d.short);
   const mediaCount = b.galleryImages.length + b.videos.length;
@@ -52,9 +75,28 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
             {cover && !coverFailed ? (
               <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setCoverFailed(true)} accessibilityLabel="Kapak fotoğrafı" />
             ) : null}
+            {editable ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Kapak fotoğrafını değiştir"
+                onPress={() => changeImage('coverImageUrl')}
+                disabled={busy}
+                hitSlop={8}
+                style={({ pressed }) => [s.coverBtn, pressed && { opacity: 0.8 }]}
+              >
+                <Ionicons name="camera-outline" size={15} color={colors.white} />
+                <Text style={s.coverBtnText}>{b.coverImageUrl ? 'Kapağı değiştir' : 'Kapak ekle'}</Text>
+              </Pressable>
+            ) : null}
           </View>
           <View style={s.head}>
-            <View style={s.logoWrap}>
+            <Pressable
+              style={s.logoWrap}
+              disabled={!editable || busy}
+              onPress={() => changeImage('avatarUrl')}
+              accessibilityRole={editable ? 'button' : undefined}
+              accessibilityLabel={editable ? 'Logoyu değiştir' : undefined}
+            >
               {logo && !logoFailed ? (
                 <Image source={{ uri: logo }} style={s.logo} onError={() => setLogoFailed(true)} accessibilityLabel="Profil fotoğrafı" />
               ) : (
@@ -62,7 +104,12 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
                   <Ionicons name="storefront" size={28} color={colors.brand2} />
                 </View>
               )}
-            </View>
+              {editable ? (
+                <View style={s.logoEdit}>
+                  <Ionicons name="camera" size={13} color={colors.white} />
+                </View>
+              ) : null}
+            </Pressable>
             <Text style={[typography.title, { textAlign: 'center' }]}>{b.name}</Text>
             {b.bio ? <Text style={[typography.body, s.center, { lineHeight: 21 }]}>{b.bio}</Text> : <Text style={[typography.caption, s.center]}>Hakkında yazısı yok</Text>}
           </View>
@@ -251,6 +298,9 @@ const GRID_GAP = 6;
 const useStyles = makeStyles((colors) => ({
   card: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1.5, borderColor: colors.border, overflow: 'hidden' },
   cover: { height: 96 },
+  coverBtn: { position: 'absolute', right: 10, top: 10, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.45)' },
+  coverBtnText: { color: colors.white, fontSize: 12, fontWeight: '600' },
+  logoEdit: { position: 'absolute', right: 4, bottom: 4, width: 26, height: 26, borderRadius: 13, backgroundColor: colors.brand2, borderWidth: 2, borderColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   head: { alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, marginTop: -44 },
   logoWrap: { padding: 4, backgroundColor: colors.surface, borderRadius: 48 },
   logo: { width: 84, height: 84, borderRadius: 42 },
