@@ -74,6 +74,8 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
           <View style={[s.cover, { backgroundColor: b.coverColor ?? colors.soft }]}>
             {cover && !coverFailed ? (
               <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setCoverFailed(true)} accessibilityLabel="Kapak fotoğrafı" />
+            ) : !b.coverColor ? (
+              <Image source={require('../../assets/kapak-varsayilan.jpg')} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityLabel="Varsayılan kapak" />
             ) : null}
             {editable ? (
               <Pressable

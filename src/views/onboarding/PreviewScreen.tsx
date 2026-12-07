@@ -1,6 +1,8 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useLayoutEffect } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, Text, View, Platform } from 'react-native';
+import { KeyboardAvoidingView, Linking, Pressable, ScrollView, Text, View, Platform } from 'react-native';
+import { openableWebUrl } from '../../core/config';
+import { useBusinessLink } from '../../viewmodels/useBusinessLink';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProfilePreview } from '../../components/ProfilePreview';
@@ -20,6 +22,7 @@ export function PreviewScreen({ view = true }: { view?: boolean }) {
   const { colors, typography } = useTheme();
   const s = useStyles();
   const insets = useSafeAreaInsets();
+  const link = useBusinessLink();
 
   useLayoutEffect(() => {
     if (fromMenu) {
@@ -63,8 +66,9 @@ export function PreviewScreen({ view = true }: { view?: boolean }) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Müşteri gözünden gör"
+          disabled={!link.url}
           onPress={() => {
-            // TODO: Önizleme moduna geçiş (ör. nav.navigate('PublicPreview', { businessId: ... }))
+            if (link.url) Linking.openURL(openableWebUrl(link.url));
           }}
           style={s.previewBtn}
         >
