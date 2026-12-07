@@ -10,6 +10,10 @@ import { registerDevice } from '../services/deviceService';
 
 configureForegroundDisplay();
 
+// Soğuk açılıştaki "son dokunulan bildirim" yalnız bir kez işlenir. Eskiden oturum her tazelendiğinde
+// (ör. randevu onayından sonra) tekrar okunuyor, eski bildirim kullanıcıyı Takvim'e atıyordu.
+let coldStartHandled = false;
+
 function openFromPush(data: PushData | null, tries = 0) {
   if (!data) return;
   // Soğuk açılışta gezinme henüz hazır olmayabilir: 10 sn'ye kadar 250 ms arayla bekle (eskiden yönlendirme kayboluyordu).
@@ -31,6 +35,7 @@ export function usePushNotifications() {
   const { session } = useSession();
   const { bump } = useBadge();
   const registeredFor = useRef<number | null>(null);
+  const staffId = session?.staffId ?? null;
 
   // Cihaz kaydı (hesap değişirse yeniden)
   useEffect(() => {
@@ -61,24 +66,27 @@ export function usePushNotifications() {
 
   // Dinleyiciler
   useEffect(() => {
-    if (!session || Platform.OS === 'web') return;
+    if (!staffId || Platform.OS === 'web') return;
     const received = Notifications.addNotificationReceivedListener(() => bump());
     const tapped = Notifications.addNotificationResponseReceivedListener((r) => {
       bump();
       openFromPush(readPushData(r));
     });
-    // Uygulama kapalıyken bildirime dokunularak açıldıysa
-    Notifications.getLastNotificationResponseAsync()
-      .then((r) => {
-        if (r) {
-          openFromPush(readPushData(r));
-          return Notifications.clearLastNotificationResponseAsync();
-        }
-      })
-      .catch(() => undefined);
+    // Uygulama kapalıyken bildirime dokunularak açıldıysa (uygulama ömründe bir kez)
+    if (!coldStartHandled) {
+      coldStartHandled = true;
+      Notifications.getLastNotificationResponseAsync()
+        .then((r) => {
+          if (r) {
+            openFromPush(readPushData(r));
+            return Notifications.clearLastNotificationResponseAsync();
+          }
+        })
+        .catch(() => undefined);
+    }
     return () => {
       received.remove();
       tapped.remove();
     };
-  }, [session, bump]);
+  }, [staffId, bump]);
 }
