@@ -58,8 +58,8 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
   const { b, services, staff } = res.data;
   const singles = services.filter((x) => !isPackage(x));
   const packages = services.filter(isPackage);
-  // Kapak yoksa web sitesindeki gibi ilk galeri fotoğrafı görünür (renk seçilmediyse)
-  const cover = mediaUrl(b.coverImageUrl ?? (b.coverColor ? null : (b.galleryImages[0] ?? null)));
+  // Kapak yalnız işletme seçtiyse (galeriden otomatik alınmaz; yakın çekim fotoğraf kapağı bozuyordu)
+  const cover = mediaUrl(b.coverImageUrl);
   const editable = !!onEdit;
   const logo = mediaUrl(b.avatarUrl);
   const closed = WEEKDAYS.filter((d) => b.closedDays.includes(d.value)).map((d) => d.short);
