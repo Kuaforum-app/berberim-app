@@ -7,6 +7,7 @@ import { ProfilePreview } from '../../components/ProfilePreview';
 import { spacing, radius, fonts } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { Ionicons } from '@expo/vector-icons';
+import { MenuButton } from '../../components/MenuDrawer';
 
 /**
  * İşletme profili (Profil sekmesi ve Menü): işletmenin kendi profili + "Müşteri Gözünden Gör".
@@ -41,15 +42,12 @@ export function PreviewScreen({ view = true }: { view?: boolean }) {
       {/* Özel başlık: vitrin tasarımına uygun */}
       <View style={[s.header, { paddingTop: insets.top + spacing.sm }]}>
         <Text style={s.title}>Profil</Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Menü"
-          onPress={() => nav.navigate('Menu')}
-          hitSlop={12}
-          style={s.menuBtn}
-        >
-          <Ionicons name="menu" size={24} color={colors.ink} />
-        </Pressable>
+        {/* Menü çekmecesi yalnız sekmelerin içinde var (Profil sekmesi); eskiden olmayan 'Menu' ekranına gidip hiçbir şey yapmıyordu */}
+        {view ? (
+          <View style={s.menuBtn}>
+            <MenuButton />
+          </View>
+        ) : null}
       </View>
 
       <ScrollView
