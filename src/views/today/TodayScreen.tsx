@@ -8,6 +8,7 @@ import { AppointmentActionSheets } from '../../components/AppointmentActionSheet
 import { ApprovalSheets } from '../../components/ApprovalSheets';
 import { MenuButton } from '../../components/MenuDrawer';
 import { SetupCard } from '../../components/SetupCard';
+import { VerifyEmailCard } from '../../components/VerifyEmailCard';
 import { VoiceSheet } from '../../components/VoiceSheet';
 import { Avatar, Button, Empty, ErrorView, Loading, Screen, Sheet, Note, Pill, Chip } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
@@ -357,6 +358,7 @@ export function TodayScreen() {
         </View>
 
         {/* 3) Tek duyuru (yoksa boş blok da yok) */}
+        {session && !session.emailVerified ? <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.md }}><VerifyEmailCard /></View> : null}
         {notice ? <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.md }}>{notice}</View> : null}
 
         {/* 4) Sıradaki kart */}
