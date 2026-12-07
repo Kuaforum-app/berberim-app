@@ -4,9 +4,10 @@ import { useCallback, useState } from 'react';
 import { useSession } from '../context/SessionContext';
 import { getFlag, setFlag, setupDoneKey, setupHiddenKey } from '../core/storage/prefs';
 import * as owner from '../services/ownerService';
+import { isPackage } from '../core/combo';
 import { useResource } from './useResource';
 
-export type SetupStepKey = 'info' | 'services' | 'media';
+export type SetupStepKey = 'info' | 'photos' | 'services' | 'packages' | 'media' | 'preview';
 
 export interface SetupStep {
   key: SetupStepKey;
@@ -15,8 +16,7 @@ export interface SetupStep {
 }
 
 /**
- * Kurulum sihirbazının adımları (sırayla): 1) işletme bilgileri + profil/kapak fotoğrafı, 2) hizmetler,
- * 3) paylaşmak istediği fotoğraf ve videolar, ardından önizleme. Durum gerçek veriden hesaplanır;
+ * Kurulum sihirbazının 6 adımı (sırayla): bilgiler, profil fotoğrafı, tek işlemler, paketler, gönderiler, önizleme. Durum gerçek veriden hesaplanır;
  * sihirbaz ilk eksik adımdan açılır, "Bugün"deki kart kalan adımı gösterir.
  */
 export function useSetup() {
@@ -26,10 +26,15 @@ export function useSetup() {
   const res = useResource<{ steps: SetupStep[] }>(async () => {
     const [b, services] = await Promise.all([owner.getBusiness(), owner.getAllServices()]);
     return {
+      // Sihirbazdaki 6 adımın aynısı (SetupScreen STEPS); Bugün kartı "n/6" bunlardan sayar
       steps: [
-        { key: 'info', title: 'İşletme bilgileri', done: !!b.address?.trim() && !!b.phoneNumber?.trim() && !!b.avatarUrl },
-        { key: 'services', title: 'Hizmetler ve fiyatlar', done: services.some((x) => x.active) },
-        { key: 'media', title: 'Fotoğraf ve videolar', done: b.galleryImages.length + b.videos.length > 0 },
+        { key: 'info', title: 'İşletme bilgileri', done: !!b.address?.trim() && !!b.phoneNumber?.trim() },
+        { key: 'photos', title: 'Profil fotoğrafı', done: !!b.avatarUrl },
+        { key: 'services', title: 'Tek işlemler', done: services.some((x) => x.active && !isPackage(x)) },
+        { key: 'packages', title: 'Paket işlemler', done: services.some((x) => x.active && isPackage(x)) },
+        { key: 'media', title: 'Gönderiler', done: b.galleryImages.length + b.videos.length > 0 },
+        // Son adım: profili gözden geçirip "Tamamla"; bitince kart zaten kalkar
+        { key: 'preview', title: 'Profili gözden geçir', done: false },
       ],
     };
   }, [businessId], 'profile');
