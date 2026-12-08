@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { mediaUrl } from '../core/api/client';
+import { WEB_BASE_URL } from '../core/config';
 import { toast } from '../core/toast';
 import { pickMedia } from '../services/mediaPicker';
 import * as panel from '../services/panelService';
@@ -75,7 +76,7 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
             {cover && !coverFailed ? (
               <Image source={{ uri: cover }} style={StyleSheet.absoluteFill} resizeMode="cover" onError={() => setCoverFailed(true)} accessibilityLabel="Kapak fotoğrafı" />
             ) : !b.coverColor ? (
-              <Image source={require('../../assets/kapak-varsayilan.jpg')} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityLabel="Varsayılan kapak" />
+              <Image source={{ uri: `${WEB_BASE_URL}/media/kapak-varsayilan.jpg` }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityLabel="Varsayılan kapak" />
             ) : null}
             {editable ? (
               <Pressable
