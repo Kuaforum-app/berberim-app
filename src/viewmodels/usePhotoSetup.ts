@@ -21,8 +21,24 @@ export function usePhotoSetup() {
     const [b, me, services] = await Promise.all([owner.getBusiness(), panel.getMyProfile(), owner.getAllServices().catch(() => [] as Service[])]);
     return { b, me, services: services.filter((x) => x.active) };
   }, [], 'profile');
-  /** Etiket penceresi açık olan gönderi. */
-  const [tagging, setTagging] = useState<{ url: string; video: boolean } | null>(null);
+  /** Etiket penceresi açık olan gönderi; yeni eklenenler sırayla (queue) açılır. */
+  const [tagging, setTagging] = useState<{ url: string; video: boolean; step?: string } | null>(null);
+  const [queue, setQueue] = useState<{ url: string; video: boolean }[]>([]);
+  const [queueSize, setQueueSize] = useState(0);
+  /** Sıradaki yeni gönderiye geç; sıra bittiyse pencere kapanır. */
+  function nextTag(rest = queue) {
+    const [n, ...more] = rest;
+    setQueue(more);
+    setTagging(n ? { ...n, step: `${queueSize - more.length}/${queueSize}` } : null);
+  }
+  /** Yeni yüklenenler için etiket sırasını başlatır. */
+  function startQueue(items: { url: string; video: boolean }[]) {
+    if (items.length === 0) return;
+    const [n, ...more] = items;
+    setQueueSize(items.length);
+    setQueue(more);
+    setTagging({ ...n, step: items.length > 1 ? `1/${items.length}` : undefined });
+  }
 
   const apply = (patch: Partial<{ b: Business; me: StaffProfile }>) => {
     if (res.data) res.setData({ ...res.data, ...patch });
@@ -48,9 +64,11 @@ export function usePhotoSetup() {
   async function addWorks() {
     const files = await pickMedia({ multiple: true, video: true });
     if (files.length === 0) return;
+    const before = new Set([...(res.data?.b.galleryImages ?? []), ...(res.data?.b.videos ?? [])]);
     const b = await run(() => owner.addBusinessMedia(files), 'Yükleme başarısız');
     if (b) {
       apply({ b });
+      startQueue([...b.galleryImages.map((url) => ({ url, video: false })), ...b.videos.map((url) => ({ url, video: true }))].filter((x) => !before.has(x.url)));
       toast(files.length > 1 ? `${files.length} dosya eklendi` : 'Eklendi');
     }
   }
@@ -66,7 +84,7 @@ export function usePhotoSetup() {
     const b = await run(() => owner.tagBusinessMedia(tagging.url, serviceId, caption), 'Etiket kaydedilemedi');
     if (b) {
       apply({ b });
-      setTagging(null);
+      nextTag();
       toast(serviceId || caption ? 'Etiketlendi' : 'Etiket kaldırıldı');
     }
   }
@@ -85,8 +103,11 @@ export function usePhotoSetup() {
     services: res.data?.services ?? [],
     tags: [...(b?.galleryItems ?? []), ...(b?.videoItems ?? [])],
     tagging,
-    openTag: (url: string, video: boolean) => setTagging({ url, video }),
-    closeTag: () => setTagging(null),
+    openTag: (url: string, video: boolean) => {
+      setQueue([]);
+      setTagging({ url, video });
+    },
+    closeTag: () => nextTag(),
     saveTag,
   };
 }

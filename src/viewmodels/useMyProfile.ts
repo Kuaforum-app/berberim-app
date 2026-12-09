@@ -8,6 +8,7 @@ import { confirm, notify } from '../core/dialog';
 import { checkPassword } from '../core/password';
 import { isValidPhoneValue } from '../core/phone';
 import { toast } from '../core/toast';
+import { isVideoUrl } from '../core/mediaTag';
 import { cleanTitle } from '../core/staffTitles';
 import { pickMedia } from '../services/mediaPicker';
 import * as auth from '../services/authService';
@@ -139,8 +140,12 @@ export function useMyProfile() {
   async function addWork() {
     const files = await pickMedia({ multiple: true, video: true });
     if (files.length === 0) return;
+    const before = new Set(me.data?.portfolioImages ?? []);
     const p = await run(() => panel.addPortfolio(files), 'Yükleme başarısız');
-    if (p) me.setData(p);
+    if (p) {
+      me.setData(p);
+      startQueue(p.portfolioImages.filter((u) => !before.has(u)).map((url) => ({ url, video: isVideoUrl(url) })));
+    }
   }
 
   async function removeWork(url: string) {
@@ -149,14 +154,30 @@ export function useMyProfile() {
     if (p) me.setData(p);
   }
 
-  /** Etiket penceresi açık olan iş. */
-  const [tagging, setTagging] = useState<{ url: string; video: boolean } | null>(null);
+  /** Etiket penceresi açık olan gönderi; yeni eklenenler sırayla (queue) açılır. */
+  const [tagging, setTagging] = useState<{ url: string; video: boolean; step?: string } | null>(null);
+  const [queue, setQueue] = useState<{ url: string; video: boolean }[]>([]);
+  const [queueSize, setQueueSize] = useState(0);
+  /** Sıradaki yeni gönderiye geç; sıra bittiyse pencere kapanır. */
+  function nextTag(rest = queue) {
+    const [n, ...more] = rest;
+    setQueue(more);
+    setTagging(n ? { ...n, step: `${queueSize - more.length}/${queueSize}` } : null);
+  }
+  /** Yeni yüklenenler için etiket sırasını başlatır. */
+  function startQueue(items: { url: string; video: boolean }[]) {
+    if (items.length === 0) return;
+    const [n, ...more] = items;
+    setQueueSize(items.length);
+    setQueue(more);
+    setTagging({ ...n, step: items.length > 1 ? `1/${items.length}` : undefined });
+  }
   async function saveTag(serviceId: number | null, caption: string | null) {
     if (!tagging) return;
     const p = await run(() => panel.tagPortfolio(tagging.url, serviceId, caption), 'Etiket kaydedilemedi');
     if (p) {
       me.setData(p);
-      setTagging(null);
+      nextTag();
     }
   }
 
@@ -180,5 +201,5 @@ export function useMyProfile() {
     return !!res;
   }
 
-  return { ...me, businessHours, profile: me.data, services: (services.data ?? []).filter((s) => s.active), serviceIds, toggleService, form, isDirty, set, toggleOff, busy, save, changeAvatar, addWork, removeWork, changePassword, tagging, openTag: (url: string, video: boolean) => setTagging({ url, video }), closeTag: () => setTagging(null), saveTag };
+  return { ...me, businessHours, profile: me.data, services: (services.data ?? []).filter((s) => s.active), serviceIds, toggleService, form, isDirty, set, toggleOff, busy, save, changeAvatar, addWork, removeWork, changePassword, tagging, openTag: (url: string, video: boolean) => { setQueue([]); setTagging({ url, video }); }, closeTag: () => nextTag(), saveTag };
 }

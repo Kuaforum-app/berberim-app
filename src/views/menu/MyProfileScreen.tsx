@@ -132,6 +132,7 @@ export function MyProfileScreen() {
       <MediaTagSheet
         url={vm.tagging?.url ?? null}
         video={vm.tagging?.video}
+        step={vm.tagging?.step}
         tag={vm.tagging ? tagOf(p.portfolioItems, vm.tagging.url) : undefined}
         services={myServices}
         busy={vm.busy}

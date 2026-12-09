@@ -36,6 +36,8 @@ export function MediaTagSheet(props: TagSheetProps) {
 interface TagSheetProps {
   url: string | null;
   video?: boolean;
+  /** Yeni eklenenler sırayla etiketlenirken "2/3". */
+  step?: string;
   tag: MediaTag | undefined;
   services: Service[];
   busy: boolean;
@@ -46,6 +48,7 @@ interface TagSheetProps {
 function TagSheetInner({
   url,
   video,
+  step,
   tag,
   services,
   busy,
@@ -61,9 +64,14 @@ function TagSheetInner({
   return (
     <Sheet
       visible={!!url}
-      title="Bu iş hangi hizmet?"
+      title={step ? `Bu iş hangi hizmet? · ${step}` : 'Bu iş hangi hizmet?'}
       onClose={onClose}
-      footer={<Button label="Kaydet" icon="checkmark" loading={busy} onPress={() => onSave(serviceId, caption.trim() || null)} />}
+      footer={
+        <>
+          <Button label="Kaydet" icon="checkmark" loading={busy} onPress={() => onSave(serviceId, caption.trim() || null)} />
+          {step ? <Button label="Bunu atla" variant="ghost" onPress={onClose} disabled={busy} /> : null}
+        </>
+      }
     >
       <View style={s.head}>
         <View style={s.thumb}>

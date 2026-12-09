@@ -110,6 +110,7 @@ export function WorksEditor({ vm, numbered = true }: { vm: ReturnType<typeof use
       <MediaTagSheet
         url={vm.tagging?.url ?? null}
         video={vm.tagging?.video}
+        step={vm.tagging?.step}
         tag={vm.tagging ? tagOf(vm.tags, vm.tagging.url) : undefined}
         services={vm.services}
         busy={vm.busy}
