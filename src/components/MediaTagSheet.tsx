@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
@@ -15,12 +16,13 @@ const CAPTION_MAX = 80;
 export function TagStrip({ label }: { label: string | null }) {
   const s = useStyles();
   if (!label) return null;
+  // Sitedeki kartla aynı: alttan yukarı yumuşak karartma
   return (
-    <View style={s.strip} pointerEvents="none">
+    <LinearGradient colors={['rgba(20, 12, 9, 0)', 'rgba(20, 12, 9, 0.72)']} style={s.strip} pointerEvents="none">
       <Text style={s.stripText} numberOfLines={1}>
         {label}
       </Text>
-    </View>
+    </LinearGradient>
   );
 }
 
@@ -122,6 +124,6 @@ const useStyles = makeStyles((colors) => ({
   thumb: { width: 64, height: 64, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.border },
   video: { backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  strip: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 6, paddingVertical: 4, backgroundColor: 'rgba(20, 12, 9, 0.62)' },
-  stripText: { color: colors.white, fontSize: 11, fontWeight: '600' },
+  strip: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 8, paddingTop: 22, paddingBottom: 7 },
+  stripText: { color: colors.white, fontSize: 12, fontWeight: '600', letterSpacing: 0.1 },
 }));
