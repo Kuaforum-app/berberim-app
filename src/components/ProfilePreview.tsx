@@ -16,6 +16,8 @@ import * as owner from '../services/ownerService';
 import { useResource } from '../viewmodels/useResource';
 import { makeStyles, useTheme } from '../context/ThemeContext';
 import { FadeIn } from './FadeIn';
+import { TagStrip } from './MediaTagSheet';
+import { tagLabel, tagOf } from '../core/mediaTag';
 import { useGridTile } from '../viewmodels/useGridTile';
 import { Avatar, ErrorView, Loading } from './ui';
 
@@ -216,11 +218,15 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
           ) : (
             <View style={s.grid} onLayout={grid.onLayout}>
               {b.galleryImages.map((u) => (
-                <GalleryTile key={u} uri={mediaUrl(u)} size={grid.tile} />
+                <View key={u} style={[s.tile, grid.tile]}>
+                  <GalleryTile uri={mediaUrl(u)} size={grid.tile} />
+                  <TagStrip label={tagLabel(tagOf(b.galleryItems, u), services)} />
+                </View>
               ))}
               {b.videos.map((u) => (
                 <View key={u} style={[s.tile, grid.tile, s.video]}>
                   <Ionicons name="videocam" size={24} color={colors.accent} />
+                  <TagStrip label={tagLabel(tagOf(b.videoItems, u), services)} />
                 </View>
               ))}
             </View>
