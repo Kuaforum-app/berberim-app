@@ -136,7 +136,7 @@ export function useMyProfile() {
   }
 
   async function addWork() {
-    const files = await pickMedia({ multiple: true });
+    const files = await pickMedia({ multiple: true, video: true });
     if (files.length === 0) return;
     const p = await run(() => panel.addPortfolio(files), 'Yükleme başarısız');
     if (p) me.setData(p);
@@ -146,6 +146,17 @@ export function useMyProfile() {
     if (!(await confirm('Silinsin mi?', 'Bu fotoğraf kaldırılır.', 'Sil', true))) return;
     const p = await run(() => panel.removePortfolio(url), 'Silinemedi');
     if (p) me.setData(p);
+  }
+
+  /** Etiket penceresi açık olan iş. */
+  const [tagging, setTagging] = useState<{ url: string; video: boolean } | null>(null);
+  async function saveTag(serviceId: number | null, caption: string | null) {
+    if (!tagging) return;
+    const p = await run(() => panel.tagPortfolio(tagging.url, serviceId, caption), 'Etiket kaydedilemedi');
+    if (p) {
+      me.setData(p);
+      setTagging(null);
+    }
   }
 
   async function changePassword(oldPw: string, newPw: string): Promise<boolean> {
@@ -168,5 +179,5 @@ export function useMyProfile() {
     return !!res;
   }
 
-  return { ...me, businessHours, profile: me.data, services: (services.data ?? []).filter((s) => s.active), serviceIds, toggleService, form, isDirty, set, toggleOff, busy, save, changeAvatar, addWork, removeWork, changePassword };
+  return { ...me, businessHours, profile: me.data, services: (services.data ?? []).filter((s) => s.active), serviceIds, toggleService, form, isDirty, set, toggleOff, busy, save, changeAvatar, addWork, removeWork, changePassword, tagging, openTag: (url: string, video: boolean) => setTagging({ url, video }), closeTag: () => setTagging(null), saveTag };
 }

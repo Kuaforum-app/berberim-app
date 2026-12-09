@@ -87,6 +87,9 @@ export const updateMyServices = (serviceIds: number[]): Promise<StaffProfile> =>
 export async function addPortfolio(files: PickedFile[]): Promise<StaffProfile> {
   return request('POST', '/api/panel/me/portfolio', { form: await buildForm('files', files) });
 }
+/** Portföydeki işe hizmet ve kısa başlık bağlar; ikisi de boşsa etiket kalkar. */
+export const tagPortfolio = (url: string, serviceId: number | null, caption: string | null): Promise<StaffProfile> =>
+  request('PUT', '/api/panel/me/portfolio/tag', { body: { url, serviceId, caption } });
 export const removePortfolio = (url: string): Promise<StaffProfile> => request('DELETE', `/api/panel/me/portfolio?url=${encodeURIComponent(url)}`);
 
 /** Tek dosya yükler (örn. profil fotoğrafı); dönen url profil alanına yazılır. */

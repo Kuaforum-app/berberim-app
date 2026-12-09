@@ -22,6 +22,9 @@ export const updateBusiness = (p: UpdateBusinessPayload): Promise<Business> => r
 export async function addBusinessMedia(files: PickedFile[]): Promise<Business> {
   return request('POST', '/api/owner/business/media', { form: await buildForm('files', files) });
 }
+/** Galeri fotoğrafına ya da videoya hizmet ve kısa başlık bağlar; ikisi de boşsa etiket kalkar. */
+export const tagBusinessMedia = (url: string, serviceId: number | null, caption: string | null): Promise<Business> =>
+  request('PUT', '/api/owner/business/media/tag', { body: { url, serviceId, caption } });
 export const removeBusinessMedia = (url: string): Promise<Business> => request('DELETE', `/api/owner/business/media?url=${encodeURIComponent(url)}`);
 
 /** Bugün'deki profil tamamlama satırını hesapta kapatır (tekrar çağrı zararsız). */

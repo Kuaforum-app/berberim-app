@@ -4,6 +4,8 @@ import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'rea
 
 import { mediaUrl } from '../core/api/client';
 import { radius, spacing } from '../core/theme';
+import { tagLabel, tagOf } from '../core/mediaTag';
+import { MediaTagSheet, TagStrip } from './MediaTagSheet';
 import { makeStyles, useTheme } from '../context/ThemeContext';
 import type { usePhotoSetup } from '../viewmodels/usePhotoSetup';
 import { FadeIn } from './FadeIn';
@@ -73,13 +75,22 @@ export function WorksEditor({ vm, numbered = true }: { vm: ReturnType<typeof use
           <Text style={typography.caption}>
             Yaptığın işlerden ve işletmenden paylaşmak istediğin fotoğraf ve kısa videolar (en az 3 öneririz). Müşteri işini görerek gelir. Bir seferde 10 dosyaya kadar seçebilirsin.
           </Text>
+          {vm.works.length + vm.videos.length > 0 ? (
+            <Text style={typography.caption}>Bir gönderiye dokun, hangi hizmet olduğunu seç: müşterin işlerine hizmete göre bakar.</Text>
+          ) : null}
           <View style={s.grid} onLayout={grid.onLayout}>
             <Pressable accessibilityRole="button" accessibilityLabel="Gönderi ekle" onPress={vm.addWorks} style={[s.tile, grid.tile, s.addTile]}>
               <Ionicons name="add" size={28} color={colors.brand2} />
               <Text style={{ color: colors.brand2, fontWeight: '600', fontSize: 12 }}>Ekle</Text>
             </Pressable>
             {[...vm.works.map((u) => ({ u, video: false })), ...vm.videos.map((u) => ({ u, video: true }))].map(({ u, video }) => (
-              <View key={u} style={[s.tile, grid.tile]}>
+              <Pressable
+                key={u}
+                accessibilityRole="button"
+                accessibilityLabel={tagLabel(tagOf(vm.tags, u), vm.services) ? `Etiket: ${tagLabel(tagOf(vm.tags, u), vm.services)}. Değiştir` : 'Hizmet etiketi ekle'}
+                onPress={() => vm.openTag(u, video)}
+                style={({ pressed }) => [s.tile, grid.tile, pressed && { opacity: 0.85 }]}
+              >
                 {video ? (
                   <View style={[StyleSheet.absoluteFill, s.video]}>
                     <Ionicons name="videocam" size={26} color={colors.accent} />
@@ -90,11 +101,21 @@ export function WorksEditor({ vm, numbered = true }: { vm: ReturnType<typeof use
                 <Pressable accessibilityRole="button" onPress={() => vm.removeWork(u)} style={s.remove} hitSlop={6} accessibilityLabel="Gönderiyi sil">
                   <Ionicons name="close" size={14} color={colors.white} />
                 </Pressable>
-              </View>
+                <TagStrip label={tagLabel(tagOf(vm.tags, u), vm.services)} />
+              </Pressable>
             ))}
           </View>
         </View>
       </FadeIn>
+      <MediaTagSheet
+        url={vm.tagging?.url ?? null}
+        video={vm.tagging?.video}
+        tag={vm.tagging ? tagOf(vm.tags, vm.tagging.url) : undefined}
+        services={vm.services}
+        busy={vm.busy}
+        onSave={vm.saveTag}
+        onClose={vm.closeTag}
+      />
       {!numbered && vm.busy ? (
         <View style={s.busy}>
           <ActivityIndicator color={colors.brand2} />

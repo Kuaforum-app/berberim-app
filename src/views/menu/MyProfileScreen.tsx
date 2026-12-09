@@ -5,6 +5,8 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar, Button, Chip, ErrorView, Field, Loading, Screen, SectionTitle, Sheet, Switcher } from '../../components/ui';
 import { useGridTile } from '../../viewmodels/useGridTile';
+import { MediaTagSheet, TagStrip } from '../../components/MediaTagSheet';
+import { isVideoUrl, tagLabel, tagOf } from '../../core/mediaTag';
 import { HoursPicker } from '../../components/HoursPicker';
 import { PasswordField } from '../../components/PasswordField';
 import { PhoneField } from '../../components/PhoneField';
@@ -43,6 +45,8 @@ export function MyProfileScreen() {
   const p = vm.profile;
   const f = vm.form;
   if (!p || !f) return null;
+  // Etiket yalnız verdiğim (kayıtlı) hizmetlerden olabilir; sunucu da bunu ister
+  const myServices = vm.services.filter((sv) => p.serviceIds.includes(sv.id));
 
   return (
     <Screen footer={<Button label={fromSetup ? 'Kaydet ve devam et' : 'Kaydet'} icon="save-outline" onPress={save} loading={vm.busy} />}>
@@ -97,15 +101,42 @@ export function MyProfileScreen() {
 
       <SectionTitle title="Çalışmalarım" action={{ label: '+ Ekle', onPress: vm.addWork }} />
       <View style={s.grid} onLayout={grid.onLayout}>
-        {p.portfolioImages.map((u) => (
-          <View key={u} style={[s.tile, grid.tile]}>
-            <Image source={{ uri: mediaUrl(u) ?? undefined }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-            <Pressable accessibilityRole="button" accessibilityLabel="Fotoğrafı sil" style={s.remove} onPress={() => vm.removeWork(u)} hitSlop={10}>
-              <Ionicons name="close-outline" size={16} color={colors.white} />
+        {p.portfolioImages.map((u) => {
+          const video = isVideoUrl(u);
+          const label = tagLabel(tagOf(p.portfolioItems, u), myServices);
+          return (
+            <Pressable
+              key={u}
+              accessibilityRole="button"
+              accessibilityLabel={label ? `Etiket: ${label}. Değiştir` : 'Hizmet etiketi ekle'}
+              onPress={() => vm.openTag(u, video)}
+              style={({ pressed }) => [s.tile, grid.tile, pressed && { opacity: 0.85 }]}
+            >
+              {video ? (
+                <View style={[StyleSheet.absoluteFill, s.video]}>
+                  <Ionicons name="videocam" size={24} color={colors.accent} />
+                </View>
+              ) : (
+                <Image source={{ uri: mediaUrl(u) ?? undefined }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+              )}
+              <Pressable accessibilityRole="button" accessibilityLabel="Sil" style={s.remove} onPress={() => vm.removeWork(u)} hitSlop={10}>
+                <Ionicons name="close-outline" size={16} color={colors.white} />
+              </Pressable>
+              <TagStrip label={label} />
             </Pressable>
-          </View>
-        ))}
+          );
+        })}
       </View>
+      {p.portfolioImages.length > 0 ? <Text style={typography.caption}>Bir işe dokun, hangi hizmet olduğunu seç. Video da ekleyebilirsin (en fazla 10).</Text> : null}
+      <MediaTagSheet
+        url={vm.tagging?.url ?? null}
+        video={vm.tagging?.video}
+        tag={vm.tagging ? tagOf(p.portfolioItems, vm.tagging.url) : undefined}
+        services={myServices}
+        busy={vm.busy}
+        onSave={vm.saveTag}
+        onClose={vm.closeTag}
+      />
 
       <Button label="Şifreyi değiştir" variant="ghost" icon="key-outline" onPress={() => setPwOpen(true)} />
 
@@ -138,5 +169,6 @@ const useStyles = makeStyles((colors) => ({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tile: { borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.neutralSoft },
+  video: { backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   remove: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center' },
 }));

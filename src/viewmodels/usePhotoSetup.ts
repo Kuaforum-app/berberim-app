@@ -1,7 +1,9 @@
+import { useState } from 'react';
+
 import { useBadge } from '../context/BadgeContext';
 import { confirm } from '../core/dialog';
 import { toast } from '../core/toast';
-import type { Business, StaffProfile } from '../models/types';
+import type { Business, Service, StaffProfile } from '../models/types';
 import { pickMedia } from '../services/mediaPicker';
 import * as owner from '../services/ownerService';
 import * as panel from '../services/panelService';
@@ -15,10 +17,12 @@ import { useResource } from './useResource';
 export function usePhotoSetup() {
   const { bump } = useBadge();
   const { busy, run } = useAction();
-  const res = useResource<{ b: Business; me: StaffProfile }>(async () => {
-    const [b, me] = await Promise.all([owner.getBusiness(), panel.getMyProfile()]);
-    return { b, me };
+  const res = useResource<{ b: Business; me: StaffProfile; services: Service[] }>(async () => {
+    const [b, me, services] = await Promise.all([owner.getBusiness(), panel.getMyProfile(), owner.getAllServices().catch(() => [] as Service[])]);
+    return { b, me, services: services.filter((x) => x.active) };
   }, [], 'profile');
+  /** Etiket penceresi açık olan gönderi. */
+  const [tagging, setTagging] = useState<{ url: string; video: boolean } | null>(null);
 
   const apply = (patch: Partial<{ b: Business; me: StaffProfile }>) => {
     if (res.data) res.setData({ ...res.data, ...patch });
@@ -57,6 +61,16 @@ export function usePhotoSetup() {
     if (b) apply({ b });
   }
 
+  async function saveTag(serviceId: number | null, caption: string | null) {
+    if (!tagging) return;
+    const b = await run(() => owner.tagBusinessMedia(tagging.url, serviceId, caption), 'Etiket kaydedilemedi');
+    if (b) {
+      apply({ b });
+      setTagging(null);
+      toast(serviceId || caption ? 'Etiketlendi' : 'Etiket kaldırıldı');
+    }
+  }
+
   const b = res.data?.b;
   return {
     ...res,
@@ -68,5 +82,11 @@ export function usePhotoSetup() {
     pickProfile,
     addWorks,
     removeWork,
+    services: res.data?.services ?? [],
+    tags: [...(b?.galleryItems ?? []), ...(b?.videoItems ?? [])],
+    tagging,
+    openTag: (url: string, video: boolean) => setTagging({ url, video }),
+    closeTag: () => setTagging(null),
+    saveTag,
   };
 }

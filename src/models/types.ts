@@ -157,6 +157,13 @@ export interface StaffBrief {
   serviceIds: number[];
 }
 
+/** Fotoğraf/videoya bağlı hizmet etiketi (8 Ara). Eski sunucuda alan gelmez. */
+export interface MediaTag {
+  url: string;
+  serviceId: number | null;
+  caption: string | null;
+}
+
 export interface StaffProfile {
   id: number;
   fullName: string;
@@ -169,6 +176,7 @@ export interface StaffProfile {
   experienceYears: number | null;
   certificates: string[];
   portfolioImages: string[];
+  portfolioItems?: MediaTag[];
   workStartTime: string | null;
   workEndTime: string | null;
   offDays: number[];
@@ -211,6 +219,8 @@ export interface Business {
   audience: BusinessAudience | null;
   galleryImages: string[];
   videos: string[];
+  galleryItems?: MediaTag[];
+  videoItems?: MediaTag[];
   workStartTime: string;
   workEndTime: string;
   closedDays: number[];
