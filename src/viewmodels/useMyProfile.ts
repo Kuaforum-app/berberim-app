@@ -8,6 +8,7 @@ import { confirm, notify } from '../core/dialog';
 import { checkPassword } from '../core/password';
 import { isValidPhoneValue } from '../core/phone';
 import { toast } from '../core/toast';
+import { cleanTitle } from '../core/staffTitles';
 import { pickMedia } from '../services/mediaPicker';
 import * as auth from '../services/authService';
 import * as panel from '../services/panelService';
@@ -66,7 +67,7 @@ export function useMyProfile() {
       setForm({
         fullName: p.fullName,
         phoneNumber: p.phoneNumber ?? '',
-        title: p.title ?? '',
+        title: cleanTitle(p.title, p.role === 'OWNER'),
         bio: p.bio ?? '',
         experienceYears: p.experienceYears != null ? String(p.experienceYears) : '',
         useBusinessHours: !p.workStartTime,

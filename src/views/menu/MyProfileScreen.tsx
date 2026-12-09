@@ -7,6 +7,7 @@ import { Avatar, Button, Chip, ErrorView, Field, Loading, Screen, SectionTitle, 
 import { useGridTile } from '../../viewmodels/useGridTile';
 import { MediaTagSheet, TagStrip } from '../../components/MediaTagSheet';
 import { isVideoUrl, tagLabel, tagOf } from '../../core/mediaTag';
+import { TitlePicker } from '../../components/TitlePicker';
 import { HoursPicker } from '../../components/HoursPicker';
 import { PasswordField } from '../../components/PasswordField';
 import { PhoneField } from '../../components/PhoneField';
@@ -87,7 +88,7 @@ export function MyProfileScreen() {
 
       <SectionTitle title="Bilgilerim" />
       <Field label="Ad soyad" value={f.fullName} onChangeText={(v) => vm.set('fullName', v)} />
-      <Field label="Ünvan" value={f.title} onChangeText={(v) => vm.set('title', v)} placeholder="Örn. Kıdemli personel" />
+      <TitlePicker label="Ünvan" value={f.title} onChange={(v) => vm.set('title', v)} isOwner={isOwner} />
       <PhoneField label="Telefon" value={f.phoneNumber} onChangeText={(v) => vm.set('phoneNumber', v)} />
       <Field label="Deneyim (yıl)" value={f.experienceYears} onChangeText={(v) => vm.set('experienceYears', v.replace(/\D/g, ''))} keyboardType="number-pad" />
       <Field label="Hakkımda" value={f.bio} onChangeText={(v) => vm.set('bio', v)} multiline />

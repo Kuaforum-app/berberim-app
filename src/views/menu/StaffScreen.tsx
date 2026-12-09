@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { TitlePicker } from '../../components/TitlePicker';
 import { Avatar, Button, ErrorView, Field, Loading, Pill, Screen, SectionTitle, Sheet } from '../../components/ui';
 import { PasswordField } from '../../components/PasswordField';
 import { PhoneField } from '../../components/PhoneField';
@@ -101,7 +102,7 @@ export function StaffScreen() {
 
       <Sheet visible={vm.creating} title="Elle çalışan ekle" onClose={vm.closeCreate} footer={<Button label="Ekle" onPress={vm.create} loading={vm.busy} />}>
         <Field label="Ad soyad" value={vm.form.fullName} onChangeText={(v) => vm.patch({ fullName: v })} autoCapitalize="words" />
-        <Field label="Ünvan (isteğe bağlı)" value={vm.form.title} onChangeText={(v) => vm.patch({ title: v })} placeholder="Örn. Kuaför" />
+        <TitlePicker label="Ünvan (isteğe bağlı)" value={vm.form.title} onChange={(v) => vm.patch({ title: v })} isOwner={false} />
         <Field label="E-posta (giriş için)" value={vm.form.email} onChangeText={(v) => vm.patch({ email: v })} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
         <PasswordField label="Geçici şifre (çalışan sonra kendi değiştirir)" value={vm.form.password} onChangeText={(v) => vm.patch({ password: v })} />
         <PhoneField label="Telefon (isteğe bağlı)" value={vm.form.phoneNumber} onChangeText={(v) => vm.patch({ phoneNumber: v })} />
