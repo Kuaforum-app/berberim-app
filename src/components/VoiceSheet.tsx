@@ -5,6 +5,8 @@ import { Pressable, Text, View, Animated } from 'react-native';
 import { makeStyles, useTheme } from '../context/ThemeContext';
 import { spacing, radius } from '../core/theme';
 import { useVoiceInput } from '../viewmodels/useVoiceInput';
+import { usePlan } from '../viewmodels/usePlan';
+import { UPGRADE_TEXT } from '../core/plan';
 import { Sheet } from './ui';
 import { VoiceExamples } from './VoiceExamples';
 
@@ -26,6 +28,7 @@ export function VoiceSheet({
 }) {
   const { colors, typography } = useTheme();
   const s = useStyles();
+  const plan = usePlan();
   // Cümle anlaşılınca önce pencere kapanır, sonra cümle forma taşınır.
   const voice = useVoiceInput((text) => {
     onClose();
@@ -67,6 +70,14 @@ export function VoiceSheet({
     ],
     opacity: haloAnim.interpolate({ inputRange: [0, 1], outputRange: [0.4, 0] }),
   };
+
+  if (plan.ready && !plan.voiceAllowed) {
+    return (
+      <Sheet visible={visible} title="Sesle randevu" onClose={close}>
+        <Text style={s.hint}>{UPGRADE_TEXT}</Text>
+      </Sheet>
+    );
+  }
 
   return (
     <Sheet visible={visible} title="Sesle randevu" onClose={close}>

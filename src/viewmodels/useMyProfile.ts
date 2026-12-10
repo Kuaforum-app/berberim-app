@@ -10,6 +10,7 @@ import { isValidPhoneValue } from '../core/phone';
 import { toast } from '../core/toast';
 import { isVideoUrl } from '../core/mediaTag';
 import { cleanTitle } from '../core/staffTitles';
+import { planOf } from '../core/plan';
 import { pickMedia } from '../services/mediaPicker';
 import * as auth from '../services/authService';
 import * as panel from '../services/panelService';
@@ -138,7 +139,7 @@ export function useMyProfile() {
   }
 
   async function addWork() {
-    const files = await pickMedia({ multiple: true, video: true });
+    const files = await pickMedia({ multiple: true, video: planOf(me.data?.business).videoAllowed });
     if (files.length === 0) return;
     const before = new Set(me.data?.portfolioImages ?? []);
     const p = await run(() => panel.addPortfolio(files), 'Yükleme başarısız');

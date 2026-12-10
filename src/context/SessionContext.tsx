@@ -9,6 +9,7 @@ import type { AuthResponse, JoinPayload, RegisterBusinessPayload, Session } from
 import * as authService from '../services/authService';
 import { unregisterDevice } from '../services/deviceService';
 import { forgetPushToken, lastPushToken } from '../core/push';
+import { resetPlanCache } from '../viewmodels/usePlan';
 
 interface SessionValue {
   /** Açılışta kayıtlı oturum okunurken true. */
@@ -73,6 +74,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const apply = useCallback(
     async (s: Session | null) => {
+      if (current.current?.staffId !== s?.staffId) resetPlanCache();
       current.current = s;
       setAuthToken(s?.token ?? null);
       setRefreshToken(s?.refreshToken ?? null);

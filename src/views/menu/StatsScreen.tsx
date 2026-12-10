@@ -6,6 +6,8 @@ import { money } from '../../core/format';
 import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { DONEMLER, useStats } from '../../viewmodels/useStats';
+import { UPGRADE_TEXT } from '../../core/plan';
+import { usePlan } from '../../viewmodels/usePlan';
 
 const GUN_KISA = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 const GUN_UZUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
@@ -23,6 +25,7 @@ export function StatsScreen() {
   const { colors, typography } = useTheme();
   const s = useStyles();
   const res = useStats();
+  const plan = usePlan();
   const { donem, setDonem, staffId, setStaffId, ekip, isOwner } = res;
 
   const secici = (
@@ -56,6 +59,13 @@ export function StatsScreen() {
     </View>
   );
 
+  if (plan.ready && !plan.statsAllowed) {
+    return (
+      <Screen>
+        <Empty icon="lock-closed-outline" title="İstatistikler Pro pakette" text={UPGRADE_TEXT} />
+      </Screen>
+    );
+  }
   if (res.loading && !res.data) return <Loading label="İstatistikler yükleniyor…" />;
   if (res.error && !res.data) return <ErrorView message={res.error} onRetry={res.reload} />;
   const data = res.data;

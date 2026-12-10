@@ -9,6 +9,8 @@ import { PhoneField } from '../../components/PhoneField';
 import { radius, spacing } from '../../core/theme';
 import { useInvites } from '../../viewmodels/useInvites';
 import { useStaffAdmin } from '../../viewmodels/useStaffAdmin';
+import { staffLimitReached } from '../../core/plan';
+import { usePlan } from '../../viewmodels/usePlan';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 
 function daysLeft(iso: string): number {
@@ -20,6 +22,8 @@ export function StaffScreen() {
   const s = useStyles();
   const vm = useStaffAdmin();
   const inv = useInvites();
+  const plan = usePlan();
+  const full = staffLimitReached(plan, vm.staff.filter((st) => st.active).length);
   const [actionMenuFor, setActionMenuFor] = useState<number | null>(null);
   const staffForMenu = vm.staff.find((st) => st.id === actionMenuFor);
 
@@ -33,10 +37,19 @@ export function StaffScreen() {
         await Promise.all([vm.refresh(), inv.reload()]);
       }}
       footer={
-        <View style={s.footer}>
-          <Button label="Davet et" icon="paper-plane-outline" onPress={inv.start} style={{ flex: 3 }} />
-          <Button label="Elle ekle" variant="ghost" onPress={vm.openCreate} style={{ flex: 2 }} />
-        </View>
+        full ? (
+          <View style={s.lock}>
+            <Ionicons name="lock-closed-outline" size={18} color={colors.brand2} />
+            <Text style={[typography.caption, { flex: 1 }]}>
+              Başlangıç paketinde en çok {plan.maxStaff} personel olur. Daha fazlası için Pro pakete geç: destek@hadibakima.com
+            </Text>
+          </View>
+        ) : (
+          <View style={s.footer}>
+            <Button label="Davet et" icon="paper-plane-outline" onPress={inv.start} style={{ flex: 3 }} />
+            <Button label="Elle ekle" variant="ghost" onPress={vm.openCreate} style={{ flex: 2 }} />
+          </View>
+        )
       }
     >
       <Text style={typography.caption}>
@@ -265,6 +278,12 @@ const useStyles = makeStyles((colors, { typography }) => ({
   footer: {
     flexDirection: 'row',
     gap: spacing.sm,
+  },
+  lock: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 44,
   },
   codeBig: {
     backgroundColor: colors.soft,

@@ -1,3 +1,4 @@
+import type { PlanName } from '../core/plan';
 /** Backend (API.md) JSON şekillerinin TypeScript karşılıkları. */
 
 export type Role = 'ADMIN' | 'OWNER' | 'STAFF';
@@ -194,6 +195,11 @@ export interface StaffProfile {
      *  Eski sunucu göndermez; o zaman vitrin ucundan okunur, o da yoksa sınır uygulanmaz. */
     workStartTime?: string | null;
     workEndTime?: string | null;
+    plan?: PlanName;
+    maxStaff?: number | null;
+    videoAllowed?: boolean;
+    statsAllowed?: boolean;
+    voiceAllowed?: boolean;
   };
 }
 
@@ -230,6 +236,12 @@ export interface Business {
   trial: boolean;
   daysUntilExpiry: number | null;
   published: boolean;
+  /** Paket ve sınırları (9 Ara); eski sunucu göndermez. */
+  plan?: PlanName;
+  maxStaff?: number | null;
+  videoAllowed?: boolean;
+  statsAllowed?: boolean;
+  voiceAllowed?: boolean;
 }
 
 export interface TimeBlock {

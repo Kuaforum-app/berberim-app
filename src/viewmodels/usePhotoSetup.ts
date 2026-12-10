@@ -4,6 +4,7 @@ import { useBadge } from '../context/BadgeContext';
 import { confirm } from '../core/dialog';
 import { toast } from '../core/toast';
 import type { Business, Service, StaffProfile } from '../models/types';
+import { planOf } from '../core/plan';
 import { pickMedia } from '../services/mediaPicker';
 import * as owner from '../services/ownerService';
 import * as panel from '../services/panelService';
@@ -62,7 +63,7 @@ export function usePhotoSetup() {
   }
 
   async function addWorks() {
-    const files = await pickMedia({ multiple: true, video: true });
+    const files = await pickMedia({ multiple: true, video: planOf(res.data?.b).videoAllowed });
     if (files.length === 0) return;
     const before = new Set([...(res.data?.b.galleryImages ?? []), ...(res.data?.b.videos ?? [])]);
     const b = await run(() => owner.addBusinessMedia(files), 'Yükleme başarısız');

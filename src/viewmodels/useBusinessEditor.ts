@@ -8,6 +8,7 @@ import { isValidPhoneValue } from '../core/phone';
 import { getCurrentLocation } from '../core/location';
 import { toast } from '../core/toast';
 import type { Business, BusinessAudience, BusinessCategory } from '../models/types';
+import { planOf } from '../core/plan';
 import { pickMedia } from '../services/mediaPicker';
 import * as owner from '../services/ownerService';
 import * as panel from '../services/panelService';
@@ -137,7 +138,7 @@ export function useBusinessEditor() {
   }
 
   async function addMedia() {
-    const files = await pickMedia({ video: true, multiple: true });
+    const files = await pickMedia({ video: planOf(res.data).videoAllowed, multiple: true });
     if (files.length === 0) return;
     const b = await run(() => owner.addBusinessMedia(files), 'Yükleme başarısız');
     if (b) {
