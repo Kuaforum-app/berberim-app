@@ -6,8 +6,10 @@ import { makeStyles, useTheme } from '../context/ThemeContext';
 import { spacing, radius } from '../core/theme';
 import { useVoiceInput } from '../viewmodels/useVoiceInput';
 import { usePlan } from '../viewmodels/usePlan';
-import { UPGRADE_TEXT } from '../core/plan';
-import { Sheet } from './ui';
+import { useNavigation } from '@react-navigation/native';
+import { useSession } from '../context/SessionContext';
+import { Button, Sheet } from './ui';
+
 import { VoiceExamples } from './VoiceExamples';
 
 /**
@@ -29,6 +31,8 @@ export function VoiceSheet({
   const { colors, typography } = useTheme();
   const s = useStyles();
   const plan = usePlan();
+  const nav = useNavigation<any>();
+  const { isOwner } = useSession();
   // Cümle anlaşılınca önce pencere kapanır, sonra cümle forma taşınır.
   const voice = useVoiceInput((text) => {
     onClose();
@@ -74,7 +78,17 @@ export function VoiceSheet({
   if (plan.ready && !plan.voiceAllowed) {
     return (
       <Sheet visible={visible} title="Sesle randevu" onClose={close}>
-        <Text style={s.hint}>{UPGRADE_TEXT}</Text>
+        <Text style={s.hint}>Sesle randevu Pro pakette. Randevuyu elle ekleyebilirsin.</Text>
+        {isOwner ? (
+          <Button
+            label="Paketleri gör"
+            icon="ribbon-outline"
+            onPress={() => {
+              onClose();
+              nav.navigate('Plan');
+            }}
+          />
+        ) : null}
       </Sheet>
     );
   }

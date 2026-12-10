@@ -26,4 +26,4 @@ export function staffLimitReached(limits: PlanLimits, activeCount: number): bool
   return limits.maxStaff != null && activeCount >= limits.maxStaff;
 }
 
-export const UPGRADE_TEXT = 'Bu özellik Pro pakette. Paketini yükseltmek için bizimle iletişime geç: destek@hadibakima.com';
+export const UPGRADE_TEXT = 'Bu özellik Pro pakette.';

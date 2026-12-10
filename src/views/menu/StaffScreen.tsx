@@ -11,6 +11,7 @@ import { useInvites } from '../../viewmodels/useInvites';
 import { useStaffAdmin } from '../../viewmodels/useStaffAdmin';
 import { staffLimitReached } from '../../core/plan';
 import { usePlan } from '../../viewmodels/usePlan';
+import { useNavigation } from '@react-navigation/native';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 
 function daysLeft(iso: string): number {
@@ -23,6 +24,7 @@ export function StaffScreen() {
   const vm = useStaffAdmin();
   const inv = useInvites();
   const plan = usePlan();
+  const nav = useNavigation<any>();
   const full = staffLimitReached(plan, vm.staff.filter((st) => st.active).length);
   const [actionMenuFor, setActionMenuFor] = useState<number | null>(null);
   const staffForMenu = vm.staff.find((st) => st.id === actionMenuFor);
@@ -40,9 +42,8 @@ export function StaffScreen() {
         full ? (
           <View style={s.lock}>
             <Ionicons name="lock-closed-outline" size={18} color={colors.brand2} />
-            <Text style={[typography.caption, { flex: 1 }]}>
-              Başlangıç paketinde en çok {plan.maxStaff} personel olur. Daha fazlası için Pro pakete geç: destek@hadibakima.com
-            </Text>
+            <Text style={[typography.caption, { flex: 1 }]}>Başlangıç paketinde en çok {plan.maxStaff} personel olur.</Text>
+            <Button label="Paketleri gör" small onPress={() => nav.navigate('Plan')} />
           </View>
         ) : (
           <View style={s.footer}>

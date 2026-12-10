@@ -27,6 +27,7 @@ import { DeleteAccountScreen } from '../views/menu/DeleteAccountScreen';
 import { MyProfileScreen } from '../views/menu/MyProfileScreen';
 import { QrScreen } from '../views/menu/QrScreen';
 import { StatsScreen } from '../views/menu/StatsScreen';
+import { PlanScreen } from '../views/menu/PlanScreen';
 import { NotificationsScreen } from '../views/menu/NotificationsScreen';
 import { WorksScreen } from '../views/menu/WorksScreen';
 import { ServicesScreen } from '../views/menu/ServicesScreen';
@@ -147,6 +148,7 @@ export function RootNavigator() {
           <Stack.Screen name="ManualAppointment" component={ManualAppointmentScreen} options={{ title: 'Elle randevu ekle' }} />
           <Stack.Screen name="Qr" component={QrScreen} options={{ title: 'QR kod ve link' }} />
           <Stack.Screen name="Stats" component={StatsScreen} options={{ title: 'İstatistikler' }} />
+          <Stack.Screen name="Plan" component={PlanScreen} options={{ title: 'Paketim' }} />
           <Stack.Screen name="Notifications" component={NotificationsScreen} options={{ title: 'Bildirimler' }} />
           <Stack.Screen name="BusinessProfile" component={BusinessProfileScreen} options={{ title: 'İşletme profili' }} />
           <Stack.Screen name="BusinessHours" component={BusinessHoursScreen} options={{ title: 'Çalışma saatleri' }} />

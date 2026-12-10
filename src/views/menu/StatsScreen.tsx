@@ -1,13 +1,15 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { Empty, ErrorView, Loading, Screen, SectionTitle } from '../../components/ui';
+import { Button, Empty, ErrorView, Loading, Screen, SectionTitle } from '../../components/ui';
 import { money } from '../../core/format';
 import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { DONEMLER, useStats } from '../../viewmodels/useStats';
 import { UPGRADE_TEXT } from '../../core/plan';
 import { usePlan } from '../../viewmodels/usePlan';
+import { useNavigation } from '@react-navigation/native';
+import { useSession } from '../../context/SessionContext';
 
 const GUN_KISA = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 const GUN_UZUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
@@ -26,6 +28,8 @@ export function StatsScreen() {
   const s = useStyles();
   const res = useStats();
   const plan = usePlan();
+  const nav = useNavigation<any>();
+  const { isOwner: sahip } = useSession();
   const { donem, setDonem, staffId, setStaffId, ekip, isOwner } = res;
 
   const secici = (
@@ -63,6 +67,7 @@ export function StatsScreen() {
     return (
       <Screen>
         <Empty icon="lock-closed-outline" title="İstatistikler Pro pakette" text={UPGRADE_TEXT} />
+        {sahip ? <Button label="Paketleri gör" icon="ribbon-outline" onPress={() => nav.navigate('Plan')} /> : null}
       </Screen>
     );
   }

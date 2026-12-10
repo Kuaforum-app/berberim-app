@@ -86,6 +86,7 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
       items: [
         { icon: 'cut-outline', title: 'Hizmetler ve fiyatlar', sub: 'Müşterilerin seçtiği liste', to: 'Services', owner: true },
         { icon: 'people-outline', title: 'Çalışanlar', sub: 'Ekle, pasife al, şifre sıfırla', to: 'Staff', owner: true },
+        { icon: 'ribbon-outline', title: 'Paketim', sub: 'Paketin, sınırların, Pro’ya geçiş', to: 'Plan', owner: true },
       ],
     },
     {
