@@ -4,7 +4,7 @@ import { useSession } from '../context/SessionContext';
 import { confirm } from '../core/dialog';
 import { toast } from '../core/toast';
 import { appleAvailable, appleSignIn, googleAvailable, googleSignIn, SocialCancelled } from '../core/socialAuth';
-import { deleteAccount } from '../services/panelService';
+import { deleteAccount, getDeletionPreview } from '../services/panelService';
 
 export const CONFIRM_WORD = 'SİL';
 
@@ -16,10 +16,13 @@ export function useDeleteAccount() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const [apple, setApple] = useState(false);
+  const [upcoming, setUpcoming] = useState(0);
   const google = googleAvailable();
 
   useEffect(() => {
     appleAvailable().then(setApple).catch(() => setApple(false));
+    // Uyarı için; alınamazsa ekran yine çalışır (sunucu silmeyi engellemez)
+    getDeletionPreview().then((p) => setUpcoming(p.upcomingAppointments)).catch(() => setUpcoming(0));
   }, []);
 
   const wordOk = !isOwner || word.trim().toLocaleUpperCase('tr-TR') === CONFIRM_WORD;
@@ -28,7 +31,9 @@ export function useDeleteAccount() {
   const sure = () =>
     confirm(
       'Emin misin?',
-      isOwner ? `${session?.businessName ?? 'İşletmen'} ve bütün verileri kalıcı olarak silinecek. Bu işlem geri alınamaz.` : 'Hesabın kalıcı olarak silinecek. Bu işlem geri alınamaz.',
+      (isOwner ? `${session?.businessName ?? 'İşletmen'} ve bütün verileri kalıcı olarak silinecek.` : 'Hesabın kalıcı olarak silinecek.')
+        + (isOwner && upcoming > 0 ? ` İleri tarihli ${upcoming} randevu da silinecek; müşterilere haber gitmez.` : '')
+        + ' Bu işlem geri alınamaz.',
       'Kalıcı olarak sil',
       true,
     );
@@ -64,5 +69,5 @@ export function useDeleteAccount() {
     await send({ provider, idToken });
   };
 
-  return { isOwner, password, setPassword, word, setWord, busy, error, ready, wordOk, remove, removeWith, google, apple };
+  return { isOwner, upcoming, password, setPassword, word, setWord, busy, error, ready, wordOk, remove, removeWith, google, apple };
 }

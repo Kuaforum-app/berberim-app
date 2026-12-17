@@ -12,7 +12,7 @@ import { makeStyles, useTheme } from '../../context/ThemeContext';
 export function DeleteAccountScreen() {
   const { colors, typography } = useTheme();
   const s = useStyles();
-  const { isOwner, password, setPassword, word, setWord, busy, error, ready, wordOk, remove, removeWith, google, apple } = useDeleteAccount();
+  const { isOwner, upcoming, password, setPassword, word, setWord, busy, error, ready, wordOk, remove, removeWith, google, apple } = useDeleteAccount();
 
   const lost = isOwner
     ? [
@@ -29,6 +29,17 @@ export function DeleteAccountScreen() {
       footer={<Button label="Hesabımı kalıcı olarak sil" icon="trash-outline" variant="danger" onPress={remove} loading={busy} disabled={!ready} />}
     >
       <Note icon="warning-outline" tone="danger" text="Bu işlem geri alınamaz. Silinen bilgiler geri getirilemez." />
+      {upcoming > 0 ? (
+        <Note
+          icon="calendar-outline"
+          tone="warning"
+          text={
+            isOwner
+              ? `İleri tarihli ${upcoming} randevun var. Silersen müşterilere haber gitmez; önce onları ara ya da randevuları iptal et.`
+              : `Sana ait ileri tarihli ${upcoming} randevu var. Hesabını silmeden önce işletme sahibi bunları başka personele almalı.`
+          }
+        />
+      ) : null}
 
       <Text style={typography.subtitle}>Silinecekler</Text>
       <View style={{ gap: spacing.sm }}>

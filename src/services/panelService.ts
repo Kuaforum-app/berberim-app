@@ -102,6 +102,9 @@ export const getStaff = (): Promise<StaffBrief[]> => request('GET', '/api/panel/
 
 /** Hesabı sil (şifreyle onay). Sahipse işletme bütünüyle silinir. */
 /** Şifreyle ya da Google/Apple'dan o an alınmış kimlik jetonuyla hesap silme. */
+/** Hesap silmeden önce: silinince müşteriye haber gitmeyen ileri tarihli randevu sayısı (sahip: işletme, çalışan: kendi). */
+export const getDeletionPreview = (): Promise<{ upcomingAppointments: number }> => request('GET', '/api/panel/me/delete-account');
+
 export const deleteAccount = (auth: { password: string } | { provider: 'GOOGLE' | 'APPLE'; idToken: string }): Promise<void> =>
   request('POST', '/api/panel/me/delete-account', { body: auth });
 
