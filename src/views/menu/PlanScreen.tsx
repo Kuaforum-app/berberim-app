@@ -1,17 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Linking, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { Button, Screen } from '../../components/ui';
+import { Screen } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
-import { notify } from '../../core/dialog';
 import { radius, spacing } from '../../core/theme';
 import * as owner from '../../services/ownerService';
 import { usePlan } from '../../viewmodels/usePlan';
 import { useResource } from '../../viewmodels/useResource';
-
-const WHATSAPP = '905531804187';
 
 const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 function tarih(iso: string | null | undefined): string {
@@ -30,7 +27,11 @@ const OZELLIKLER: [string, boolean][] = [
   ['Sesle randevu', false],
 ];
 
-/** Paketim: mevcut paket, kullanım ve iki paketin karşılaştırması; yükseltme WhatsApp'tan istenir (uygulama içi ödeme yok). */
+/**
+ * Paketim: mevcut paket, kullanım ve iki paketin karşılaştırması.
+ * Bilerek satın alma düğmesi ya da dışarıya yönlendirme YOK: App Store 3.1.1 ve Google Play ödeme
+ * kuralı, uygulama içi özelliği mağaza dışı ödemeye yönlendirmeyi yasaklar. Yükseltme uygulama dışında yapılır.
+ */
 export function PlanScreen() {
   const { colors, typography } = useTheme();
   const s = useStyles();
@@ -39,16 +40,6 @@ export function PlanScreen() {
   const staff = useResource(() => owner.getAllStaff(), [], 'staff');
   const aktif = staff.data?.filter((st) => st.active).length;
   const pro = plan.plan === 'PRO';
-
-  async function whatsapp() {
-    const text = `Merhaba, ${session?.businessName ?? 'işletmem'} için Pro pakete geçmek istiyorum.`;
-    const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
-    try {
-      await Linking.openURL(url);
-    } catch {
-      notify('WhatsApp açılamadı', 'Bize 0553 180 41 87 numarasından ya da destek@hadibakima.com adresinden ulaşabilirsin.');
-    }
-  }
 
   function hucre(v: boolean, ad: string, metin?: string) {
     return (
@@ -65,18 +56,7 @@ export function PlanScreen() {
   }
 
   return (
-    <Screen
-      refreshing={staff.refreshing}
-      onRefresh={staff.refresh}
-      footer={
-        pro ? undefined : (
-          <View>
-            <Button label="Pro'ya geç" icon="logo-whatsapp" onPress={whatsapp} />
-            <Text style={[typography.caption, s.center]}>WhatsApp'tan bize yaz, paketini hemen yükseltelim</Text>
-          </View>
-        )
-      }
-    >
+    <Screen refreshing={staff.refreshing} onRefresh={staff.refresh}>
       <View style={s.card}>
         <Text style={typography.caption}>Şu anki paketin</Text>
         <Text style={typography.title}>{pro ? 'Pro' : 'Başlangıç'}</Text>
@@ -154,5 +134,4 @@ const useStyles = makeStyles((c) => ({
   spread: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   bar: { height: 8, borderRadius: 4, backgroundColor: c.soft, overflow: 'hidden' },
   barFill: { height: 8, borderRadius: 4, backgroundColor: c.brand2 },
-  center: { textAlign: 'center', marginTop: spacing.xs },
 }));
