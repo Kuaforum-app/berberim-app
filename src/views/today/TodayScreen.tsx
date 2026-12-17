@@ -207,8 +207,18 @@ export function TodayScreen() {
   const dow = (iso: string) => new Date(`${iso}T12:00:00`).getDay() || 7;
   const closedNote = closedDays.includes(dow(today)) ? 'bugün kapalı' : closedDays.includes(dow(addDays(today, 1))) ? 'yarın kapalı' : null;
   const dateLine = `${weekday.charAt(0).toLocaleUpperCase('tr')}${weekday.slice(1)}, ${d0.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}${closedNote ? ` · ${closedNote}` : ''}`;
-  const trialDays =
-    session?.trial && session.subscriptionEndsAt ? Math.max(0, Math.ceil((new Date(session.subscriptionEndsAt).getTime() - now) / 86400000)) : null;
+  // Bitiş günü dahil geçerli: son gün 0. Deneme herkese, ücretli paketin son 14 günü yalnız sahibe gösterilir.
+  const daysLeft = session?.subscriptionEndsAt
+    ? Math.round((new Date(`${session.subscriptionEndsAt}T12:00:00`).getTime() - d0.getTime()) / 86400000)
+    : null;
+  const planNote =
+    daysLeft === null || daysLeft < 0
+      ? null
+      : session?.trial
+        ? daysLeft === 0 ? 'Deneme süren bugün bitiyor.' : `Deneme süresi: ${daysLeft} gün kaldı.`
+        : isOwner && daysLeft <= 14
+          ? daysLeft === 0 ? 'Paketin bugün bitiyor.' : `Paketinin bitmesine ${daysLeft} gün kaldı.`
+          : null;
   const pickNextStaffId = staffFilter ?? (isOwner ? (session?.staffId ?? null) : null);
   const next = pickNext(data.todayAppointments, now, pickNextStaffId);
   const nextId = next?.appt.id;
@@ -256,11 +266,13 @@ export function TodayScreen() {
             <SetupCard />
           ) : hint.visible ? (
             <ProfileHintCard gaps={hint.gaps} total={hint.total} onPress={() => nav.navigate('Preview')} onHide={hint.dismiss} />
-          ) : trialDays !== null ? (
+          ) : planNote !== null ? (
             <Note
               icon="time-outline"
               tone="warning"
-              text={`Deneme süresi: ${trialDays} gün kaldı.`}
+              text={planNote}
+              actionLabel={isOwner ? 'Paketim' : undefined}
+              onPress={isOwner ? () => nav.navigate('Plan') : undefined}
             />
           ) : null;
 

@@ -58,6 +58,8 @@ export function NotificationsScreen() {
         nav.navigate('Tabs', { screen: 'Requests' });
       } else if (item.type === 'STAFF_JOINED') {
         nav.navigate('Staff');
+      } else if (item.type === 'SUBSCRIPTION') {
+        nav.navigate('Plan');
       } else if (item.appointmentId != null) {
         const params: { date: string; appointmentId?: number } = { date: item.createdAt.slice(0, 10) };
         if (item.type === 'REMINDER') {
@@ -113,6 +115,8 @@ export function NotificationsScreen() {
                 nav.navigate('Tabs', { screen: 'Requests' });
               } else if (item.type === 'STAFF_JOINED') {
                 nav.navigate('Staff');
+              } else if (item.type === 'SUBSCRIPTION') {
+                nav.navigate('Plan');
               } else if (item.appointmentId != null) {
                 const params: { date: string; appointmentId?: number } = { date: item.createdAt.slice(0, 10) };
                 if (item.type === 'REMINDER') {
