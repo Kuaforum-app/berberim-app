@@ -30,12 +30,14 @@ export async function openWhatsapp(phone: string | null | undefined, text: strin
 }
 
 /** Randevu öncesi hatırlatma: işletme dokununca müşteriye hazır WhatsApp mesajı. */
-export function reminderMessage(customerName: string, businessName: string | null | undefined, startTime: string): string {
+export function reminderMessage(customerName: string, businessName: string | null | undefined, startTime: string, manageUrl?: string | null): string {
   const ad = customerName.trim().split(/\s+/)[0] || '';
   const yer = businessName?.trim() ? ` ${businessName.trim()}` : '';
   const gun = relativeDay(startTime.slice(0, 10));
   const ne = gun === 'Bugün' ? 'bugün' : gun === 'Yarın' ? 'yarın' : gun;
-  return `Merhaba ${ad}, ${ne} saat ${hm(startTime)}${yer} randevunu hatırlatırız. Gelemeyeceksen lütfen haber ver.`;
+  // Link: müşteri randevusunu başka cihazdan da açabilsin (web'deki Randevularım yalnız o cihazı listeler)
+  const link = manageUrl ? ` Randevun: ${manageUrl}` : '';
+  return `Merhaba ${ad}, ${ne} saat ${hm(startTime)}${yer} randevunu hatırlatırız. Gelemeyeceksen lütfen haber ver.${link}`;
 }
 
 /** Saati değiştirilen randevu için müşteriye gidecek hazır mesaj. */

@@ -25,7 +25,7 @@ export function AppointmentActionSheets({ act }: { act: ReturnType<typeof useApp
 
   const remind = async () => {
     if (!a) return;
-    const ok = await openWhatsapp(a.customerPhone, reminderMessage(a.customerName, session?.businessName, a.startTime));
+    const ok = await openWhatsapp(a.customerPhone, reminderMessage(a.customerName, session?.businessName, a.startTime, a.manageUrl));
     if (!ok) {
       notify('WhatsApp açılamadı', 'Müşterinin telefon numarası yok ya da geçersiz.');
       return;
