@@ -11,13 +11,14 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.hadibakima.isletme",
+      "usesAppleSignIn": true,
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "İşletme profiline fotoğraf ve video yükleyebilmek için galerinize erişim gerekir.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         },
         "NSLocalNetworkUsageDescription": "Geliştirme sırasında bilgisayardaki sunucuya bağlanmak için yerel ağ erişimi gerekir.",
-        "NSLocationWhenInUseUsageDescription": "Dükkânının yerini müşteri sayfandaki haritada göstermek için, sadece sen istediğinde konumun alınır."
+        "NSLocationWhenInUseUsageDescription": "İşletmenin yerini müşteri sayfandaki haritada göstermek için, sadece sen istediğinde konumun alınır."
       },
       "config": {
         "usesNonExemptEncryption": false
@@ -80,7 +81,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Dükkânının yerini müşteri sayfandaki haritada göstermek için, sadece sen istediğinde konumun alınır."
+          "locationWhenInUsePermission": "İşletmenin yerini müşteri sayfandaki haritada göstermek için, sadece sen istediğinde konumun alınır."
         }
       ],
       [
