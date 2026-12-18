@@ -85,7 +85,7 @@ export function WelcomeScreen() {
           </Animated.View>
 
           <FadeIn delay={180}>
-            <Text style={s.hello}>Hoş geldin{first ? `, ${first}` : ''} 👋</Text>
+            <Text style={s.hello}>Hoş geldin{first ? ` ${first}` : ''} 👋</Text>
           </FadeIn>
           <FadeIn delay={300}>
             <Text style={s.lead}>
