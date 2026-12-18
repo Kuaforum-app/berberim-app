@@ -19,6 +19,9 @@ interface Props {
 
 const MAX_FONT = 1.3;
 
+/** Müşterinin WhatsApp düğme cevabı (randevu kartında küçük satır). */
+const REPLY_TEXT = { GELIYORUM: 'Geleceğini onayladı', GELEMIYORUM: 'Gelemeyeceğini bildirdi', BASKA_GUN: 'Başka güne almak istedi' } as const;
+
 export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, onReject }: Props) {
   const { colors, typography } = useTheme();
   const s = useStyles();
@@ -238,6 +241,19 @@ export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, 
               <Ionicons name="checkmark-outline" size={16} color={colors.done} />
               <Text style={typography.caption} maxFontSizeMultiplier={MAX_FONT}>
                 hatırlatıldı
+              </Text>
+            </View>
+          ) : null}
+
+          {item.customerReply ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Ionicons
+                name={item.customerReply === 'GELIYORUM' ? 'checkmark-done-outline' : 'alert-circle-outline'}
+                size={16}
+                color={item.customerReply === 'GELIYORUM' ? colors.done : colors.warning}
+              />
+              <Text style={typography.caption} maxFontSizeMultiplier={MAX_FONT}>
+                WhatsApp: {REPLY_TEXT[item.customerReply]}
               </Text>
             </View>
           ) : null}

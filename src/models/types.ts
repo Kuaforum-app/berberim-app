@@ -86,6 +86,8 @@ export interface Appointment {
   proposalExpiresAt?: string | null;
   /** Müşterinin /r/ yönetim linki (sunucu isteğe bağlı gönderir). */
   manageUrl?: string | null;
+  /** Müşterinin bu randevu saati için WhatsApp cevabı (18 Ara); cevap yoksa ya da randevu taşındıysa null. */
+  customerReply?: 'GELIYORUM' | 'GELEMIYORUM' | 'BASKA_GUN' | null;
 }
 
 /** İşletmeye giden bildirimin kaydı (GET /api/panel/notifications, 90 gün tutulur). */
@@ -242,6 +244,10 @@ export interface Business {
   videoAllowed?: boolean;
   statsAllowed?: boolean;
   voiceAllowed?: boolean;
+  /** Müşterilere WhatsApp onay/hatırlatma gitsin mi (işletme ayarı, 18 Ara). */
+  whatsappEnabled?: boolean;
+  /** HadiBakıma WhatsApp hattı açık mı; kapalıyken ayar gösterilmez. */
+  whatsappAvailable?: boolean;
 }
 
 export interface TimeBlock {
@@ -340,6 +346,7 @@ export interface UpdateBusinessPayload {
   longitude?: number;
   category?: BusinessCategory;
   audience?: BusinessAudience;
+  whatsappEnabled?: boolean;
 }
 
 export interface UpdateMyProfilePayload {

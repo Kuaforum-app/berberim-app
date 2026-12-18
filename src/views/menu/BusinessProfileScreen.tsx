@@ -6,7 +6,7 @@ import { Linking, Pressable, Text, View } from 'react-native';
 import { BusinessInfoFields } from '../../components/BusinessInfoFields';
 import { CoverAvatarEditor, WorksEditor } from '../../components/PhotoEditor';
 import { ServicesEditor } from '../../components/ServicesEditor';
-import { Button, ErrorView, Loading, Screen, SectionTitle } from '../../components/ui';
+import { Button, ErrorView, Loading, Screen, SectionTitle, Switcher } from '../../components/ui';
 import { openableWebUrl } from '../../core/config';
 import { useUnsavedGuard } from '../../viewmodels/useUnsavedGuard';
 import { useBusinessEditor } from '../../viewmodels/useBusinessEditor';
@@ -48,6 +48,18 @@ export function BusinessProfileScreen() {
 
       <SectionTitle title="Temel bilgiler" />
       <BusinessInfoFields vm={vm} />
+
+      {b.whatsappAvailable ? (
+        <>
+          <SectionTitle title="Müşteri mesajları" />
+          <Switcher
+            label="WhatsApp onay ve hatırlatma"
+            value={f.whatsappEnabled}
+            onChange={(v) => vm.set('whatsappEnabled', v)}
+            hint="Randevu onayı ve hatırlatmalar müşterine HadiBakıma'nın WhatsApp hattından gider. Kapatırsan hiç mesaj gitmez."
+          />
+        </>
+      ) : null}
 
       {photos.business ? <WorksEditor vm={photos} numbered={false} /> : null}
 
