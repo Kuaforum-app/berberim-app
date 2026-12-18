@@ -44,10 +44,12 @@ function ThemedStatusBar() {
 }
 
 export default function App() {
-  // Başlık yazı tipi. Yüklenmesi beklenmez: yüklenene kadar sistem yazısı görünür, sonra yenisine geçer.
+  // Başlık yazı tipleri. Yüklenmesi beklenmez: yüklenene kadar sistem yazısı görünür, sonra yenisine geçer.
+  // Başlıklar Bodoni Moda (18 Ara 2026, web ile aynı); Playfair yalnız "HadiBakıma" logo yazısında kaldı.
   useFonts({
+    BodoniModa_700Bold: require('./assets/fonts/BodoniModa_700Bold.ttf'),
+    BodoniModa_600SemiBold: require('./assets/fonts/BodoniModa_600SemiBold.ttf'),
     PlayfairDisplay_700Bold: require('./assets/fonts/PlayfairDisplay_700Bold.ttf'),
-    PlayfairDisplay_600SemiBold: require('./assets/fonts/PlayfairDisplay_600SemiBold.ttf'),
   });
 
   // Açılış ekranını RootNavigator oturum hazır olunca kapatır. Güvence: bir şey takılırsa 4 sn sonra yine kapat

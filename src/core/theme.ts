@@ -1,7 +1,7 @@
 /**
  * Tema — renk, boşluk, köşe yarıçapı ve tipografi değerleri.
  * Nude premium tema (1 Aralık 2026): krem zemin, espresso ana renk, gül altın vurgu,
- * Playfair Display (tırnaklı) başlıklar.
+ * Bodoni Moda (tırnaklı) başlıklar (18 Ara 2026'dan beri, web ile aynı; logo yazısı Playfair Display).
  * Müşteri PWA'sı (hadibakima-web/src/index.css) ile aynı değerler.
  *
  * AÇIK / KOYU MOD
@@ -87,10 +87,12 @@ export const gradients = {
 /** Eski statik palet: hep açık mod. Dönüştürülmemiş dosyalar için. */
 export const colors = lightColors;
 
-/** Başlık yazı tipi: App.tsx'te useFonts ile yüklenir (assets/fonts). Yüklenene kadar sistem yazısı görünür. */
+/** Yazı tipleri: App.tsx'te useFonts ile yüklenir (assets/fonts). Yüklenene kadar sistem yazısı görünür. */
 export const fonts = {
-  display: 'PlayfairDisplay_700Bold',
-  displaySemi: 'PlayfairDisplay_600SemiBold',
+  display: 'BodoniModa_700Bold',
+  displaySemi: 'BodoniModa_600SemiBold',
+  /** Yalnız "HadiBakıma" logo yazısı (web'deki logo ile aynı). */
+  brand: 'PlayfairDisplay_700Bold',
 } as const;
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const;
@@ -100,7 +102,7 @@ export const radius = { sm: 8, md: 12, lg: 14, xl: 18, pill: 999 } as const;
 /**
  * Yazı ölçeği (5 Aralık 2026, tasarım sistemi): YALNIZ 5 boyut 28 / 17 / 15 / 13 / 11 ve 2 kalınlık 400 / 600
  * (yalnız sayı ve saat 700: `value`). Ekranlarda elle fontSize / fontWeight yazma; buradan al.
- *  display  28 Playfair  ekran başlığı ("Bugün")
+ *  display  28 Bodoni Moda  ekran başlığı ("Bugün")
  *  title / heading  17 / 600  bölüm başlığı, kart başlığı
  *  subtitle 15 / 600  liste satırında ad
  *  label    13 / 600  form alanı etiketi (input'un hemen üstü; cümle düzeni: "Telefon", "Şifre")

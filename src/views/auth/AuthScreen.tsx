@@ -14,7 +14,7 @@ import { useSession } from '../../context/SessionContext';
 import { PRIVACY_URL, TERMS_URL } from '../../core/config';
 import { appleAvailable, appleButtonModule, googleAvailable } from '../../core/socialAuth';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
-import { type Palette, radius, spacing } from '../../core/theme';
+import { fonts, type Palette, radius, spacing } from '../../core/theme';
 import { useAuthForm } from '../../viewmodels/useAuthForm';
 
 export function AuthScreen() {
@@ -262,7 +262,8 @@ const useStyles = makeStyles((colors: Palette, { typography }) => ({
     elevation: 3,
   },
   logo: { width: 32, height: 32 },
-  heroTitle: { ...typography.display, fontSize: 34, color: colors.onBrand, letterSpacing: -0.3 },
+  // Logo yazısı "HadiBakıma": başlıklar Bodoni Moda'ya geçti, logo Playfair'de kaldı.
+  heroTitle: { ...typography.display, fontFamily: fonts.brand, fontSize: 34, color: colors.onBrand, letterSpacing: -0.3 },
   heroLead: { color: 'rgba(251, 243, 238, 0.82)', fontSize: 15, lineHeight: 22, textAlign: 'center', maxWidth: 320 },
   invite: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.border, padding: spacing.lg, marginTop: spacing.sm },
   tabs: { flexDirection: 'row', backgroundColor: colors.neutralSoft, borderRadius: radius.pill, padding: 4 },
