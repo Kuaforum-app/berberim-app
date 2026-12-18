@@ -1,4 +1,4 @@
-/** Abonelik paketi: BASLANGIC (2 personel, video/istatistik/ses yok) ya da PRO (sınırsız). Fiyat burada tutulmaz. */
+/** Abonelik paketi: BASLANGIC (2 personel, video/istatistik/ses ve otomatik WhatsApp yok) ya da PRO (sınırsız). Fiyat burada tutulmaz. */
 export type PlanName = 'BASLANGIC' | 'PRO';
 
 export interface PlanLimits {
@@ -8,6 +8,10 @@ export interface PlanLimits {
   videoAllowed: boolean;
   statsAllowed: boolean;
   voiceAllowed: boolean;
+  /** Otomatik WhatsApp onay ve hatırlatma (yalnız PRO, 18 Ara). */
+  whatsappAllowed: boolean;
+  /** HadiBakıma WhatsApp hattı açık mı; kapalıyken bu özellik hiç gösterilmez. */
+  whatsappAvailable: boolean;
 }
 
 /** Sunucu alanları göndermezse (eski sunucu) hiçbir şey kilitlenmez; asıl sınırı backend uygular. */
@@ -18,6 +22,8 @@ export function planOf(b: Partial<PlanLimits> | null | undefined): PlanLimits {
     videoAllowed: b?.videoAllowed ?? true,
     statsAllowed: b?.statsAllowed ?? true,
     voiceAllowed: b?.voiceAllowed ?? true,
+    whatsappAllowed: b?.whatsappAllowed ?? true,
+    whatsappAvailable: b?.whatsappAvailable ?? false,
   };
 }
 

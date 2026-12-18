@@ -202,6 +202,8 @@ export interface StaffProfile {
     videoAllowed?: boolean;
     statsAllowed?: boolean;
     voiceAllowed?: boolean;
+    whatsappAllowed?: boolean;
+    whatsappAvailable?: boolean;
   };
 }
 
@@ -248,6 +250,8 @@ export interface Business {
   whatsappEnabled?: boolean;
   /** HadiBakıma WhatsApp hattı açık mı; kapalıyken ayar gösterilmez. */
   whatsappAvailable?: boolean;
+  /** Paket otomatik WhatsApp içeriyor mu (yalnız PRO); false iken ayar yerine kilit. */
+  whatsappAllowed?: boolean;
 }
 
 export interface TimeBlock {

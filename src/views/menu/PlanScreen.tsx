@@ -40,6 +40,8 @@ export function PlanScreen() {
   const staff = useResource(() => owner.getAllStaff(), [], 'staff');
   const aktif = staff.data?.filter((st) => st.active).length;
   const pro = plan.plan === 'PRO';
+  // Hat açılmadan otomatik WhatsApp satırı gösterilmez (olmayan özellik vaat edilmesin).
+  const ozellikler: [string, boolean][] = plan.whatsappAvailable ? [...OZELLIKLER, ['Otomatik WhatsApp onay ve hatırlatma', false]] : OZELLIKLER;
 
   function hucre(v: boolean, ad: string, metin?: string) {
     return (
@@ -101,7 +103,7 @@ export function PlanScreen() {
             <Text style={[typography.caption, s.strong, { color: colors.brand2 }]}>Sınırsız</Text>
           </View>
         </View>
-        {OZELLIKLER.map(([o, bas]) => (
+        {ozellikler.map(([o, bas]) => (
           <View key={o} style={s.trow}>
             <Text style={[typography.body, { flex: 1.4 }]}>{o}</Text>
             {hucre(bas, `Başlangıç, ${o}`)}

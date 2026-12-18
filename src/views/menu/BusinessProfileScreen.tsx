@@ -52,12 +52,22 @@ export function BusinessProfileScreen() {
       {b.whatsappAvailable ? (
         <>
           <SectionTitle title="Müşteri mesajları" />
-          <Switcher
-            label="WhatsApp onay ve hatırlatma"
-            value={f.whatsappEnabled}
-            onChange={(v) => vm.set('whatsappEnabled', v)}
-            hint="Randevu onayı ve hatırlatmalar müşterine HadiBakıma'nın WhatsApp hattından gider. Kapatırsan hiç mesaj gitmez."
-          />
+          {b.whatsappAllowed === false ? (
+            <View style={s.previewLink}>
+              <Ionicons name="lock-closed-outline" size={20} color={colors.brand2} />
+              <Text style={[typography.caption, { flex: 1 }]}>
+                Otomatik WhatsApp onay ve hatırlatma Pro pakette. Şimdi randevuya 2 saat kala personele "müşteriye hatırlat" bildirimi gelir.
+              </Text>
+              <Button label="Paketleri gör" small onPress={() => nav.navigate('Plan')} />
+            </View>
+          ) : (
+            <Switcher
+              label="WhatsApp onay ve hatırlatma"
+              value={f.whatsappEnabled}
+              onChange={(v) => vm.set('whatsappEnabled', v)}
+              hint="Randevu onayı ve hatırlatmalar müşterine HadiBakıma'nın WhatsApp hattından otomatik gider. Kapatırsan otomatik mesaj gitmez, randevuya 2 saat kala personele hatırlat bildirimi gelir."
+            />
+          )}
         </>
       ) : null}
 
