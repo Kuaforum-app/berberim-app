@@ -312,6 +312,8 @@ export interface ManualAppointmentPayload {
   note: string | null;
   durationMinutes: number;
   totalPrice: number | null;
+  /** true ise müşteriye otomatik WhatsApp gitmez (20 Ara). */
+  whatsappOptOut?: boolean;
 }
 
 export interface ApprovePayload {
@@ -463,4 +465,3 @@ export interface Stats {
   /** Yoğun günler: her zaman 7 öğe, 1 = Pazartesi … 7 = Pazar (eski sunucuda yok). */
   weekdays?: { dayOfWeek: number; count: number }[];
 }
-

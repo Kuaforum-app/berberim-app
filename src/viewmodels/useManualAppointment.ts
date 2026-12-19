@@ -10,6 +10,7 @@ import type { CustomerSummary, DayAvailability } from '../models/types';
 import * as panel from '../services/panelService';
 import { useAction } from './useAction';
 import { useFreeDays } from './useFreeDays';
+import { usePlan } from './usePlan';
 import { useResource } from './useResource';
 
 /**
@@ -20,6 +21,7 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
   const { isOwner, session } = useSession();
   const { bump } = useBadge();
   const { busy, run } = useAction();
+  const plan = usePlan();
 
   const services = useResource(() => panel.getServices(), [], 'appointments');
   const staff = useResource(() => (isOwner ? panel.getStaff() : Promise.resolve([])), [isOwner], 'staff');
@@ -42,6 +44,7 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [note, setNote] = useState('');
+  const [whatsapp, setWhatsapp] = useState(true);
   // Kaydedilmemiş giriş var mı (geri tuşu sorsun diye). Kaydedince temiz sayılır.
   const savedRef = useRef(false);
   const touchedRef = useRef(false);
@@ -212,6 +215,7 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
   const chosenTime = customOpen ? (customValid ? normalizeTime(customTime) : null) : slot ? timePart(slot) : null;
   /** Hizmet ve saat seçilmeden "Randevuyu ekle" pasif görünür (submit yine de ayrıca denetler). */
   const canSubmit = serviceIds.length > 0 && chosenTime != null;
+  const whatsappShown = plan.whatsappAvailable && plan.whatsappAllowed && phone.trim().length > 0;
 
   async function submit() {
     if (staffId == null) return notify('Çalışan seç', 'Randevunun hangi çalışana yazılacağını seç.');
@@ -230,6 +234,7 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
           note: note.trim() || null,
           durationMinutes: duration,
           totalPrice: null,
+          whatsappOptOut: whatsappShown ? !whatsapp : undefined,
         }),
       'Randevu eklenemedi',
     );
@@ -283,6 +288,9 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
     setPhone,
     note,
     setNote,
+    whatsapp,
+    setWhatsapp,
+    whatsappShown,
     customerOpen,
     setCustomerOpen,
     suggestions,
