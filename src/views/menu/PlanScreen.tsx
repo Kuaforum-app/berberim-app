@@ -22,7 +22,7 @@ const OZELLIKLER: [string, boolean][] = [
   ['Randevu ve takvim', true],
   ['İşletme sayfası', true],
   ['Fotoğraf gönderileri', true],
-  ['Video gönderileri', false],
+  ['Video gönderileri', true],
   ['İstatistikler', false],
   ['Sesle randevu', false],
 ];

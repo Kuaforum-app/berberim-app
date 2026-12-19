@@ -1,4 +1,4 @@
-/** Abonelik paketi: BASLANGIC (2 personel, video/istatistik/ses ve otomatik WhatsApp yok) ya da PRO (sınırsız). Fiyat burada tutulmaz. */
+/** Abonelik paketi: BASLANGIC (2 personel, video var; istatistik/ses ve otomatik WhatsApp yok) ya da PRO (sınırsız). Fiyat burada tutulmaz. */
 export type PlanName = 'BASLANGIC' | 'PRO';
 
 export interface PlanLimits {
