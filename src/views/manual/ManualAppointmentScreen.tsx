@@ -2,7 +2,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import { Button, Chip, DurationStepper, Field, Screen, SectionTitle, Switcher } from '../../components/ui';
+import { Button, Chip, DurationStepper, Field, Screen, SectionTitle } from '../../components/ui';
 import { DayChip } from '../../components/DayChip';
 import { PhoneField } from '../../components/PhoneField';
 import { hm, money, phoneText, relativeDay } from '../../core/format';
@@ -173,14 +173,6 @@ export function ManualAppointmentScreen() {
             </View>
           ) : null}
           <PhoneField label="Telefon (isteğe bağlı)" value={vm.phone} onChangeText={vm.setPhone} />
-          {vm.whatsappShown ? (
-            <Switcher
-              label="Müşteriye WhatsApp mesajı gitsin"
-              value={vm.whatsapp}
-              onChange={vm.setWhatsapp}
-              hint="Onay ve hatırlatma HadiBakıma hattından gider. Müşteri istemiyorsa kapat."
-            />
-          ) : null}
           <Field label="Not (isteğe bağlı)" value={vm.note} onChangeText={vm.setNote} placeholder="Örn. sakal şekli" multiline />
         </View>
       ) : (

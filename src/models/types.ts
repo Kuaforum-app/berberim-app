@@ -246,8 +246,6 @@ export interface Business {
   videoAllowed?: boolean;
   statsAllowed?: boolean;
   voiceAllowed?: boolean;
-  /** Müşterilere WhatsApp onay/hatırlatma gitsin mi (işletme ayarı, 18 Ara). */
-  whatsappEnabled?: boolean;
   /** HadiBakıma WhatsApp hattı açık mı; kapalıyken ayar gösterilmez. */
   whatsappAvailable?: boolean;
   /** Paket otomatik WhatsApp içeriyor mu (yalnız PRO); false iken ayar yerine kilit. */
@@ -312,8 +310,6 @@ export interface ManualAppointmentPayload {
   note: string | null;
   durationMinutes: number;
   totalPrice: number | null;
-  /** true ise müşteriye otomatik WhatsApp gitmez (20 Ara). */
-  whatsappOptOut?: boolean;
 }
 
 export interface ApprovePayload {
@@ -352,7 +348,6 @@ export interface UpdateBusinessPayload {
   longitude?: number;
   category?: BusinessCategory;
   audience?: BusinessAudience;
-  whatsappEnabled?: boolean;
 }
 
 export interface UpdateMyProfilePayload {

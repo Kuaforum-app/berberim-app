@@ -6,7 +6,7 @@ import { Linking, Pressable, Text, View } from 'react-native';
 import { BusinessInfoFields } from '../../components/BusinessInfoFields';
 import { CoverAvatarEditor, WorksEditor } from '../../components/PhotoEditor';
 import { ServicesEditor } from '../../components/ServicesEditor';
-import { Button, ErrorView, Loading, Screen, SectionTitle, Switcher } from '../../components/ui';
+import { Button, ErrorView, Loading, Screen, SectionTitle } from '../../components/ui';
 import { openableWebUrl } from '../../core/config';
 import { useUnsavedGuard } from '../../viewmodels/useUnsavedGuard';
 import { useBusinessEditor } from '../../viewmodels/useBusinessEditor';
@@ -61,12 +61,12 @@ export function BusinessProfileScreen() {
               <Button label="Paketleri gör" small onPress={() => nav.navigate('Plan')} />
             </View>
           ) : (
-            <Switcher
-              label="WhatsApp onay ve hatırlatma"
-              value={f.whatsappEnabled}
-              onChange={(v) => vm.set('whatsappEnabled', v)}
-              hint="Randevu onayı ve hatırlatmalar müşterine HadiBakıma'nın WhatsApp hattından otomatik gider. Kapatırsan otomatik mesaj gitmez, randevuya 2 saat kala personele hatırlat bildirimi gelir."
-            />
+            <View style={s.previewLink}>
+              <Ionicons name="logo-whatsapp" size={20} color={colors.brand2} />
+              <Text style={[typography.caption, { flex: 1 }]}>
+                Randevu onayı ve hatırlatmalar müşterine HadiBakıma'nın WhatsApp hattından otomatik gider. Müşteri istemezse WhatsApp'tan İSTEMİYORUM yazar.
+              </Text>
+            </View>
           )}
         </>
       ) : null}

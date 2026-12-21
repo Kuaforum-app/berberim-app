@@ -29,7 +29,6 @@ interface Form {
   longitude: number | null;
   category: BusinessCategory | null;
   audience: BusinessAudience | null;
-  whatsappEnabled: boolean;
 }
 
 const toForm = (b: Business): Form => ({
@@ -45,7 +44,6 @@ const toForm = (b: Business): Form => ({
   longitude: b.longitude,
   category: b.category ?? null,
   audience: b.audience ?? null,
-  whatsappEnabled: b.whatsappEnabled ?? true,
 });
 
 /** İşletme profili: bilgiler, çalışma saatleri, logo/kapak ve galeri/video yönetimi. */
@@ -111,7 +109,6 @@ export function useBusinessEditor() {
           ...(form.latitude != null && form.longitude != null ? { latitude: form.latitude, longitude: form.longitude } : {}),
           ...(form.category ? { category: form.category } : {}),
           ...(form.audience ? { audience: form.audience } : {}),
-          ...(res.data?.whatsappAvailable ? { whatsappEnabled: form.whatsappEnabled } : {}),
         }),
       'Kaydedilemedi',
     );
