@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { AppState } from 'react-native';
 
 import { setAuthToken, setRefreshToken, setTokensRefreshedHandler, setUnauthorizedHandler, syncSession } from '../core/api/client';
-import { forgetAccount, listAccounts, rememberAccount } from '../core/storage/accountStorage';
+import { forgetAccount, listAccounts, rememberAccount, updateAccountTokens } from '../core/storage/accountStorage';
 import { clearSession, readSession, saveSession } from '../core/storage/sessionStorage';
 import { forgetRecentProfile, listRecentProfiles, type RecentProfile, saveRecentProfile } from '../core/storage/accountStorage';
 import type { AuthResponse, JoinPayload, RegisterBusinessPayload, Session } from '../models/types';
@@ -112,7 +112,11 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       })();
     });
     // Erişim jetonu kendiliğinden yenilendiğinde yeni jetonları cihaza yaz
-    setTokensRefreshedHandler((accessToken, newRefresh, fresh) => {
+    setTokensRefreshedHandler((accessToken, newRefresh, fresh, stale) => {
+      if (stale) {
+        if (fresh?.staffId != null && fresh.staffId !== current.current?.staffId) void updateAccountTokens(fresh.staffId, accessToken, newRefresh);
+        return;
+      }
       const s = current.current;
       if (!s) return;
       // Yenileme sürerken hesap değiştirildiyse eski hesabın cevabı yeni oturuma yazılmaz

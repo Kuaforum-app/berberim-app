@@ -5,6 +5,7 @@ import { useSession } from '../context/SessionContext';
 import { addDays, isValidPhone, suggestDuration, todayIso } from '../core/format';
 import { mergeIntoPackages } from '../core/combo';
 import { notify } from '../core/dialog';
+import { chooseTime, timePart } from '../core/slotChoice';
 import { parseVoiceAppointment } from '../core/voiceParse';
 import type { CustomerSummary, DayAvailability } from '../models/types';
 import * as panel from '../services/panelService';
@@ -77,6 +78,20 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dayInfo, staffId]);
 
+  /** Sesle söylenen saat: gün ya da süre değişip liste yeniden gelse de, kullanıcı saate dokunana kadar korunur. */
+  const wantedTime = useRef<string | null>(null);
+  const applyList = (l: string[]) => {
+    const pick = chooseTime(l, wantedTime.current);
+    if (pick.customTime) {
+      setSlot(null);
+      setCustomTime(pick.customTime);
+      setCustomOpen(true);
+    } else {
+      setSlot(pick.slot); // istek yoksa ilk boş saat seçili gelir: çoğu zaman tek dokunuşla eklenir
+      if (wantedTime.current) setCustomOpen(false);
+    }
+  };
+
   const [slotsReload, setSlotsReload] = useState(0);
   useEffect(() => {
     if (staffId == null) {
@@ -92,7 +107,6 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
       .then((l) => {
         if (!alive) return;
         setSlots(l);
-        setSlot(l[0] ?? null); // ilk boş saat seçili gelsin: çoğu zaman tek dokunuşla eklenir
       })
       .catch(() => {
         if (!alive) return;
@@ -103,6 +117,11 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
       alive = false;
     };
   }, [date, duration, staffId, slotsReload]);
+
+  useEffect(() => {
+    if (slots !== null) applyList(slots);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slots]);
 
   // Müşteri adı yazılırken eski müşterilerden öneri.
   useEffect(() => {
@@ -152,32 +171,6 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
   const dayReason = (d: string): DayAvailability['reason'] | undefined => (reasonByDate.has(d) ? reasonByDate.get(d) : undefined);
 
   /**
-   * Sesle söylenen saat: listede boş saat varsa slot seçilir, yoksa özel saate yazılır.
-   * Slot listesi tarih/süre değişince yeniden gelir; o yüzden seçim `pendingTime` ile bekletilir.
-   */
-  const applyTimeChoice = (time: string, list: string[] | null) => {
-    const match = (list ?? []).find((t) => timePart(t) === time);
-    if (match) {
-      setSlot(match);
-      setCustomOpen(false);
-    } else {
-      setSlot(null);
-      setCustomTime(time);
-      setCustomOpen(true);
-    }
-  };
-  const pendingTime = useRef<{ time: string; date?: string } | null>(null);
-
-  useEffect(() => {
-    const p = pendingTime.current;
-    if (!p || slots === null) return;
-    if (p.date && p.date !== date) return; // tarih değişiyorsa yeni saatler gelsin
-    pendingTime.current = null;
-    applyTimeChoice(p.time, slots);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slots, date]);
-
-  /**
    * Sesle doldurma: ayrıştırıcının bulduğu alanları forma yazar. Bulunamayan alanlara DOKUNMAZ;
    * kayıt yine kullanıcının "Randevuyu ekle" dokunuşuyla olur.
    */
@@ -192,9 +185,8 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
       setDateState(parsed.date);
     }
     if (parsed.time) {
-      const dateChanging = !!parsed.date && parsed.date !== date;
-      if (!dateChanging && slots !== null) applyTimeChoice(parsed.time, slots);
-      else pendingTime.current = { time: parsed.time, date: parsed.date };
+      wantedTime.current = parsed.time;
+      if (slots !== null) applyList(slots);
     }
     if (parsed.serviceIds.length > 0) setServiceIds(parsed.serviceIds);
     if (parsed.staffId != null && isOwner) setStaffId(parsed.staffId);
@@ -264,11 +256,15 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
     retrySlots: () => setSlotsReload((n) => n + 1),
     customOpen,
     setCustomOpen: (v: boolean) => {
+      wantedTime.current = null;
       setCustomOpen(v);
       if (v) setSlot(null);
     },
     customTime,
-    setCustomTime,
+    setCustomTime: (v: string) => {
+      wantedTime.current = null;
+      setCustomTime(v);
+    },
     duration,
     setDuration: (v: number) => {
       setDurationTouched(true);
@@ -276,7 +272,10 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
     },
     slots,
     slot,
-    setSlot,
+    setSlot: (v: string | null) => {
+      wantedTime.current = null;
+      setSlot(v);
+    },
     name,
     setName,
     phone,
@@ -294,15 +293,6 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
 }
 
 /** "9:5" gibi değil; "9.30" / "09:30" → "09:30" */
-/**
- * Sunucudan gelen saat "09:00:00" (bazen tam tarih) biçiminde; startTime kurulurken yalnız "HH:mm"
- * kısmı kullanılmalı. Ham değer kullanılınca "...T09:00:00:00" çıkıyor ve sunucu "İstek biçimi
- * hatalı" diyordu. 23:59 olduğu gibi kalır (hm() onu 24:00 yapar, burada kullanılamaz).
- */
-function timePart(value: string): string {
-  return (value.includes('T') ? value.split('T')[1] : value).slice(0, 5);
-}
-
 function normalizeTime(raw: string): string {
   const [h, m] = raw.trim().split(/[:.]/);
   return `${h.padStart(2, '0')}:${m}`;

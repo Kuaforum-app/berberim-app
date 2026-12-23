@@ -66,6 +66,18 @@ export async function rememberAccount(s: Session): Promise<void> {
   await set(INDEX, JSON.stringify(keep));
 }
 
+/** Kayıtlı hesabın yalnız jetonlarını günceller; hesap listede yoksa eklemez, sırayı değiştirmez. */
+export async function updateAccountTokens(staffId: number, token: string, refreshToken: string | null): Promise<void> {
+  const raw = await get(key(staffId));
+  if (!raw) return;
+  try {
+    const s = JSON.parse(raw) as Session;
+    await set(key(staffId), JSON.stringify({ ...s, token, refreshToken: refreshToken ?? s.refreshToken }));
+  } catch {
+    /* bozuk kayıt: dokunma */
+  }
+}
+
 export async function forgetAccount(staffId: number): Promise<void> {
   const ids = (await readIndex()).filter((id) => id !== staffId);
   await set(key(staffId), null);

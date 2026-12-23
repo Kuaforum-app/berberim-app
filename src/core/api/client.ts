@@ -43,7 +43,7 @@ let authToken: string | null = null;
 let refreshToken: string | null = null;
 let unauthorizedHandler: (() => void) | null = null;
 /** Jeton yenilendiğinde çağrılır: oturum sahibi yeni jetonları cihaza yazsın. */
-let tokensRefreshedHandler: ((accessToken: string, refreshToken: string | null, fresh?: AuthResponse) => void) | null = null;
+let tokensRefreshedHandler: ((accessToken: string, refreshToken: string | null, fresh?: AuthResponse, stale?: boolean) => void) | null = null;
 
 /** Refresh token yenileme sırasında birden fazla istek gelirse tek istek atıp diğerlerini bekletir (single-flight). */
 let refreshPromise: Promise<string> | null = null;
@@ -62,7 +62,7 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
 
 /** Oturum sahibi, yenilenen jetonları kalıcı hâle getirmek için buraya kanca takar. */
 export function setTokensRefreshedHandler(
-  handler: ((accessToken: string, refreshToken: string | null, fresh?: AuthResponse) => void) | null,
+  handler: ((accessToken: string, refreshToken: string | null, fresh?: AuthResponse, stale?: boolean) => void) | null,
 ): void {
   tokensRefreshedHandler = handler;
 }
@@ -100,6 +100,7 @@ class SessionExpired extends Error {}
  */
 async function doRefresh(): Promise<string> {
   if (!refreshToken) throw new SessionExpired('Refresh token yok');
+  const used = refreshToken;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
@@ -108,7 +109,7 @@ async function doRefresh(): Promise<string> {
       response = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refreshToken }),
+        body: JSON.stringify({ refreshToken: used }),
         signal: ctrl.signal,
       });
     } catch {
@@ -116,6 +117,13 @@ async function doRefresh(): Promise<string> {
     }
     const raw = await response.text();
     const data = raw.length > 0 ? safeParse(raw) : null;
+    // Yenileme sürerken hesap değişti: yanıt eski hesabın. Yeni hesabın jetonlarına dokunma, onu oturumdan atma;
+    // eski hesabın yeni jetonları kendi kaydına yazılsın (stale), yoksa ona dönünce yeniden giriş ister.
+    if (refreshToken !== used) {
+      const old = response.ok ? (data as AuthResponse | null) : null;
+      if (old?.accessToken) tokensRefreshedHandler?.(old.accessToken, old.refreshToken ?? null, old, true);
+      throw new ApiError('Hesap değişti, tekrar dene.', 0);
+    }
     if (!response.ok) {
       const msg = data && typeof data === 'object' && 'message' in data ? String(data.message) : 'Token yenilenemedi';
       if (response.status === 400 || response.status === 401 || response.status === 403) throw new SessionExpired(msg);
