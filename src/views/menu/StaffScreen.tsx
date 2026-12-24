@@ -15,7 +15,8 @@ import { useNavigation } from '@react-navigation/native';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 
 function daysLeft(iso: string): number {
-  return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000));
+  // Pay: telefonun saati sunucudan birkaç saniye geriyse yeni davet "8 gün" görünmesin.
+  return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000 - 0.01));
 }
 
 export function StaffScreen() {
