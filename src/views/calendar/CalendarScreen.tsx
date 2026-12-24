@@ -2,6 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { VoiceSheet } from '../../components/VoiceSheet';
 import { isVoiceAvailable } from '../../viewmodels/useVoiceInput';
+import { usePlan } from '../../viewmodels/usePlan';
+import { SHOW_PLANS } from '../../core/config';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -50,6 +52,8 @@ export function CalendarScreen() {
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [voiceAvailable] = useState(isVoiceAvailable);
+  const plan = usePlan();
+  const showVoice = voiceAvailable && (SHOW_PLANS || plan.voiceAllowed);
   const calFullReload = cal.reload;
   const onBlockChanged = useCallback(() => {
     void calFullReload();
@@ -281,7 +285,7 @@ export function CalendarScreen() {
       {/* Alt hap: alt menünün üstünde sabit [Sesle] [+ Randevu] [Mola] (Bugün'deki gibi) */}
       <View style={s.actionBar}>
         <View style={s.actionPill}>
-          {voiceAvailable ? (
+          {showVoice ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Sesle randevu ekle"

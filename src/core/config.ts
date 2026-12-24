@@ -60,3 +60,6 @@ export const TERMS_URL = `${WEB_BASE_URL}/kullanim-kosullari`;
 export function openableWebUrl(url: string): string {
   return url.replace(/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/, WEB_BASE_URL);
 }
+
+/** iPhone'da paket, deneme ve Pro yazıları gösterilmez (App Store 3.1.1). Android'de değişiklik yok. */
+export const SHOW_PLANS = Platform.OS !== 'ios';

@@ -10,6 +10,7 @@ import { radius, spacing } from '../../core/theme';
 import { useInvites } from '../../viewmodels/useInvites';
 import { useStaffAdmin } from '../../viewmodels/useStaffAdmin';
 import { staffLimitReached } from '../../core/plan';
+import { SHOW_PLANS } from '../../core/config';
 import { usePlan } from '../../viewmodels/usePlan';
 import { useNavigation } from '@react-navigation/native';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
@@ -43,8 +44,10 @@ export function StaffScreen() {
         full ? (
           <View style={s.lock}>
             <Ionicons name="lock-closed-outline" size={18} color={colors.brand2} />
-            <Text style={[typography.caption, { flex: 1 }]}>Başlangıç paketinde en çok {plan.maxStaff} personel olur.</Text>
-            <Button label="Paketleri gör" small onPress={() => nav.navigate('Plan')} />
+            <Text style={[typography.caption, { flex: 1 }]}>
+              {SHOW_PLANS ? `Başlangıç paketinde en çok ${plan.maxStaff} personel olur.` : `En çok ${plan.maxStaff} personel eklenebilir.`}
+            </Text>
+            {SHOW_PLANS ? <Button label="Paketleri gör" small onPress={() => nav.navigate('Plan')} /> : null}
           </View>
         ) : (
           <View style={s.footer}>

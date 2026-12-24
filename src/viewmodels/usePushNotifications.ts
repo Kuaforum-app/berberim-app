@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 import { useBadge } from '../context/BadgeContext';
 import { useSession } from '../context/SessionContext';
 import { configureForegroundDisplay, obtainPushToken, readPushData, type PushData } from '../core/push';
+import { SHOW_PLANS } from '../core/config';
 import { navigationRef } from '../navigation/navigationRef';
 import { registerDevice } from '../services/deviceService';
 
@@ -23,7 +24,9 @@ function openFromPush(data: PushData | null, tries = 0) {
   }
   if (data.type === 'REQUEST') navigationRef.navigate('Tabs', { screen: 'Requests' });
   else if (data.type === 'STAFF_JOINED') navigationRef.navigate('Staff');
-  else if (data.type === 'SUBSCRIPTION') navigationRef.navigate('Plan');
+  else if (data.type === 'SUBSCRIPTION') {
+    if (SHOW_PLANS) navigationRef.navigate('Plan');
+  }
   // REMINDER / CANCELED: o günün takvimi; hatırlatmada randevu penceresi de açılır ("Hatırlat" tek dokunuş).
   else navigationRef.navigate('Tabs', { screen: 'Calendar', params: { date: data.date, appointmentId: data.type === 'REMINDER' ? Number(data.appointmentId) : undefined } });
 }

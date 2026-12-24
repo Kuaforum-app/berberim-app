@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import { errorMessage } from '../core/error';
+import { SHOW_PLANS } from '../core/config';
 import { toast } from '../core/toast';
 import type { PanelNotification } from '../models/types';
 import { getNotificationHistory, getPendingNotifications, HISTORY_PAGE } from '../services/panelService';
@@ -54,8 +55,8 @@ export function useNotifications() {
   }, [pending.silentReload, history.silentReload]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return {
-    pending: pending.data ?? [],
-    history: all,
+    pending: (pending.data ?? []).filter((n) => SHOW_PLANS || n.type !== 'SUBSCRIPTION'),
+    history: all.filter((n) => SHOW_PLANS || n.type !== 'SUBSCRIPTION'),
     loading: (pending.loading && !pending.data) || (history.loading && !history.data),
     error: pending.error ?? history.error,
     hasData: !!pending.data || !!history.data,

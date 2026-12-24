@@ -13,6 +13,7 @@ import { Avatar, Button, Empty, ErrorView, Loading, Screen, Sheet, Note, Pill, C
 import { useSession } from '../../context/SessionContext';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { addDays, hm, minutesText, money, statusPrefix, todayIso } from '../../core/format';
+import { SHOW_PLANS } from '../../core/config';
 import { radius, spacing } from '../../core/theme';
 import { pickNext } from '../../core/today';
 import type { Appointment } from '../../models/types';
@@ -24,6 +25,7 @@ import { useEarlyClose } from '../../viewmodels/useEarlyClose';
 import { useMyGaps } from '../../viewmodels/useMyGaps';
 import { useProfileHint } from '../../viewmodels/useProfileHint';
 import { useToday } from '../../viewmodels/useToday';
+import { usePlan } from '../../viewmodels/usePlan';
 import { isVoiceAvailable } from '../../viewmodels/useVoiceInput';
 import { NextStrip } from './NextStrip';
 
@@ -167,6 +169,8 @@ export function TodayScreen() {
 
   // Sesle randevu: cihazda tanıma servisi yoksa mikrofon düğmesi hiç görünmez.
   const [voiceAvailable] = useState(isVoiceAvailable);
+  const plan = usePlan();
+  const showVoice = voiceAvailable && (SHOW_PLANS || plan.voiceAllowed);
 
   const hintReload = hint.silentReload;
   const gapsReload = gaps.silentReload;
@@ -212,7 +216,7 @@ export function TodayScreen() {
     ? Math.round((new Date(`${session.subscriptionEndsAt}T12:00:00`).getTime() - d0.getTime()) / 86400000)
     : null;
   const planNote =
-    daysLeft === null || daysLeft < 0
+    !SHOW_PLANS || daysLeft === null || daysLeft < 0
       ? null
       : session?.trial
         ? daysLeft === 0 ? 'Deneme süren bugün bitiyor.' : `Deneme süresi: ${daysLeft} gün kaldı.`
@@ -260,7 +264,7 @@ export function TodayScreen() {
             <Note
               icon="alert-circle-outline"
               tone="danger"
-              text="Aboneliğin sona erdi; yeni istek alınamıyor."
+              text={SHOW_PLANS ? 'Aboneliğin sona erdi; yeni istek alınamıyor.' : 'Şu an yeni istek alınamıyor.'}
             />
           ) : session?.setupCompleted !== true ? (
             <SetupCard />
@@ -446,7 +450,7 @@ export function TodayScreen() {
       {/* 7) Alt şerit: alt menünün hemen üstünde sabit [Sesle] [+ Ekle]; listenin üstüne binmez */}
       <View style={s.actionBar}>
         <View style={s.actionPill}>
-        {voiceAvailable ? (
+        {showVoice ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Sesle randevu ekle"

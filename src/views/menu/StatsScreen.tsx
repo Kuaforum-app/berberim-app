@@ -7,6 +7,7 @@ import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { DONEMLER, useStats } from '../../viewmodels/useStats';
 import { UPGRADE_TEXT } from '../../core/plan';
+import { SHOW_PLANS } from '../../core/config';
 import { usePlan } from '../../viewmodels/usePlan';
 import { useNavigation } from '@react-navigation/native';
 import { useSession } from '../../context/SessionContext';
@@ -64,6 +65,13 @@ export function StatsScreen() {
   );
 
   if (plan.ready && !plan.statsAllowed) {
+    if (!SHOW_PLANS) {
+      return (
+        <Screen>
+          <Empty icon="stats-chart-outline" title="İstatistikler bu hesapta kapalı" />
+        </Screen>
+      );
+    }
     return (
       <Screen>
         <Empty icon="lock-closed-outline" title="İstatistikler Pro pakette" text={UPGRADE_TEXT} />

@@ -4,6 +4,7 @@ import { Pressable, Text, View, Animated } from 'react-native';
 
 import { makeStyles, useTheme } from '../context/ThemeContext';
 import { spacing } from '../core/theme';
+import { SHOW_PLANS } from '../core/config';
 import { useVoiceInput } from '../viewmodels/useVoiceInput';
 import { usePlan } from '../viewmodels/usePlan';
 import { useNavigation } from '@react-navigation/native';
@@ -78,8 +79,10 @@ export function VoiceSheet({
   if (plan.ready && !plan.voiceAllowed) {
     return (
       <Sheet visible={visible} title="Sesle randevu" onClose={close}>
-        <Text style={s.hint}>Sesle randevu Pro pakette. Randevuyu elle ekleyebilirsin.</Text>
-        {isOwner ? (
+        <Text style={s.hint}>
+          {SHOW_PLANS ? 'Sesle randevu Pro pakette. Randevuyu elle ekleyebilirsin.' : 'Sesle randevu bu hesapta kapalı. Randevuyu elle ekleyebilirsin.'}
+        </Text>
+        {SHOW_PLANS && isOwner ? (
           <Button
             label="Paketleri gör"
             icon="ribbon-outline"

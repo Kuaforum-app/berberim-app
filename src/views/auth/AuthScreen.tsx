@@ -11,7 +11,7 @@ import { PasswordField } from '../../components/PasswordField';
 import { PhoneField } from '../../components/PhoneField';
 import { Avatar, Button, Field, KEYBOARD_BEHAVIOR, Note, SectionTitle } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
-import { PRIVACY_URL, TERMS_URL } from '../../core/config';
+import { PRIVACY_URL, SHOW_PLANS, TERMS_URL } from '../../core/config';
 import { appleAvailable, appleButtonModule, googleAvailable } from '../../core/socialAuth';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { fonts, type Palette, radius, spacing } from '../../core/theme';
@@ -49,7 +49,7 @@ export function AuthScreen() {
           <Text style={s.heroLead}>
             {social
               ? `${vm.fields.fullName.trim() ? `Merhaba ${vm.fields.fullName.trim().split(' ')[0]}! ` : ''}${social.provider === 'APPLE' ? 'Apple' : 'Google'} hesabınla${social.email ? ` (${social.email})` : ''} devam ediyorsun. Son olarak işletmeni tanıyalım; şifre gerekmez.`
-              : register ? 'İşletmeni kaydet, 1 ay ücretsiz dene. Müşterilerin QR ile randevu isteği göndersin.' : 'İşletme hesabınla giriş yap, randevularını yönet.'}
+              : register ? (SHOW_PLANS ? 'İşletmeni kaydet, 1 ay ücretsiz dene. Müşterilerin QR ile randevu isteği göndersin.' : 'İşletmeni kaydet. Müşterilerin QR ile randevu isteği göndersin.') : 'İşletme hesabınla giriş yap, randevularını yönet.'}
           </Text>
         </Gradient>
 

@@ -6,10 +6,11 @@ import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { AccountSheet } from '../../components/AccountList';
 import { Avatar } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
-import { PRIVACY_URL, TERMS_URL } from '../../core/config';
+import { PRIVACY_URL, SHOW_PLANS, TERMS_URL } from '../../core/config';
 import { confirm } from '../../core/dialog';
 import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
+import { usePlan } from '../../viewmodels/usePlan';
 
 type Icon = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -72,6 +73,7 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
     nav.navigate(to, params);
   };
   const { session, isOwner, signOut, accounts } = useSession();
+  const plan = usePlan();
   const [accountsOpen, setAccountsOpen] = useState(false);
   const logout = async () => {
     if (await confirm('Çıkış yapılsın mı?', 'Bu hesap telefondan kaldırılır; tekrar girmek için şifre gerekir.', 'Çıkış yap')) {
@@ -86,7 +88,7 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
       items: [
         { icon: 'cut-outline', title: 'Hizmetler ve fiyatlar', sub: 'Müşterilerin seçtiği liste', to: 'Services', owner: true },
         { icon: 'people-outline', title: 'Personel', sub: 'Ekle, pasife al, şifre sıfırla', to: 'Staff', owner: true },
-        { icon: 'ribbon-outline', title: 'Paketim', sub: 'Paketin ve sınırların', to: 'Plan', owner: true },
+        ...(SHOW_PLANS ? [{ icon: 'ribbon-outline' as const, title: 'Paketim', sub: 'Paketin ve sınırların', to: 'Plan', owner: true }] : []),
       ],
     },
     {
@@ -98,7 +100,7 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
     },
     {
       title: 'RAPORLAR',
-      items: [{ icon: 'stats-chart-outline', title: 'İstatistikler', sub: 'Randevular, ciro, gelmeyenler', to: 'Stats' }],
+      items: [...(SHOW_PLANS || plan.statsAllowed ? [{ icon: 'stats-chart-outline' as const, title: 'İstatistikler', sub: 'Randevular, ciro, gelmeyenler', to: 'Stats' }] : [])],
     },
   ];
 

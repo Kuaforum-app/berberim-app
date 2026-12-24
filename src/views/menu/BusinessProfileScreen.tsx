@@ -7,7 +7,7 @@ import { BusinessInfoFields } from '../../components/BusinessInfoFields';
 import { CoverAvatarEditor, WorksEditor } from '../../components/PhotoEditor';
 import { ServicesEditor } from '../../components/ServicesEditor';
 import { Button, ErrorView, Loading, Screen, SectionTitle } from '../../components/ui';
-import { openableWebUrl } from '../../core/config';
+import { openableWebUrl, SHOW_PLANS } from '../../core/config';
 import { useUnsavedGuard } from '../../viewmodels/useUnsavedGuard';
 import { useBusinessEditor } from '../../viewmodels/useBusinessEditor';
 import { usePhotoSetup } from '../../viewmodels/usePhotoSetup';
@@ -54,11 +54,13 @@ export function BusinessProfileScreen() {
           <SectionTitle title="Müşteri mesajları" />
           {b.whatsappAllowed === false ? (
             <View style={s.previewLink}>
-              <Ionicons name="lock-closed-outline" size={20} color={colors.brand2} />
+              <Ionicons name={SHOW_PLANS ? 'lock-closed-outline' : 'notifications-outline'} size={20} color={colors.brand2} />
               <Text style={[typography.caption, { flex: 1 }]}>
-                Otomatik WhatsApp onay ve hatırlatma Pro pakette. Şimdi randevuya 2 saat kala personele "müşteriye hatırlat" bildirimi gelir.
+                {SHOW_PLANS
+                  ? 'Otomatik WhatsApp onay ve hatırlatma Pro pakette. Şimdi randevuya 2 saat kala personele "müşteriye hatırlat" bildirimi gelir.'
+                  : 'Randevuya 2 saat kala personele "müşteriye hatırlat" bildirimi gelir.'}
               </Text>
-              <Button label="Paketleri gör" small onPress={() => nav.navigate('Plan')} />
+              {SHOW_PLANS ? <Button label="Paketleri gör" small onPress={() => nav.navigate('Plan')} /> : null}
             </View>
           ) : (
             <View style={s.previewLink}>
