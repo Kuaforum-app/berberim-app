@@ -3,7 +3,7 @@ import * as Clipboard from 'expo-clipboard';
 import React, { useState } from 'react';
 import { ActivityIndicator, Image, Share, Text, View } from 'react-native';
 
-import { Button, ErrorView, Loading, Screen, SectionTitle } from '../../components/ui';
+import { Button, ErrorView, Loading, Screen } from '../../components/ui';
 import { API_BASE_URL } from '../../core/config';
 import { authHeader } from '../../core/api/client';
 import { notify } from '../../core/dialog';

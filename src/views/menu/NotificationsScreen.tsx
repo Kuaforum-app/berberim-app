@@ -30,27 +30,21 @@ export function NotificationsScreen() {
 
   const renderNotificationItem = ({ item, isLast }: { item: PanelNotification; isLast: boolean }) => {
     let iconName: React.ComponentProps<typeof Ionicons>['name'];
-    let iconColor: string;
     switch (item.type) {
       case 'REQUEST':
         iconName = 'mail-unread-outline';
-        iconColor = colors.brand2;
         break;
       case 'CANCELED':
         iconName = 'close-circle-outline';
-        iconColor = colors.danger;
         break;
       case 'REMINDER':
         iconName = 'alarm-outline';
-        iconColor = colors.brand2;
         break;
       case 'STAFF_JOINED':
         iconName = 'person-add-outline';
-        iconColor = colors.brand2;
         break;
       default:
         iconName = 'notifications-outline';
-        iconColor = colors.muted;
     }
 
     const onPress = () => {

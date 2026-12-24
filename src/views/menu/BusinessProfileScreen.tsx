@@ -81,7 +81,7 @@ export function BusinessProfileScreen() {
         <Ionicons name="people-outline" size={20} color={colors.brand2} />
         <View style={{ flex: 1 }}>
           <Text style={[typography.subtitle, { color: colors.brand2 }]}>Ekibi yönet</Text>
-          <Text style={typography.caption}>Çalışan ekle, davet et ya da düzenle.</Text>
+          <Text style={typography.caption}>Personel ekle, davet et ya da düzenle.</Text>
         </View>
         <Ionicons name="chevron-forward" size={18} color={colors.brand2} />
       </Pressable>

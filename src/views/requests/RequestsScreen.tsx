@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ApprovalSheets } from '../../components/ApprovalSheets';
 import { AppointmentCard } from '../../components/AppointmentCard';
-import { Empty, ErrorView, ListScreen, Loading, SectionTitle } from '../../components/ui';
+import { ErrorView, ListScreen, Loading } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useApprovalFlow } from '../../viewmodels/useApprovalFlow';
@@ -31,7 +31,7 @@ export function RequestsScreen() {
           item={item}
           showDay
           showStaff={isOwner}
-          onApprove={() => flow.startApprove(item)}
+          onApprove={(minutes) => flow.startApprove(item, minutes)}
           onReject={() => flow.startReject(item)}
         />
       )}

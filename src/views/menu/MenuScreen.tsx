@@ -85,7 +85,7 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
       title: 'İŞLETME',
       items: [
         { icon: 'cut-outline', title: 'Hizmetler ve fiyatlar', sub: 'Müşterilerin seçtiği liste', to: 'Services', owner: true },
-        { icon: 'people-outline', title: 'Çalışanlar', sub: 'Ekle, pasife al, şifre sıfırla', to: 'Staff', owner: true },
+        { icon: 'people-outline', title: 'Personel', sub: 'Ekle, pasife al, şifre sıfırla', to: 'Staff', owner: true },
         { icon: 'ribbon-outline', title: 'Paketim', sub: 'Paketin, sınırların, Pro’ya geçiş', to: 'Plan', owner: true },
       ],
     },
@@ -109,7 +109,7 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
         <View style={{ flex: 1 }}>
           <Text style={typography.subtitle}>{session?.fullName}</Text>
           <Text style={typography.caption}>
-            {session?.businessName} · {isOwner ? 'İşletme sahibi' : 'Çalışan'}
+            {session?.businessName} · {isOwner ? 'İşletme sahibi' : 'Personel'}
           </Text>
         </View>
       </View>

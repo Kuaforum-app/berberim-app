@@ -3,11 +3,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { useBadge } from '../context/BadgeContext';
 import { useSession } from '../context/SessionContext';
 import { confirm, notify } from '../core/dialog';
-import { addDays, todayIso } from '../core/format';
+import { todayIso } from '../core/format';
 import type { Appointment, AppointmentStatus } from '../models/types';
 import { openWhatsapp, proposalMessage, rescheduleMessage, whatsappUrl } from '../core/whatsapp';
 import * as panel from '../services/panelService';
 import { useAction } from './useAction';
+import { useDayStrip } from './useDayStrip';
 import { useFreeDays } from './useFreeDays';
 
 /** Onaylı bir randevu için durum değiştirme (tamamlandı/gelmedi/iptal) ve başka saate taşıma. */
@@ -56,7 +57,7 @@ export function useAppointmentActions() {
   }, [moving, moveDate]);
 
   // Gün şeridindeki kapalı günler: Elle randevu ekle ile aynı kaynak (sunucunun gün durumu).
-  const moveDays = Array.from({ length: 10 }, (_, i) => addDays(todayIso(), i));
+  const { days: moveDays, canMore: canMoreMoveDays, more: moreMoveDays } = useDayStrip(moveDate);
   const moveFreeDays = useFreeDays(moving?.durationMinutes ?? 30, moving?.staffId ?? null, moveDays.length);
 
   const confirmMove = useCallback(async () => {
@@ -113,6 +114,8 @@ export function useAppointmentActions() {
     moveDate,
     setMoveDate,
     moveDays,
+    canMoreMoveDays,
+    moreMoveDays,
     /** Gün şeridi: kapalı/dolu gün ve nedeni ("Saati değiştir" penceresi). */
     moveDayReason: moveFreeDays.reasonOf,
     slots,

@@ -23,7 +23,7 @@ export function useStaffAdmin() {
   const patch = (p: Partial<typeof blank>) => setForm((f) => ({ ...f, ...p }));
 
   async function create() {
-    if (form.fullName.trim().length < 2) return notify('Ad soyad', 'Çalışanın adını gir.');
+    if (form.fullName.trim().length < 2) return notify('Ad soyad', 'Personelin adını gir.');
     if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return notify('E-posta', 'Geçerli bir e-posta gir.');
     const pw = checkPassword(form.password);
     if (!pw.ok) return notify('Şifre', pw.problem ?? 'Şifre yeterince güvenli değil.');
@@ -37,7 +37,7 @@ export function useStaffAdmin() {
           phoneNumber: form.phoneNumber.trim() || undefined,
           title: form.title.trim() || undefined,
         }),
-      'Çalışan eklenemedi',
+      'Personel eklenemedi',
     );
     if (ok) {
       setCreating(false);
@@ -63,7 +63,7 @@ export function useStaffAdmin() {
     if (ok) {
       setResetFor(null);
       setNewPw('');
-      notify('Şifre güncellendi', 'Yeni şifreyi çalışanla paylaşabilirsin.');
+      notify('Şifre güncellendi', 'Yeni şifreyi personelle paylaşabilirsin.');
     }
   }
 

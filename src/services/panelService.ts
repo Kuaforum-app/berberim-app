@@ -1,4 +1,5 @@
 import { request } from '../core/api/client';
+import { collectDays } from '../core/dayRange';
 import type {
   PanelNotification,
   Appointment,
@@ -56,9 +57,12 @@ export function getFreeSlots(date: string, durationMinutes: number, staffId?: nu
 
 /** Manuel ekleme gün şeridi: önümüzdeki günlerde bu süreye boş yer var mı (kapalı/dolu günler soluk gösterilir). */
 export function getFreeDays(durationMinutes: number, staffId?: number | null, days = 14): Promise<DayAvailability[]> {
-  const q = new URLSearchParams({ durationMinutes: String(durationMinutes), days: String(days) });
-  if (staffId != null) q.set('staffId', String(staffId));
-  return request('GET', `/api/panel/availability/days?${q}`);
+  return collectDays<DayAvailability>((count, from) => {
+    const q = new URLSearchParams({ durationMinutes: String(durationMinutes), days: String(count) });
+    if (staffId != null) q.set('staffId', String(staffId));
+    if (from) q.set('from', from);
+    return request('GET', `/api/panel/availability/days?${q}`);
+  }, days);
 }
 
 export const searchCustomers = (q: string): Promise<CustomerSummary[]> => request('GET', `/api/panel/customers?q=${encodeURIComponent(q)}`);
@@ -116,9 +120,6 @@ export const getNotificationHistory = (before?: string): Promise<PanelNotificati
   request('GET', `/api/panel/notifications?history=true&days=30&limit=${HISTORY_PAGE}${before ? `&before=${encodeURIComponent(before)}` : ''}`);
 export const HISTORY_PAGE = 50;
 
-/** O günün bildirim kaydı, en yenisi önce. `date` boşsa bugün. */
-export const getNotifications = (date?: string): Promise<PanelNotification[]> =>
-  request('GET', `/api/panel/notifications${date ? `?date=${date}` : ''}`);
 
 /** `to` gönderilmez: sunucu bugünü kullanır. */
 export function getStats(from: string, staffId: number | null): Promise<Stats> {

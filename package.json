@@ -50,7 +50,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src App.tsx",
-    "test": "node --test tests/core.test.ts tests/today.test.ts tests/calendarGrid.test.ts tests/voiceParse.test.ts tests/slotChoice.test.ts"
+    "test": "node --test tests/core.test.ts tests/today.test.ts tests/calendarGrid.test.ts tests/voiceParse.test.ts tests/slotChoice.test.ts tests/dayRange.test.ts tests/dayStrip.test.ts"
   },
   "private": true
 }

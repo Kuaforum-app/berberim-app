@@ -19,7 +19,7 @@ export function DeleteAccountScreen() {
         'İşletme sayfan ve QR kodun (müşteriler artık açamaz)',
         'Bütün randevular ve müşteri bilgileri',
         'Hizmetler, fiyatlar ve çalışma saatleri',
-        'Çalışanların hesapları',
+        'Personelin hesapları',
         'Yüklediğin bütün fotoğraf ve videolar',
       ]
     : ['Adın, e-postan ve telefonun', 'Profil fotoğrafın ve çalışmaların', 'Bu işletmeye girişin'];
@@ -51,7 +51,7 @@ export function DeleteAccountScreen() {
         ))}
       </View>
       {!isOwner ? (
-        <Text style={typography.caption}>Geçmiş randevular işletmenin kaydı olduğu için kalır; orada adın yerine "Eski çalışan" görünür.</Text>
+        <Text style={typography.caption}>Geçmiş randevular işletmenin kaydı olduğu için kalır; orada adın yerine "Eski personel" görünür.</Text>
       ) : null}
 
       {isOwner ? (

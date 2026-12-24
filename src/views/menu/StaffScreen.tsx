@@ -114,7 +114,7 @@ export function StaffScreen() {
         </View>
       ))}
 
-      <Sheet visible={vm.creating} title="Elle çalışan ekle" onClose={vm.closeCreate} footer={<Button label="Ekle" onPress={vm.create} loading={vm.busy} />}>
+      <Sheet visible={vm.creating} title="Elle personel ekle" onClose={vm.closeCreate} footer={<Button label="Ekle" onPress={vm.create} loading={vm.busy} />}>
         <Field label="Ad soyad" value={vm.form.fullName} onChangeText={(v) => vm.patch({ fullName: v })} autoCapitalize="words" />
         <TitlePicker label="Ünvan (isteğe bağlı)" value={vm.form.title} onChange={(v) => vm.patch({ title: v })} isOwner={false} />
         <Field label="E-posta (giriş için)" value={vm.form.email} onChangeText={(v) => vm.patch({ email: v })} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />

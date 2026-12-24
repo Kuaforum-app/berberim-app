@@ -86,7 +86,7 @@ export function useBlockTime(initialDate?: string, onDone?: () => void) {
     if (saatler.length > 0 && !saatler.includes(from)) {
       setFrom(saatler[0]);
     }
-  }, [saatler]);
+  }, [saatler, from]);
 
   /** 'Gün sonuna kadar' = kapanış saati; uzun süreler kapanışa kırpılır. */
   const to = (() => {

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useBadge } from '../context/BadgeContext';
 import { useSession } from '../context/SessionContext';
-import { addDays, isValidPhone, suggestDuration, todayIso } from '../core/format';
+import { isValidPhone, suggestDuration, todayIso } from '../core/format';
 import { mergeIntoPackages } from '../core/combo';
 import { notify } from '../core/dialog';
 import { chooseTime, timePart } from '../core/slotChoice';
@@ -10,6 +10,7 @@ import { parseVoiceAppointment } from '../core/voiceParse';
 import type { CustomerSummary, DayAvailability } from '../models/types';
 import * as panel from '../services/panelService';
 import { useAction } from './useAction';
+import { useDayStrip } from './useDayStrip';
 import { useFreeDays } from './useFreeDays';
 import { useResource } from './useResource';
 
@@ -66,7 +67,8 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
 
   // Gün şeridi: hangi günlerde bu süreye boş yer var. Gün seçilmediyse ilk uygun güne geç.
   // Kapalı gün bilgisi ortak kaynaktan (useFreeDays) gelir: "Saati değiştir" ve "Mola ekle" de aynısını kullanır.
-  const freeDays = useFreeDays(duration, staffId);
+  const { days, canMore: canMoreDays, more: moreDays } = useDayStrip(date);
+  const freeDays = useFreeDays(duration, staffId, days.length);
   const dayInfo = freeDays.list;
   useEffect(() => {
     if (staffId == null || !dayInfo || dateTouched) return;
@@ -153,7 +155,6 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
     setSuggestions([]);
   };
 
-  const days = useMemo(() => Array.from({ length: 14 }, (_, i) => addDays(todayIso(), i)), []);
   const availableByDate = useMemo(() => {
     const m = new Map<string, boolean>();
     (dayInfo ?? []).forEach((d) => m.set(d.date, d.available));
@@ -206,7 +207,7 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
   const canSubmit = serviceIds.length > 0 && chosenTime != null;
 
   async function submit() {
-    if (staffId == null) return notify('Çalışan seç', 'Randevunun hangi çalışana yazılacağını seç.');
+    if (staffId == null) return notify('Personel seç', 'Randevunun hangi personele yazılacağını seç.');
     if (serviceIds.length === 0) return notify('Hizmet seç', 'En az bir hizmet seçmelisin.');
     if (phone.trim() && !isValidPhone(phone)) return notify('Telefon', 'Telefon numarası geçersiz; boş bırakabilir veya düzeltebilirsin.');
     if (customOpen && !customValid) return notify('Saat', 'Saati 14:30 biçiminde yaz.');
@@ -245,6 +246,8 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
     toggleService,
     price,
     days,
+    canMoreDays,
+    moreDays,
     date,
     setDate: (d: string) => {
       setDateTouched(true);

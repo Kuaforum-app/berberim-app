@@ -38,7 +38,7 @@ export function AccountList({ onSwitched }: { onSwitched?: () => void }) {
             <View style={{ flex: 1 }}>
               <Text style={typography.subtitle}>{a.fullName}</Text>
               <Text style={typography.caption}>
-                {a.businessName} · {a.role === 'OWNER' ? 'İşletme sahibi' : 'Çalışan'}
+                {a.businessName} · {a.role === 'OWNER' ? 'İşletme sahibi' : 'Personel'}
               </Text>
             </View>
             {busy === a.staffId ? (

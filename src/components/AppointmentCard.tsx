@@ -6,18 +6,27 @@ import { makeStyles, useTheme } from '../context/ThemeContext';
 import { hm, minutesText, money, phoneText, relativeDay } from '../core/format';
 import { spacing } from '../core/theme';
 import type { Appointment } from '../models/types';
-import { Button, Card, Pill, StatusBadge } from './ui';
+import { Button, Card, StatusBadge } from './ui';
 
 interface Props {
   item: Appointment;
   showDay?: boolean;
   showStaff?: boolean;
   onPress?: () => void;
-  onApprove?: () => void;
+  /** Süre düğmesine basıldıysa o dakika gelir; "Onayla"da boş (önerilen süre kullanılır). */
+  onApprove?: (minutes?: number) => void;
   onReject?: () => void;
 }
 
 const MAX_FONT = 1.3;
+
+/** Karttan tek dokunuşla süre: onay penceresi bu süreyle açılır. */
+const DURATIONS = [
+  { minutes: 30, label: '30 dk' },
+  { minutes: 45, label: '45 dk' },
+  { minutes: 60, label: '1 saat' },
+  { minutes: 90, label: '1,5 saat' },
+];
 
 /** Müşterinin WhatsApp düğme cevabı (randevu kartında küçük satır). */
 const REPLY_TEXT = { GELIYORUM: 'Geleceğini onayladı', GELEMIYORUM: 'Gelemeyeceğini bildirdi', BASKA_GUN: 'Başka güne almak istedi' } as const;
@@ -28,6 +37,7 @@ export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, 
   const pending = item.status === 'PENDING' && !item.proposedStartTime;
   const timeText = pending ? `${hm(item.startTime)} civarı` : `${hm(item.startTime)} – ${hm(item.endTime)}`;
 
+  const suggested = Math.max(30, item.suggestedDurationMinutes || 30);
   const phoneHandled = useRef(false);
   const [rejectArmed, setRejectArmed] = useState(false);
 
@@ -46,7 +56,7 @@ export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, 
 
   const actions = [
     ...(item.customerPhone ? [{ label: 'Müşteriyi ara', run: () => void Linking.openURL(`tel:${item.customerPhone}`) }] : []),
-    ...(pending && onApprove ? [{ label: 'Onayla', run: onApprove }] : []),
+    ...(pending && onApprove ? [{ label: 'Onayla', run: () => onApprove() }] : []),
     ...(pending && onReject ? [{ label: 'Başka saat iste', run: () => setRejectArmed(true) }] : []),
   ];
 
@@ -99,58 +109,24 @@ export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, 
             <View style={s.pendingActions}>
               <Text style={[typography.eyebrow, { color: colors.muted }]}>Süreyi belirle</Text>
               <View style={s.durationPills}>
-                <View style={s.pillWrapper}>
-                  <Pressable
-                    onPress={() => flowSetDuration(30)}
-                    style={({ pressed }) => [
-                      s.durationPill,
-                      { backgroundColor: pressed ? colors.brand2 + '30' : colors.surface, borderColor: colors.border },
-                    ]}
-                    accessibilityRole="button"
-                    accessibilityLabel="30 dakika"
-                  >
-                    <Text style={[typography.caption, { color: colors.ink }]}>30 dk</Text>
-                  </Pressable>
-                </View>
-                <View style={s.pillWrapper}>
-                  <Pressable
-                    onPress={() => flowSetDuration(45)}
-                    style={({ pressed }) => [
-                      s.durationPill,
-                      { backgroundColor: pressed ? colors.brand2 + '30' : colors.brand2 + '15', borderColor: colors.brand2 },
-                    ]}
-                    accessibilityRole="button"
-                    accessibilityLabel="45 dakika"
-                  >
-                    <Text style={[typography.caption, { color: colors.brand2, fontWeight: '600' }]}>45 dk</Text>
-                  </Pressable>
-                </View>
-                <View style={s.pillWrapper}>
-                  <Pressable
-                    onPress={() => flowSetDuration(60)}
-                    style={({ pressed }) => [
-                      s.durationPill,
-                      { backgroundColor: pressed ? colors.brand2 + '30' : colors.surface, borderColor: colors.border },
-                    ]}
-                    accessibilityRole="button"
-                    accessibilityLabel="60 dakika"
-                  >
-                    <Text style={[typography.caption, { color: colors.ink }]}>1 saat</Text>
-                  </Pressable>
-                </View>
-                <View style={s.pillWrapper}>
-                  <Pressable
-                    onPress={() => flowSetDuration(90)}
-                    style={({ pressed }) => [
-                      s.durationPill,
-                      { backgroundColor: pressed ? colors.brand2 + '30' : colors.surface, borderColor: colors.border },
-                    ]}
-                    accessibilityRole="button"
-                    accessibilityLabel="90 dakika"
-                  >
-                    <Text style={[typography.caption, { color: colors.ink }]}>1.5 saat</Text>
-                  </Pressable>
-                </View>
+                {DURATIONS.map((d) => {
+                  const on = d.minutes === suggested;
+                  return (
+                    <View key={d.minutes} style={s.pillWrapper}>
+                      <Pressable
+                        onPress={() => onApprove?.(d.minutes)}
+                        style={({ pressed }) => [
+                          s.durationPill,
+                          { backgroundColor: pressed ? colors.brand2 + '30' : on ? colors.brand2 + '15' : colors.surface, borderColor: on ? colors.brand2 : colors.border },
+                        ]}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${d.minutes} dakika ile onayla${on ? ', önerilen' : ''}`}
+                      >
+                        <Text style={[typography.caption, { color: on ? colors.brand2 : colors.ink }, on && { fontWeight: '600' }]}>{d.label}</Text>
+                      </Pressable>
+                    </View>
+                  );
+                })}
               </View>
               <View style={s.actionButtons}>
                 <Button
@@ -260,7 +236,7 @@ export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, 
 
           {item.proposedStartTime ? (
             <Text style={typography.caption} maxFontSizeMultiplier={MAX_FONT}>
-              {' · öneri: '}{hm(item.proposedStartTime)}
+              Önerilen saat: {hm(item.proposedStartTime)}
             </Text>
           ) : null}
         </View>
@@ -272,14 +248,6 @@ export function AppointmentCard({ item, showDay, showStaff, onPress, onApprove, 
     if (pending) return colors.pending;
     if (['COMPLETED', 'NO_SHOW', 'CANCELED', 'REJECTED'].includes(item.status)) return colors.border;
     return colors.brand2;
-  }
-
-  function flowSetDuration(minutes: number) {
-    // This will be handled by ApprovalSheets flow; here we just update local visual selection
-    // The actual duration is set in ApprovalSheets via flow.setDuration
-    // For visual feedback, we could add local state, but vitrine shows selected pill
-    // Since ApprovalSheets controls the real duration, we'll rely on that
-    // For now, just a no-op visual; the sheet will open on "Onayla"
   }
 }
 

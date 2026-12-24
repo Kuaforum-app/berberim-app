@@ -39,8 +39,8 @@ export function useApprovalFlow() {
   const [fillSlot, setFillSlot] = useState(false);
 
   const startApprove = useCallback(
-    (a: Appointment) => {
-      setDuration(Math.max(30, a.suggestedDurationMinutes || 30));
+    (a: Appointment, minutes?: number) => {
+      setDuration(minutes ?? Math.max(30, a.suggestedDurationMinutes || 30));
       setStaffId(a.staffAssigned === false ? null : a.staffId);
       setApproving(a);
       if (isOwner && staff === null) {

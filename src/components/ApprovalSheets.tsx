@@ -50,7 +50,7 @@ export function ApprovalSheets({ flow }: { flow: ApprovalFlow }) {
                   ))}
                 </View>
                 {flow.staffOptions.every((o) => o.free === false) ? (
-                  <Note tone="danger" text="Bu saatte boş personel yok. Süreyi kısaltın ya da reddedin." />
+                  <Note tone="danger" text="Bu saatte boş personel yok. Süreyi kısalt ya da reddet." />
                 ) : null}
               </>
             ) : null}

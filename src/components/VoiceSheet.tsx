@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, Text, View, Animated } from 'react-native';
 
 import { makeStyles, useTheme } from '../context/ThemeContext';
-import { spacing, radius } from '../core/theme';
+import { spacing } from '../core/theme';
 import { useVoiceInput } from '../viewmodels/useVoiceInput';
 import { usePlan } from '../viewmodels/usePlan';
 import { useNavigation } from '@react-navigation/native';

@@ -9,7 +9,7 @@ import { openWhatsapp, reminderMessage } from '../core/whatsapp';
 import * as panel from '../services/panelService';
 import type { useAppointmentActions } from '../viewmodels/useAppointmentActions';
 import { Button, Chip, Sheet } from './ui';
-import { DayChip } from './DayChip';
+import { DayChip, MoreDaysChip } from './DayChip';
 
 /**
  * Randevu işlemleri (Bugün'de basılı tutunca, Takvim'de dokununca açılır) + başka saate taşıma penceresi.
@@ -102,6 +102,7 @@ export function AppointmentActionSheets({ act }: { act: ReturnType<typeof useApp
           {act.moveDays.map((d) => (
             <DayChip key={d} date={d} selected={d === act.moveDate} reason={act.moveDayReason(d)} onPress={() => act.setMoveDate(d)} />
           ))}
+          {act.canMoreMoveDays ? <MoreDaysChip onPress={act.moreMoveDays} /> : null}
         </ScrollView>
         {act.slots === null ? (
           <Text style={typography.caption}>Boş saatler yükleniyor…</Text>

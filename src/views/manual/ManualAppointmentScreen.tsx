@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Button, Chip, DurationStepper, Field, Screen, SectionTitle } from '../../components/ui';
-import { DayChip } from '../../components/DayChip';
+import { DayChip, MoreDaysChip } from '../../components/DayChip';
 import { PhoneField } from '../../components/PhoneField';
 import { hm, money, phoneText, relativeDay } from '../../core/format';
 import { spacing } from '../../core/theme';
@@ -48,7 +48,7 @@ export function ManualAppointmentScreen() {
 
       {vm.isOwner && vm.staff.length > 1 ? (
         <View style={s.section}>
-          <SectionTitle title="Çalışan" />
+          <SectionTitle title="Personel" />
           <View style={s.chipRow}>
             {vm.staff.map((st) => (
               <Chip
@@ -103,13 +103,14 @@ export function ManualAppointmentScreen() {
               onPress={() => vm.setDate(d)}
             />
           ))}
+          {vm.canMoreDays ? <MoreDaysChip onPress={vm.moreDays} /> : null}
         </ScrollView>
       </View>
 
       <View style={s.section}>
         <SectionTitle title={`Saat · ${relativeDay(vm.date)}`} />
         {vm.customOpen ? null : vm.staffId == null ? (
-          <Text style={typography.caption}>Boş saatleri görmek için çalışan seç.</Text>
+          <Text style={typography.caption}>Boş saatleri görmek için personel seç.</Text>
         ) : vm.slots === null ? (
           <Text style={typography.caption}>Boş saatler yükleniyor…</Text>
         ) : vm.slotsError ? (

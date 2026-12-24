@@ -58,7 +58,7 @@ export function JoinScreen() {
               style={s.codeInput}
             />
             <Button label="Devam" icon="arrow-forward-outline" onPress={() => vm.check()} loading={vm.checking} disabled={vm.code.length < 7} />
-            <Text style={[typography.caption, { textAlign: 'center' }]}>Kodun yok mu? İşletme sahibinden Menü → Çalışanlar → "Davet et" ile kod göndermesini iste.</Text>
+            <Text style={[typography.caption, { textAlign: 'center' }]}>Kodun yok mu? İşletme sahibinden Menü → Personel → "Davet et" ile kod göndermesini iste.</Text>
           </FadeIn>
         ) : (
           <FadeIn key="form" style={{ gap: spacing.lg }}>

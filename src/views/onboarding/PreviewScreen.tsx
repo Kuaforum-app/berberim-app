@@ -7,8 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProfilePreview } from '../../components/ProfilePreview';
 import { spacing, radius, fonts } from '../../core/theme';
-import { makeStyles, useTheme } from '../../context/ThemeContext';
-import { Ionicons } from '@expo/vector-icons';
+import { makeStyles } from '../../context/ThemeContext';
 import { MenuButton } from '../../components/MenuDrawer';
 
 /**
@@ -19,7 +18,6 @@ export function PreviewScreen({ view = true }: { view?: boolean }) {
   const nav = useNavigation<any>();
   const route = useRoute<any>();
   const fromMenu = route.params?.mode === 'view';
-  const { colors, typography } = useTheme();
   const s = useStyles();
   const insets = useSafeAreaInsets();
   const link = useBusinessLink();

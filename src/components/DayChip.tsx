@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
@@ -65,8 +66,21 @@ export function DayChip({
   );
 }
 
+/** Şeridin sonundaki "Daha ileri" düğmesi: şeridi 14 gün uzatır. */
+export function MoreDaysChip({ onPress }: { onPress: () => void }) {
+  const { colors } = useTheme();
+  const s = useStyles();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel="Daha ileri günleri göster" onPress={onPress} style={[s.day, s.more]}>
+      <Ionicons name="calendar-outline" size={18} color={colors.muted} />
+      <Text style={s.dayReason}>Daha ileri</Text>
+    </Pressable>
+  );
+}
+
 const useStyles = makeStyles((colors, { typography }) => ({
   day: { width: 46, minHeight: 48, paddingVertical: 6, borderRadius: radius.md, gap: 3, alignItems: 'center', justifyContent: 'center' },
+  more: { width: 72, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border },
   dayOn: { backgroundColor: colors.brand2 },
   dayName: { ...typography.eyebrow, color: colors.muted },
   dayNum: { ...typography.valueSm, color: colors.ink },
