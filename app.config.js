@@ -85,9 +85,16 @@ module.exports = ({ config }) => {
     );
   }
 
+  // 6) Yerel ağ izni yalnız geliştirmede gerekir; mağaza sürümünde "Geliştirme sırasında..." yazan izin kalmasın.
+  const infoPlist = { ...config.ios?.infoPlist };
+  if (production) {
+    delete infoPlist.NSLocalNetworkUsageDescription;
+    delete infoPlist.NSAppTransportSecurity;
+  }
+
   return {
     ...config,
-    ios: { ...config.ios, usesAppleSignIn: true },
+    ios: { ...config.ios, usesAppleSignIn: true, infoPlist },
     android: { ...config.android, usesCleartextTraffic: !production },
     plugins,
   };
