@@ -26,6 +26,7 @@
     },
     "android": {
       "package": "app.hadibakima.isletme",
+      "versionCode": 28,
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#8B4A35",

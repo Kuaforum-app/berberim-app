@@ -3,6 +3,8 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import { SHOW_PLANS } from './config';
+import { showsLiveNotice } from './plan';
 import { isLiveConnected } from './live';
 
 /**
@@ -30,7 +32,7 @@ export function configureForegroundDisplay(): void {
     handleNotification: async (n) => {
       // Uygulama açık ve anlık bağlantı varsa aynı olayı anlık bağlantı zaten gösterdi; push'u ikinci kez gösterme.
       const remote = (n.request.trigger as { type?: string } | null)?.type === 'push';
-      const show = !(remote && isLiveConnected());
+      const show = !(remote && isLiveConnected() && showsLiveNotice(n.request.content.data?.type as string | undefined, SHOW_PLANS));
       return { shouldShowBanner: show, shouldShowList: show, shouldPlaySound: show, shouldSetBadge: true };
     },
   });

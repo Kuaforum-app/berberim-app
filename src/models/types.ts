@@ -27,6 +27,8 @@ export interface AuthResponse {
   setupCompleted?: boolean | null;
   /** Sahip "profil tamamlama" satırını kapattı mı (hesapta tutulur; eski sunucu göndermez). */
   profileHintDismissed?: boolean | null;
+  /** Kart aboneliği yürüyor, süre kendiliğinden uzayacak (eski sunucu göndermez). */
+  autoRenew?: boolean;
 }
 
 /** Cihazda saklanan oturum (sadece OWNER ve STAFF mobil uygulamayı kullanır). */
@@ -48,6 +50,8 @@ export interface Session {
   setupCompleted: boolean | null;
   /** Profil tamamlama satırı kapatıldı mı. null: sunucu bildirmedi. */
   profileHintDismissed: boolean | null;
+  /** Kart aboneliği yürüyor, süre kendiliğinden uzayacak (eski kayıtlı oturumda yoktur). */
+  autoRenew?: boolean;
 }
 
 export interface ServiceBrief {

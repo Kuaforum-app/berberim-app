@@ -1,6 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { SHOW_PLANS } from '../core/config';
+import { showsLiveNotice } from '../core/plan';
 import { openLive, type LiveEvent } from '../core/live';
 import { showLocalNotification } from '../core/push';
 import { useSession } from './SessionContext';
@@ -74,7 +76,7 @@ export function BadgeProvider({ children }: { children: React.ReactNode }) {
     const onEvent = (e: LiveEvent) => {
       // Canlı olayda tüm randevu ekranlarını yenile
       bump('appointments');
-      if (e.title) {
+      if (e.title && showsLiveNotice(e.type, SHOW_PLANS)) {
         void showLocalNotification(e.title, e.body, {
           type: e.type,
           appointmentId: e.appointmentId != null ? String(e.appointmentId) : undefined,

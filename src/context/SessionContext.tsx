@@ -56,6 +56,7 @@ function toSession(r: AuthResponse): Session {
     subscriptionEndsAt: r.subscriptionEndsAt,
     subscriptionActive: r.subscriptionActive,
     trial: r.trial,
+    autoRenew: r.autoRenew ?? false,
     emailVerified: r.emailVerified,
     businessPublished: r.businessPublished ?? true,
     setupCompleted: r.setupCompleted ?? null,

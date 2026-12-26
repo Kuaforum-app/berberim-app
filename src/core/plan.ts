@@ -33,3 +33,33 @@ export function staffLimitReached(limits: PlanLimits, activeCount: number): bool
 }
 
 export const UPGRADE_TEXT = 'Bu özellik Pro pakette.';
+
+/**
+ * Bugün ekranındaki "N gün kaldı / bugün bitiyor" yazısını hesaplar.
+ * autoRenew true ise null döner (süre kendiliğinden uzayacak, uyarı gereksiz).
+ * Bitiş günü dahil geçerli (son gün 0); deneme herkese, ücretli paketin son 14 günü yalnız sahibe.
+ */
+export function planNoteText(p: {
+  showPlans: boolean;
+  daysLeft: number | null;
+  trial: boolean;
+  isOwner: boolean;
+  autoRenew?: boolean;
+}): string | null {
+  if (p.autoRenew) return null;
+  if (!p.showPlans || p.daysLeft === null || p.daysLeft < 0) return null;
+  if (p.trial) {
+    return p.daysLeft === 0 ? 'Deneme süren bugün bitiyor.' : `Deneme süresi: ${p.daysLeft} gün kaldı.`;
+  }
+  if (p.isOwner && p.daysLeft <= 14) {
+    return p.daysLeft === 0 ? 'Paketin bugün bitiyor.' : `Paketinin bitmesine ${p.daysLeft} gün kaldı.`;
+  }
+  return null;
+}
+
+/**
+ * iPhone'da (showPlans false) paket olayı anlık bağlantıdan bildirim olarak gösterilmez (App Store 3.1.1).
+ */
+export function showsLiveNotice(type: string | undefined, showPlans: boolean): boolean {
+  return showPlans || type !== 'SUBSCRIPTION';
+}
