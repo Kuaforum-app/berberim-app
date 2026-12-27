@@ -62,6 +62,7 @@ export function PlanScreen() {
       <View style={s.card}>
         <Text style={typography.caption}>Şu anki paketin</Text>
         <Text style={typography.title}>{pro ? 'Pro' : 'Başlangıç'}</Text>
+        {session?.trial ? <Text style={[typography.caption, s.strong]}>Şu an deneme sürümündesin.</Text> : null}
         {pro ? (
           <Text style={typography.caption}>Her şey açık, personel sınırı yok.</Text>
         ) : plan.maxStaff != null ? (
@@ -78,7 +79,7 @@ export function PlanScreen() {
           </View>
         ) : null}
         <View style={s.spread}>
-          <Text style={typography.caption}>Bitiş tarihi</Text>
+          <Text style={typography.caption}>{session?.trial ? 'Deneme bitiş tarihi' : 'Bitiş tarihi'}</Text>
           <Text style={typography.subtitle}>{tarih(session?.subscriptionEndsAt)}</Text>
         </View>
       </View>
