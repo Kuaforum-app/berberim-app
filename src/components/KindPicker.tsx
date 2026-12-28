@@ -8,7 +8,7 @@ import { Chip } from './ui';
 import { spacing } from '../core/theme';
 
 /**
- * İşletme türü (Kuaför / Güzellik salonu / Masaj ve spa) ve kitlesi (Kadın / Erkek / Kadın ve erkek).
+ * İşletme türü (Kuaför / Güzellik salonu / Masaj ve spa / Nail art) ve kitlesi (Kadın / Erkek / Kadın ve erkek).
  * Web'deki "Randevu al" listesi bu iki seçime göre süzülür. Kayıt ekranı ve işletme bilgileri kullanır.
  */
 export function KindPicker({

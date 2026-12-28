@@ -5,6 +5,7 @@ export const CATEGORY_OPTIONS: { value: BusinessCategory; label: string }[] = [
   { value: 'KUAFOR', label: 'Kuaför' },
   { value: 'GUZELLIK', label: 'Güzellik salonu' },
   { value: 'MASAJ_SPA', label: 'Masaj ve spa' },
+  { value: 'NAIL_ART', label: 'Nail art' },
 ];
 
 /** Hizmet verilen kitle. */

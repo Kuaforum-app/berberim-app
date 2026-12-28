@@ -5,7 +5,6 @@ export const STAFF_TITLES = [
   'Usta',
   'Kalfa',
   'Çırak',
-  'Berber',
   'Kuaför',
   'Stilist',
   'Renk uzmanı',
