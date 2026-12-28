@@ -57,7 +57,7 @@ const makeHeader = (colors: Palette) => ({ headerStyle: { backgroundColor: color
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 const ICONS: Record<string, [IconName, IconName]> = {
   Today: ['today', 'today-outline'],
-  Requests: ['mail-unread', 'mail-unread-outline'],
+  Requests: ['mail', 'mail-outline'],
   QuickQr: ['qr-code-outline', 'qr-code'],
   Calendar: ['calendar', 'calendar-outline'],
   Profile: ['person-circle', 'person-circle-outline'],
