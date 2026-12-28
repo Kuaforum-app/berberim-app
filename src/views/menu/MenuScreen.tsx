@@ -95,7 +95,6 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
       title: 'BEN',
       items: [
         { icon: 'person-circle-outline', title: 'Kişisel bilgilerim', sub: 'Adın, telefonun, mesai saatlerin', to: 'MyProfile', owner: true },
-        { icon: 'notifications-outline', title: 'Bildirimler', sub: 'İstekler, iptaller, hatırlatmalar', to: 'Notifications' },
       ],
     },
     {

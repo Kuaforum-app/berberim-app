@@ -1,13 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppointmentActionSheets } from '../../components/AppointmentActionSheets';
 import { ApprovalSheets } from '../../components/ApprovalSheets';
+import { BellButton } from '../../components/BellButton';
 import { MenuButton } from '../../components/MenuDrawer';
 import { ProfileHintCard, SetupCard } from '../../components/SetupCard';
+import { ReminderSheet } from '../../components/ReminderSheet';
 import { VoiceSheet } from '../../components/VoiceSheet';
 import { Avatar, Button, Empty, ErrorView, Loading, Screen, Sheet, Note, Pill, Chip } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
@@ -24,6 +26,7 @@ import { useApprovalFlow } from '../../viewmodels/useApprovalFlow';
 import { useBusinessLink } from '../../viewmodels/useBusinessLink';
 import { useEarlyClose } from '../../viewmodels/useEarlyClose';
 import { useMyGaps } from '../../viewmodels/useMyGaps';
+import { usePendingCount } from '../../viewmodels/usePendingCount';
 import { useProfileHint } from '../../viewmodels/useProfileHint';
 import { useToday } from '../../viewmodels/useToday';
 import { usePlan } from '../../viewmodels/usePlan';
@@ -152,6 +155,7 @@ export function TodayScreen() {
   const insets = useSafeAreaInsets();
   const s = useStyles();
   const nav = useNavigation<any>();
+  const focused = useIsFocused();
   const { session, isOwner } = useSession();
   const [staffFilter, setStaffFilter] = useState<number | null>(null); // null = 'Herkes'
 
@@ -160,6 +164,7 @@ export function TodayScreen() {
   const act = useAppointmentActions();
   const early = useEarlyClose(() => void silentReload());
   const hint = useProfileHint();
+  const bell = usePendingCount();
   const [blockOpen, setBlockOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [voiceOpen, setVoiceOpen] = useState(false);
@@ -167,6 +172,7 @@ export function TodayScreen() {
   const link = useBusinessLink();
   const now = useNow();
   const gaps = useMyGaps(now, staffFilter ?? undefined);
+  const blocked = addOpen || blockOpen || voiceOpen || !!act.selected || !!act.moving || !!flow.approving || !!flow.rejecting || !focused;
 
   // Sesle randevu: cihazda tanıma servisi yoksa mikrofon düğmesi hiç görünmez.
   const [voiceAvailable] = useState(isVoiceAvailable);
@@ -175,11 +181,13 @@ export function TodayScreen() {
 
   const hintReload = hint.silentReload;
   const gapsReload = gaps.silentReload;
+  const bellReload = bell.silentReload;
   useFocusEffect(
     useCallback(() => {
       void silentReload();
       void hintReload();
-    }, [silentReload, hintReload]),
+      void bellReload();
+    }, [silentReload, hintReload, bellReload]),
   );
   useEffect(() => {
     if (data) void gapsReload();
@@ -276,15 +284,16 @@ export function TodayScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
-      <Screen padded={false} refreshing={refreshing} onRefresh={refresh}>
+      <Screen padded={false} refreshing={refreshing} onRefresh={() => { void refresh(); void bellReload(); }}>
         {/* 1) Başlık */}
         <View style={[s.header, { paddingTop: insets.top + spacing.sm, paddingHorizontal: spacing.lg }]}>
           <View style={{ flex: 1 }}>
             <Text style={typography.display} accessibilityRole="header">Bugün</Text>
             <Text style={typography.caption}>{dateLine}</Text>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
             <Avatar name={session?.businessName ?? ''} url={businessLogo} size={40} />
+            <BellButton count={bell.count} onPress={() => nav.navigate('Notifications')} />
             <MenuButton color={colors.ink} />
           </View>
         </View>
@@ -467,6 +476,15 @@ export function TodayScreen() {
         </Pressable>
         </View>
       </View>
+
+      {/* 7b) Hatırlatma penceresi */}
+      <ReminderSheet
+        items={data.todayAppointments}
+        bildirimler={bell.items}
+        now={now}
+        blocked={blocked}
+        onSent={() => { void silentReload(); void bellReload(); }}
+      />
 
       {/* 8) Sesle randevu: mikrofon bir pencere açar; dinleme pencerenin içinde başlar */}
       <VoiceSheet

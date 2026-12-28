@@ -1,13 +1,10 @@
 import React from 'react';
 import { Linking, ScrollView, Text, View } from 'react-native';
 
-import { useSession } from '../context/SessionContext';
 import { useTheme } from '../context/ThemeContext';
-import { notify } from '../core/dialog';
 import { hm, relativeDay } from '../core/format';
-import { openWhatsapp, reminderMessage } from '../core/whatsapp';
-import * as panel from '../services/panelService';
 import type { useAppointmentActions } from '../viewmodels/useAppointmentActions';
+import { useSendReminder } from '../viewmodels/useSendReminder';
 import { Button, Chip, Sheet } from './ui';
 import { DayChip, MoreDaysChip } from './DayChip';
 
@@ -17,7 +14,7 @@ import { DayChip, MoreDaysChip } from './DayChip';
  */
 export function AppointmentActionSheets({ act }: { act: ReturnType<typeof useAppointmentActions> }) {
   const { typography, colors } = useTheme();
-  const { session } = useSession();
+  const sendReminder = useSendReminder();
   const a = act.selected;
   const open = a && (a.status === 'CONFIRMED' || a.status === 'PENDING');
   // "Tamamla" / "Gelmedi" ancak randevunun başlangıç saati geldiğinde görünür (pencerenin kendisi aynı kalır).
@@ -25,13 +22,8 @@ export function AppointmentActionSheets({ act }: { act: ReturnType<typeof useApp
 
   const remind = async () => {
     if (!a) return;
-    const ok = await openWhatsapp(a.customerPhone, reminderMessage(a.customerName, session?.businessName, a.startTime, a.manageUrl));
-    if (!ok) {
-      notify('WhatsApp açılamadı', 'Müşterinin telefon numarası yok ya da geçersiz.');
-      return;
-    }
-    // Satırda "Hatırlatıldı" görünsün; işaretlenemezse (ör. eski sunucu) sessiz geç.
-    if (a.status === 'CONFIRMED') panel.markReminded(a.id).then(act.onReminded, () => undefined);
+    const updated = await sendReminder(a);
+    if (updated && updated.customerRemindedAt) act.onReminded(updated);
   };
 
   return (
