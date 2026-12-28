@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppointmentActionSheets } from '../../components/AppointmentActionSheets';
 import { ApprovalSheets } from '../../components/ApprovalSheets';
 import { BellButton } from '../../components/BellButton';
+import { FreeSlotsSheet } from '../../components/FreeSlotsSheet';
 import { MenuButton } from '../../components/MenuDrawer';
 import { ProfileHintCard, SetupCard } from '../../components/SetupCard';
 import { ReminderSheet } from '../../components/ReminderSheet';
@@ -168,11 +169,12 @@ export function TodayScreen() {
   const [blockOpen, setBlockOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [voiceOpen, setVoiceOpen] = useState(false);
+  const [slotsOpen, setSlotsOpen] = useState(false);
   const [flowAll, setFlowAll] = useState(false); // akış: varsayılan şimdinin çevresi (1 önce, 2 sonra)
   const link = useBusinessLink();
   const now = useNow();
   const gaps = useMyGaps(now, staffFilter ?? undefined);
-  const blocked = addOpen || blockOpen || voiceOpen || !!act.selected || !!act.moving || !!flow.approving || !!flow.rejecting || !focused;
+  const blocked = addOpen || blockOpen || voiceOpen || slotsOpen || !!act.selected || !!act.moving || !!flow.approving || !!flow.rejecting || !focused;
 
   // Sesle randevu: cihazda tanıma servisi yoksa mikrofon düğmesi hiç görünmez.
   const [voiceAvailable] = useState(isVoiceAvailable);
@@ -467,6 +469,15 @@ export function TodayScreen() {
         ) : null}
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Boş saatlere bak"
+          onPress={() => setSlotsOpen(true)}
+          style={({ pressed }) => [s.barBtn, s.barBtnVoice, pressed && { opacity: 0.85 }]}
+        >
+          <Ionicons name="time-outline" size={16} color={colors.brand2} />
+          <Text style={[s.barBtnText, { color: colors.brand2 }]}>Boş saat</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Ekle: randevu, mola, mesaiyi bitir"
           onPress={() => setAddOpen(true)}
           style={({ pressed }) => [s.barBtn, { backgroundColor: colors.brand2 }, pressed && { opacity: 0.85 }]}
@@ -484,6 +495,16 @@ export function TodayScreen() {
         now={now}
         blocked={blocked}
         onSent={() => { void silentReload(); void bellReload(); }}
+      />
+
+      <FreeSlotsSheet
+        visible={slotsOpen}
+        initialStaffId={staffFilter}
+        onClose={() => setSlotsOpen(false)}
+        onPick={(p) => {
+          setSlotsOpen(false);
+          nav.navigate('ManualAppointment', { date: p.date, time: p.time, staffId: p.staffId ?? undefined });
+        }}
       />
 
       {/* 8) Sesle randevu: mikrofon bir pencere açar; dinleme pencerenin içinde başlar */}

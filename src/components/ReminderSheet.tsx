@@ -32,7 +32,8 @@ export function ReminderSheet({
   const [, setTick] = useState(0);
   const [busy, setBusy] = useState(false);
 
-  const liste = plan.ready && plan.plan === 'BASLANGIC'
+  // Otomatik WhatsApp müşteriye kendisi gidiyorsa (Pro ve hat açık) pencere gerekmez
+  const liste = plan.ready && !(plan.whatsappAllowed && plan.whatsappAvailable)
     ? hatirlatilacaklar({
         bildirimler,
         randevular: items,
