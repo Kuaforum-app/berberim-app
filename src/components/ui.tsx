@@ -21,6 +21,7 @@ import { makeStyles, useTheme } from '../context/ThemeContext';
 import { fonts, radius, spacing, type Palette } from '../core/theme';
 import { mediaUrl } from '../core/api/client';
 import type { AppointmentStatus } from '../models/types';
+import { ShakeView } from './ShakeView';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -218,17 +219,19 @@ export function Field({ label, error, hint, style, ...props }: FieldProps) {
   const { colors, typography } = useTheme();
   const s = useStyles();
   return (
-    <View style={{ gap: 6 }}>
-      <Text style={s.label}>{label}</Text>
-      <TextInput
-        placeholderTextColor={colors.placeholder}
-        accessibilityLabel={label}
-        accessibilityHint={error || hint}
-        {...props}
-        style={[s.input, props.multiline && { minHeight: 88, textAlignVertical: 'top' }, error ? { borderColor: colors.danger } : null, style]}
-      />
-      {error ? <Text style={s.errorText} accessibilityLiveRegion="polite">{error}</Text> : hint ? <Text style={typography.caption}>{hint}</Text> : null}
-    </View>
+    <ShakeView trigger={error}>
+      <View style={{ gap: 6 }}>
+        <Text style={s.label}>{label}</Text>
+        <TextInput
+          placeholderTextColor={colors.placeholder}
+          accessibilityLabel={label}
+          accessibilityHint={error || hint}
+          {...props}
+          style={[s.input, props.multiline && { minHeight: 88, textAlignVertical: 'top' }, error ? { borderColor: colors.danger } : null, style]}
+        />
+        {error ? <Text style={s.errorText} accessibilityLiveRegion="polite">{error}</Text> : hint ? <Text style={typography.caption}>{hint}</Text> : null}
+      </View>
+    </ShakeView>
   );
 }
 

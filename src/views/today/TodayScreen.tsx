@@ -12,7 +12,8 @@ import { MenuButton } from '../../components/MenuDrawer';
 import { ProfileHintCard, SetupCard } from '../../components/SetupCard';
 import { ReminderSheet } from '../../components/ReminderSheet';
 import { VoiceSheet } from '../../components/VoiceSheet';
-import { Avatar, Button, Empty, ErrorView, Loading, Screen, Sheet, Note, Pill, Chip } from '../../components/ui';
+import { TodaySkeleton } from '../../components/Skeleton';
+import { Avatar, Button, Empty, ErrorView, Screen, Sheet, Note, Pill, Chip } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { addDays, hm, minutesText, money, statusPrefix, todayIso } from '../../core/format';
@@ -213,7 +214,7 @@ export function TodayScreen() {
   const flowEnd = flowAll ? items.length : Math.min(items.length, Math.max(0, (nowIndex === -1 ? items.length : nowIndex) - 1) + 3);
   const flowStart = flowAll ? 0 : Math.max(0, flowEnd - 3);
 
-  if (loading && !data) return <Loading />;
+  if (loading && !data) return <TodaySkeleton />;
   if (error && !data) return <ErrorView message={error} onRetry={reload} />;
   if (!data) return null;
 
@@ -572,7 +573,7 @@ const useStyles = makeStyles((colors, { typography }) => ({
   cardLabel: { ...typography.eyebrow },
   cardValue: { ...typography.valueLg },
   cardFoot: { ...typography.caption },
-  progressTrack: { height: 1.5, borderRadius: 999, backgroundColor: colors.soft, marginTop: spacing.xs, overflow: 'hidden' },
+  progressTrack: { height: 4, borderRadius: 999, backgroundColor: colors.soft, marginTop: spacing.xs, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: 999 },
   pendingLink: { minHeight: 44, justifyContent: 'center' },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.lg, minHeight: 28, gap: spacing.sm },

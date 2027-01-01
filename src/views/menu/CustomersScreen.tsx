@@ -4,7 +4,8 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Avatar, Button, Chip, Empty, ErrorView, Field, ListScreen, Loading, Pill, Sheet } from '../../components/ui';
+import { Avatar, Button, Chip, Empty, ErrorView, Field, ListScreen, Pill, Sheet } from '../../components/ui';
+import { CustomersSkeleton } from '../../components/Skeleton';
 import { PhoneField } from '../../components/PhoneField';
 import { useSession } from '../../context/SessionContext';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
@@ -131,7 +132,7 @@ export function CustomersScreen() {
     }
   }, [addName, addPhone, addNote, load]);
 
-  if (loading && items.length === 0) return <Loading label="Müşteriler yükleniyor…" />;
+  if (loading && items.length === 0) return <CustomersSkeleton />;
   if (error && items.length === 0) return <ErrorView message={error} onRetry={load} />;
 
   const emptyTitle =

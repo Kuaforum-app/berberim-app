@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { Linking, Text, View } from 'react-native';
 
-import { Avatar, Button, Chip, ErrorView, Field, Loading, Pill, Screen, SectionTitle, StatusBadge } from '../../components/ui';
+import { Avatar, Button, Chip, ErrorView, Field, Pill, Screen, SectionTitle, StatusBadge } from '../../components/ui';
+import { DetailSkeleton } from '../../components/Skeleton';
 import { useSession } from '../../context/SessionContext';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { confirm, notify } from '../../core/dialog';
@@ -132,7 +133,7 @@ export function CustomerDetailScreen() {
     }
   }, [detail, nav]);
 
-  if (loading && !detail) return <Loading label="Müşteri yükleniyor…" />;
+  if (loading && !detail) return <DetailSkeleton />;
   if (error && !detail) return <ErrorView message={error} onRetry={load} />;
   if (!detail) return null;
 

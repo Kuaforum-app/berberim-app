@@ -1,7 +1,8 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { Button, Empty, ErrorView, Loading, Screen, SectionTitle } from '../../components/ui';
+import { Button, Empty, ErrorView, Screen, SectionTitle } from '../../components/ui';
+import { StatsSkeleton } from '../../components/Skeleton';
 import { money } from '../../core/format';
 import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
@@ -79,7 +80,7 @@ export function StatsScreen() {
       </Screen>
     );
   }
-  if (res.loading && !res.data) return <Loading label="İstatistikler yükleniyor…" />;
+  if (res.loading && !res.data) return <StatsSkeleton />;
   if (res.error && !res.data) return <ErrorView message={res.error} onRetry={res.reload} />;
   const data = res.data;
   if (!data) return null;
