@@ -1,7 +1,10 @@
 import { Linking } from 'react-native';
 
-import { dayLong, hm, relativeDay } from './format';
+import { dayLong, hm } from './format';
 import { parsePhone } from './phone';
+
+export { reminderMessage } from './hatirlatma';
+export type { ReminderExtras } from './hatirlatma';
 
 /** wa.me bağlantısı: numara uluslararası rakamlarla ("905XXXXXXXXX"), metin hazır yazılı. Numara yoksa null. */
 export function whatsappUrl(phone: string | null | undefined, text: string): string | null {
@@ -27,17 +30,6 @@ export async function openWhatsapp(phone: string | null | undefined, text: strin
   } catch {
     return false;
   }
-}
-
-/** Randevu öncesi hatırlatma: işletme dokununca müşteriye hazır WhatsApp mesajı. */
-export function reminderMessage(customerName: string, businessName: string | null | undefined, startTime: string, manageUrl?: string | null): string {
-  const ad = customerName.trim().split(/\s+/)[0] || '';
-  const yer = businessName?.trim() ? ` ${businessName.trim()}` : '';
-  const gun = relativeDay(startTime.slice(0, 10));
-  const ne = gun === 'Bugün' ? 'bugün' : gun === 'Yarın' ? 'yarın' : gun;
-  // Link: müşteri randevusunu başka cihazdan da açabilsin (web'deki Randevularım yalnız o cihazı listeler)
-  const link = manageUrl ? ` Randevun: ${manageUrl}` : '';
-  return `Merhaba ${ad}, ${ne} saat ${hm(startTime)}${yer} randevunu hatırlatırız. Gelemeyeceksen lütfen haber ver.${link}`;
 }
 
 /** Saati değiştirilen randevu için müşteriye gidecek hazır mesaj. */
@@ -74,4 +66,3 @@ export function proposalMessage(customerName: string, businessName: string | nul
   }
   return `${base} Uygun mu? Yanıtını bekliyoruz.`;
 }
-

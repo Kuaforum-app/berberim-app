@@ -1,4 +1,4 @@
-import { displayPhone, isValidPhoneValue } from './phone';
+import { displayPhone, isValidPhoneValue } from './phone.ts';
 import type { AppointmentStatus } from '../models/types';
 
 /** Tarih, saat, para ve durum biçimlendirme yardımcıları (Intl'e bağımlı değil). */

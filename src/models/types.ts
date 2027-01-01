@@ -208,6 +208,9 @@ export interface StaffProfile {
     voiceAllowed?: boolean;
     whatsappAllowed?: boolean;
     whatsappAvailable?: boolean;
+    latitude?: number | null;
+    longitude?: number | null;
+    reminderNote?: string | null;
   };
 }
 
@@ -254,6 +257,8 @@ export interface Business {
   whatsappAvailable?: boolean;
   /** Paket otomatik WhatsApp içeriyor mu (yalnız PRO); false iken ayar yerine kilit. */
   whatsappAllowed?: boolean;
+  /** WhatsApp hatırlatma mesajının sonuna eklenecek kısa işletme notu (eski sunucuda yok). */
+  reminderNote?: string | null;
 }
 
 export interface TimeBlock {
@@ -352,6 +357,7 @@ export interface UpdateBusinessPayload {
   longitude?: number;
   category?: BusinessCategory;
   audience?: BusinessAudience;
+  reminderNote?: string;
 }
 
 export interface UpdateMyProfilePayload {

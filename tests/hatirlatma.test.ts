@@ -1,8 +1,8 @@
-/** hatirlatilacaklar ve hatirlatmaAnahtari saf işlevlerinin birim testleri (src/core/hatirlatma.ts). */
+/** hatirlatilacaklar, hatirlatmaAnahtari ve reminderMessage saf işlevlerinin birim testleri (src/core/hatirlatma.ts). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { hatirlatilacaklar, hatirlatmaAnahtari } from '../src/core/hatirlatma.ts';
+import { hatirlatilacaklar, hatirlatmaAnahtari, reminderMessage } from '../src/core/hatirlatma.ts';
 import type { Appointment, PanelNotification } from '../src/models/types.ts';
 
 const now = new Date('2025-01-15T10:00:00').getTime();
@@ -197,4 +197,40 @@ test('staffId null -> boş', () => {
     now,
   });
   assert.equal(result.length, 0);
+});
+
+// --- reminderMessage testleri ---
+
+test('reminderMessage sade çağrı: tek satır temel mesaj', () => {
+  const msg = reminderMessage('Ayşe Yılmaz', 'Güzellik Salonu', '2099-01-15T12:00:00');
+  assert.ok(msg.startsWith('Merhaba Ayşe,'));
+  assert.ok(msg.includes('saat 12:00'));
+  assert.ok(msg.includes('Güzellik Salonu'));
+  assert.ok(!msg.includes('\n'));
+});
+
+test('reminderMessage yalnız konum linki eklenir', () => {
+  const msg = reminderMessage('Ayşe', null, '2099-01-15T12:00:00', null, {
+    locationUrl: 'https://maps.google.com/x',
+  });
+  assert.ok(msg.includes('\nKonum: https://maps.google.com/x'));
+});
+
+test('reminderMessage not + konum + manageUrl sırayla gelir', () => {
+  const msg = reminderMessage('Ayşe', null, '2099-01-15T12:00:00', 'https://example.com/r/1', {
+    locationUrl: 'https://maps.google.com/x',
+    reminderNote: 'Gelmeden 5 dk önce arayın.',
+  });
+  const lines = msg.split('\n');
+  assert.equal(lines[1], 'Not: Gelmeden 5 dk önce arayın.');
+  assert.equal(lines[2], 'Konum: https://maps.google.com/x');
+  assert.equal(lines[3], 'Randevun: https://example.com/r/1');
+});
+
+test('reminderMessage boş/boşluk extras satır eklemez', () => {
+  const msg = reminderMessage('Ayşe', null, '2099-01-15T12:00:00', null, {
+    locationUrl: '   ',
+    reminderNote: '',
+  });
+  assert.ok(!msg.includes('\n'));
 });

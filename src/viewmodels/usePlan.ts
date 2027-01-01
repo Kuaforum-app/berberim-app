@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 
 import { planOf, type PlanLimits } from '../core/plan';
+import type { StaffProfile } from '../models/types';
 import { getMyProfile } from '../services/panelService';
 
-// Paket uygulama açıkken nadiren değişir: tek istek, bütün ekranlar paylaşır.
-let cached: Promise<PlanLimits> | null = null;
+// Paket ve işletme özeti uygulama açıkken nadiren değişir: tek istek, bütün ekranlar paylaşır.
+let cached: Promise<StaffProfile['business']> | null = null;
 
-function load(): Promise<PlanLimits> {
+/** İşletme özetini (paket + konum + hatırlatma notu) önbelleğe alarak döndürür. */
+export function loadBusinessSummary(): Promise<StaffProfile['business']> {
   if (!cached) {
     cached = getMyProfile()
-      .then((p) => planOf(p.business))
+      .then((p) => p.business)
       .catch((e) => {
         cached = null;
         throw e;
@@ -18,7 +20,7 @@ function load(): Promise<PlanLimits> {
   return cached;
 }
 
-/** Hesap değişince ya da paket yükseltilince yeniden okunsun. */
+/** Hesap değişince, profil kaydedilince ya da paket yükseltilince yeniden okunsun. */
 export function resetPlanCache() {
   cached = null;
 }
@@ -28,7 +30,7 @@ export function usePlan(): PlanLimits & { ready: boolean } {
   const [limits, setLimits] = useState<PlanLimits | null>(null);
   useEffect(() => {
     let alive = true;
-    load().then((l) => alive && setLimits(l), () => undefined);
+    loadBusinessSummary().then((b) => alive && setLimits(planOf(b)), () => undefined);
     return () => {
       alive = false;
     };

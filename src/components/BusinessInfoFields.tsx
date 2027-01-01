@@ -47,6 +47,17 @@ export function BusinessInfoFields({ vm, skipKnown = false }: { vm: ReturnType<t
       <LocationBox vm={vm} />
       <Field label="Hakkında" value={f.bio} onChangeText={(v) => vm.set('bio', v)} multiline hint="Müşteriler seni tanısın: tecrüben, tarzın, özel hizmetlerin." />
       <Field label="Instagram" value={f.instagramUrl} onChangeText={(v) => vm.set('instagramUrl', v)} placeholder="https://instagram.com/…" autoCapitalize="none" keyboardType="url" />
+      {skipKnown ? null : (
+        <Field
+          label="Hatırlatma mesajı notu"
+          value={f.reminderNote}
+          onChangeText={(v) => vm.set('reminderNote', v)}
+          multiline
+          maxLength={300}
+          placeholder="Örn. Gelmeden 5 dk önce aramanız yeterli."
+          hint="WhatsApp hatırlatmasının sonuna eklenir (konum işaretliyse harita linki de kendiliğinden gider). Kampanya veya reklam yazma."
+        />
+      )}
 
       <SectionTitle title="Çalışma saatleri" />
       <BusinessHoursFields vm={vm} />

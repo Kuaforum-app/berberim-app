@@ -1,4 +1,5 @@
 import type { Appointment, PanelNotification } from '../models/types';
+import { hm, relativeDay } from './format.ts';
 
 export const hatirlatmaAnahtari = (a: { id: number; startTime: string }) => `${a.id}@${a.startTime}`;
 
@@ -29,4 +30,32 @@ export function hatirlatilacaklar(p: {
       return true;
     })
     .sort((a, b) => a.startTime.localeCompare(b.startTime));
+}
+
+export interface ReminderExtras {
+  locationUrl?: string | null;
+  reminderNote?: string | null;
+}
+
+export function reminderMessage(
+  customerName: string,
+  businessName: string | null | undefined,
+  startTime: string,
+  manageUrl?: string | null,
+  extras?: ReminderExtras,
+): string {
+  const ad = customerName.trim().split(/\s+/)[0] || '';
+  const yer = businessName?.trim() ? ' ' + businessName.trim() : '';
+  const gun = relativeDay(startTime.slice(0, 10));
+  const ne = gun === 'Bugün' ? 'bugün' : gun === 'Yarın' ? 'yarın' : gun;
+  const base =
+    'Merhaba ' + ad + ', ' + ne + ' saat ' + hm(startTime) + yer + ' randevunu hatırlatırız. Gelemeyeceksen lütfen haber ver.';
+  const lines: string[] = [base];
+  const not = extras?.reminderNote?.trim();
+  if (not) lines.push('Not: ' + not);
+  const konum = extras?.locationUrl?.trim();
+  if (konum) lines.push('Konum: ' + konum);
+  const link = manageUrl?.trim();
+  if (link) lines.push('Randevun: ' + link);
+  return lines.join('\n');
 }

@@ -13,6 +13,7 @@ import { pickMedia } from '../services/mediaPicker';
 import * as owner from '../services/ownerService';
 import * as panel from '../services/panelService';
 import { useAction } from './useAction';
+import { resetPlanCache } from './usePlan';
 import { useResource } from './useResource';
 import { useDirty } from './useUnsavedGuard';
 
@@ -29,6 +30,7 @@ interface Form {
   longitude: number | null;
   category: BusinessCategory | null;
   audience: BusinessAudience | null;
+  reminderNote: string;
 }
 
 const toForm = (b: Business): Form => ({
@@ -44,6 +46,7 @@ const toForm = (b: Business): Form => ({
   longitude: b.longitude,
   category: b.category ?? null,
   audience: b.audience ?? null,
+  reminderNote: b.reminderNote ?? '',
 });
 
 /** İşletme profili: bilgiler, çalışma saatleri, logo/kapak ve galeri/video yönetimi. */
@@ -109,11 +112,13 @@ export function useBusinessEditor() {
           ...(form.latitude != null && form.longitude != null ? { latitude: form.latitude, longitude: form.longitude } : {}),
           ...(form.category ? { category: form.category } : {}),
           ...(form.audience ? { audience: form.audience } : {}),
+          reminderNote: form.reminderNote.trim(),
         }),
       'Kaydedilemedi',
     );
     if (b) {
       res.setData(b);
+      resetPlanCache();
       markClean();
       patchSession({ businessName: b.name, businessSlug: b.slug });
       bump();
