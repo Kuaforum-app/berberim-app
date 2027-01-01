@@ -277,6 +277,42 @@ export interface CustomerSummary {
   lastVisit: string;
 }
 
+export type CustomerFilter = 'ALL' | 'UPCOMING' | 'DUE' | 'NO_SHOW';
+
+export interface CustomerDirectoryItem {
+  phone: string;
+  name: string;
+  note: string | null;
+  completedCount: number;
+  noShowCount: number;
+  canceledCount: number;
+  totalAppointments: number;
+  totalSpent: number;
+  firstVisitAt: string | null;
+  lastVisitAt: string | null;
+  avgIntervalDays: number | null;
+  expectedNextVisitDate: string | null;
+  overdueDays: number | null;
+  score: number | null;
+  segment: 'GUCLU' | 'DUZENLI' | 'GECIKMIS' | 'RISKLI' | 'YENI' | string;
+  nextAppointmentId: number | null;
+  nextAppointmentStart: string | null;
+  nextAppointmentRemindedAt: string | null;
+  nextAppointmentManageUrl: string | null;
+}
+
+export interface CustomerDetail {
+  summary: CustomerDirectoryItem;
+  favoriteServices: string[];
+  appointments: Appointment[];
+}
+
+export interface UpsertCustomerPayload {
+  fullName: string;
+  phone: string;
+  note?: string | null;
+}
+
 /* ---------- İstek gövdeleri ---------- */
 
 export type SocialProvider = 'GOOGLE' | 'APPLE';

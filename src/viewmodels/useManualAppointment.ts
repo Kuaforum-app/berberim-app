@@ -18,7 +18,13 @@ import { useResource } from './useResource';
  * Personelin kendi müşterisini elle randevuya yazması. Hızlı olsun diye yalnız hizmet ve saat gerekir:
  * ilk boş saat kendiliğinden seçili gelir, müşteri adı/telefonu/not isteğe bağlı (ad boşsa sunucu "Müşteri" yazar).
  */
-export function useManualAppointment(initialDate?: string, onDone?: () => void, initialTime?: string, initialStaffId?: number | null) {
+export function useManualAppointment(
+  initialDate?: string,
+  onDone?: () => void,
+  initialTime?: string,
+  initialStaffId?: number | null,
+  initialCustomer?: { name?: string; phone?: string },
+) {
   const { isOwner, session } = useSession();
   const { bump } = useBadge();
   const { busy, run } = useAction();
@@ -41,15 +47,15 @@ export function useManualAppointment(initialDate?: string, onDone?: () => void, 
   const [durationTouched, setDurationTouched] = useState(false);
   const [slot, setSlot] = useState<string | null>(null);
   const [slots, setSlots] = useState<string[] | null>(null);
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [name, setName] = useState(initialCustomer?.name ?? '');
+  const [phone, setPhone] = useState(initialCustomer?.phone ?? '');
   const [note, setNote] = useState('');
   // Kaydedilmemiş giriş var mı (geri tuşu sorsun diye). Kaydedince temiz sayılır.
   const savedRef = useRef(false);
   const touchedRef = useRef(false);
   touchedRef.current = serviceIds.length > 0 || !!name.trim() || !!phone.trim() || !!note.trim();
   const isDirty = useCallback(() => !savedRef.current && touchedRef.current, []);
-  const [customerOpen, setCustomerOpen] = useState(false);
+  const [customerOpen, setCustomerOpen] = useState(!!(initialCustomer?.name || initialCustomer?.phone));
   const [suggestions, setSuggestions] = useState<CustomerSummary[]>([]);
 
   // Owner için çalışan seçilmeden boş saat sorulamaz (hangi takvim?). Tek çalışan varsa otomatik seç.

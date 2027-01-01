@@ -17,7 +17,15 @@ export function ManualAppointmentScreen() {
   const s = useStyles();
   const nav = useNavigation<any>();
   const route = useRoute<any>();
-  const vm = useManualAppointment(route.params?.date, () => nav.goBack(), route.params?.time, route.params?.staffId);
+  const vm = useManualAppointment(
+    route.params?.date,
+    () => nav.goBack(),
+    route.params?.time,
+    route.params?.staffId,
+    route.params?.customerName || route.params?.customerPhone
+      ? { name: route.params?.customerName, phone: route.params?.customerPhone }
+      : undefined,
+  );
   useUnsavedGuard(vm.isDirty);
 
   // Bugün ekranından duyulan cümle geldiyse form onunla DOLU açılır: hizmet/personel listesi

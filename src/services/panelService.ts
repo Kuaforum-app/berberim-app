@@ -5,6 +5,9 @@ import type {
   Appointment,
   AppointmentStatus,
   ApprovePayload,
+  CustomerDetail,
+  CustomerDirectoryItem,
+  CustomerFilter,
   CustomerSummary,
   Dashboard,
   DayAvailability,
@@ -16,6 +19,7 @@ import type {
   Stats,
   TimeBlock,
   UpdateMyProfilePayload,
+  UpsertCustomerPayload,
 } from '../models/types';
 import { buildForm } from './upload';
 
@@ -66,6 +70,24 @@ export function getFreeDays(durationMinutes: number, staffId?: number | null, da
 }
 
 export const searchCustomers = (q: string): Promise<CustomerSummary[]> => request('GET', `/api/panel/customers?q=${encodeURIComponent(q)}`);
+
+export function getCustomerDirectory(params?: { q?: string; filter?: CustomerFilter; staffId?: number | null }): Promise<CustomerDirectoryItem[]> {
+  const sp = new URLSearchParams();
+  if (params?.q?.trim()) sp.set('q', params.q.trim());
+  if (params?.filter && params.filter !== 'ALL') sp.set('filter', params.filter);
+  if (params?.staffId != null) sp.set('staffId', String(params.staffId));
+  const qs = sp.toString();
+  return request('GET', `/api/panel/customers/directory${qs ? `?${qs}` : ''}`);
+}
+
+export const getCustomerDetail = (phone: string): Promise<CustomerDetail> =>
+  request('GET', `/api/panel/customers/detail?phone=${encodeURIComponent(phone)}`);
+
+export const upsertCustomer = (p: UpsertCustomerPayload): Promise<CustomerDirectoryItem> =>
+  request('PUT', '/api/panel/customers', { body: p });
+
+export const deleteCustomer = (phone: string): Promise<void> =>
+  request('DELETE', `/api/panel/customers?phone=${encodeURIComponent(phone)}`);
 
 export function getBlocks(from: string, to: string, staffId?: number | null): Promise<TimeBlock[]> {
   const q = new URLSearchParams({ from, to });
