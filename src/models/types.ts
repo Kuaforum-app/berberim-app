@@ -669,3 +669,64 @@ export interface BusinessReviews {
   distribution: number[];
   reviews: ReviewItem[];
 }
+
+export type AnnouncementKind = 'HOLIDAY' | 'HOURS' | 'CAMPAIGN' | 'GENERAL';
+export type AnnouncementAudience = 'ALL' | 'UPCOMING' | 'OVERDUE' | 'REGULAR' | 'SHOWCASE_ONLY';
+export type AnnouncementRecipientStatus = 'PENDING' | 'SENT' | 'SKIPPED';
+
+export interface Announcement {
+  id: number;
+  title: string;
+  message: string;
+  kind: AnnouncementKind;
+  audience: AnnouncementAudience;
+  showOnShowcase: boolean;
+  active: boolean;
+  expiresAt: string | null;
+  createdByName: string | null;
+  createdAt: string;
+  totalRecipients: number;
+  sentCount: number;
+  skippedCount: number;
+  pendingCount: number;
+}
+
+export interface AnnouncementRecipient {
+  id: number;
+  customerName: string;
+  customerPhone: string;
+  status: AnnouncementRecipientStatus;
+  sentAt: string | null;
+}
+
+export interface AnnouncementDetail {
+  summary: Announcement;
+  bookingUrl: string;
+  recipients: AnnouncementRecipient[];
+}
+
+export interface AudiencePreview {
+  all: number;
+  upcoming: number;
+  overdue: number;
+  regular: number;
+}
+
+export interface CreateAnnouncementPayload {
+  title: string;
+  message: string;
+  kind?: AnnouncementKind;
+  audience?: AnnouncementAudience;
+  showOnShowcase?: boolean;
+  expiresInDays?: number | null;
+}
+
+export interface UpdateAnnouncementPayload {
+  title?: string;
+  message?: string;
+  kind?: AnnouncementKind;
+  showOnShowcase?: boolean;
+  active?: boolean;
+  expiresInDays?: number | null;
+  clearExpiresAt?: boolean;
+}

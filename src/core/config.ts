@@ -63,3 +63,6 @@ export function openableWebUrl(url: string): string {
 
 /** iPhone'da paket, deneme ve Pro yazıları gösterilmez (App Store 3.1.1). Android'de değişiklik yok. */
 export const SHOW_PLANS = Platform.OS !== 'ios';
+
+/** Değerlendirmeler özelliği şimdilik rafa kaldırıldı; açmak için true yapın. */
+export const SHOW_REVIEWS = false;

@@ -6,7 +6,7 @@ import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { AccountSheet } from '../../components/AccountList';
 import { Avatar } from '../../components/ui';
 import { useSession } from '../../context/SessionContext';
-import { PRIVACY_URL, SHOW_PLANS, TERMS_URL } from '../../core/config';
+import { PRIVACY_URL, SHOW_PLANS, SHOW_REVIEWS, TERMS_URL } from '../../core/config';
 import { confirm } from '../../core/dialog';
 import { radius, spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
@@ -89,7 +89,8 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
         { icon: 'people-circle-outline', title: 'Müşteriler', sub: 'Kayıtlar, ziyaret analizi, hatırlatma', to: 'Customers' },
         { icon: 'layers-outline', title: 'Seans paketleri', sub: 'Çoklu seans ve paket takibi', to: 'SessionPackages' },
         { icon: 'wallet-outline', title: 'Kasa', sub: 'Gelir, gider, net kasa ve alacak', to: 'Cash', owner: true },
-        { icon: 'star-outline', title: 'Değerlendirmeler', sub: 'Müşteri puanları ve yorum yanıtları', to: 'Reviews' },
+        { icon: 'megaphone-outline', title: 'Toplu duyuru', sub: 'Vitrin duyurusu ve müşteri bildirimi', to: 'Announcements', owner: true },
+        ...(SHOW_REVIEWS ? [{ icon: 'star-outline' as const, title: 'Değerlendirmeler', sub: 'Müşteri puanları ve yorum yanıtları', to: 'Reviews' }] : []),
         { icon: 'cut-outline', title: 'Hizmetler ve fiyatlar', sub: 'Müşterilerin seçtiği liste', to: 'Services', owner: true },
         { icon: 'people-outline', title: 'Personel', sub: 'Ekle, pasife al, şifre sıfırla', to: 'Staff', owner: true },
         ...(SHOW_PLANS ? [{ icon: 'ribbon-outline' as const, title: 'Paketim', sub: 'Paketin ve sınırların', to: 'Plan', owner: true }] : []),

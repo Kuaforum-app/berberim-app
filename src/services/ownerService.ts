@@ -1,8 +1,14 @@
 import { request } from '../core/api/client';
 import type {
+  Announcement,
+  AnnouncementDetail,
+  AnnouncementRecipient,
+  AnnouncementRecipientStatus,
+  AudiencePreview,
   Business,
   CashEntry,
   CashSummary,
+  CreateAnnouncementPayload,
   CreateCashEntryPayload,
   CreateStaffPayload,
   Dashboard,
@@ -12,6 +18,7 @@ import type {
   Service,
   ServicePayload,
   StaffProfile,
+  UpdateAnnouncementPayload,
   UpdateBusinessPayload,
   UpdateCashEntryPayload,
   UpdateStaffPayload,
@@ -68,3 +75,29 @@ export const deleteCashEntry = (id: number): Promise<void> => request('DELETE', 
 /** Değerlendirmeye işletme sahibi yanıtı yazar veya temizler (reply=null). */
 export const replyReview = (id: number, reply: string | null): Promise<ReviewItem> =>
   request('PUT', `/api/owner/reviews/${id}/reply`, { body: { reply } });
+
+/** Toplu duyuru ve müşteri bildirimleri (V34, yalnız sahip). */
+export const getAnnouncementAudiencePreview = (): Promise<AudiencePreview> =>
+  request('GET', '/api/owner/announcements/audience-preview');
+
+export const getAnnouncements = (): Promise<Announcement[]> =>
+  request('GET', '/api/owner/announcements');
+
+export const getAnnouncementDetail = (id: number): Promise<AnnouncementDetail> =>
+  request('GET', `/api/owner/announcements/${id}`);
+
+export const createAnnouncement = (p: CreateAnnouncementPayload): Promise<AnnouncementDetail> =>
+  request('POST', '/api/owner/announcements', { body: p });
+
+export const updateAnnouncement = (id: number, p: UpdateAnnouncementPayload): Promise<Announcement> =>
+  request('PATCH', `/api/owner/announcements/${id}`, { body: p });
+
+export const updateAnnouncementRecipient = (
+  announcementId: number,
+  recipientId: number,
+  status: AnnouncementRecipientStatus,
+): Promise<AnnouncementRecipient> =>
+  request('PATCH', `/api/owner/announcements/${announcementId}/recipients/${recipientId}`, { body: { status } });
+
+export const deleteAnnouncement = (id: number): Promise<void> =>
+  request('DELETE', `/api/owner/announcements/${id}`);
