@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -6,6 +5,8 @@ import * as Linking from 'expo-linking';
 import * as SplashScreen from 'expo-splash-screen';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
+
+import { FloatingTabBar } from './FloatingTabBar';
 
 import { MenuButton, MenuDrawerProvider } from '../components/MenuDrawer';
 import { Loading } from '../components/ui';
@@ -56,15 +57,6 @@ const navTheme = (colors: Palette, dark: boolean) => {
 };
 const makeHeader = (colors: Palette) => ({ headerStyle: { backgroundColor: colors.cream }, headerShadowVisible: false, headerTitleStyle: { fontFamily: fonts.display, fontSize: 18, color: colors.ink }, headerTintColor: colors.green, headerBackTitle: 'Geri' });
 
-type IconName = React.ComponentProps<typeof Ionicons>['name'];
-const ICONS: Record<string, [IconName, IconName]> = {
-  Today: ['today', 'today-outline'],
-  Requests: ['mail', 'mail-outline'],
-  QuickQr: ['qr-code-outline', 'qr-code'],
-  Calendar: ['calendar', 'calendar-outline'],
-  Profile: ['person-circle', 'person-circle-outline'],
-};
-
 /** Profil sekmesi: sahip için işletme profili (görüntüle + düzenle), çalışan için kendi profili. */
 function ProfileTab() {
   const { isOwner } = useSession();
@@ -78,7 +70,8 @@ function Tabs() {
   return (
     <MenuDrawerProvider>
     <Tab.Navigator
-      screenOptions={({ route }) => ({
+      tabBar={(props) => <FloatingTabBar {...props} />}
+      screenOptions={{
         ...header,
         // Menü sağ üstte: ☰ ile sağdan açılan çekmece
         headerRight: () => (
@@ -86,14 +79,10 @@ function Tabs() {
             <MenuButton />
           </View>
         ),
-        tabBarActiveTintColor: colors.green,
-        tabBarInactiveTintColor: colors.muted,
-        tabBarLabelStyle: { fontWeight: '600', fontSize: 12 },
-        tabBarIcon: ({ focused, color, size }) => <Ionicons name={ICONS[route.name][focused ? 0 : 1]} size={size} color={color} />,
-      })}
+      }}
     >
       <Tab.Screen name="Today" component={TodayScreen} options={{ title: 'Bugün', headerShown: false }} />
-      <Tab.Screen name="Requests" component={RequestsScreen} options={{ title: 'İstekler', tabBarBadge: pending > 0 ? pending : undefined, tabBarBadgeStyle: { backgroundColor: colors.pending, color: colors.onBrand } }} />
+      <Tab.Screen name="Requests" component={RequestsScreen} options={{ title: 'İstekler', tabBarBadge: pending > 0 ? pending : undefined }} />
       <Tab.Screen name="QuickQr" component={QrScreen} options={{ title: 'QR' }} />
       <Tab.Screen name="Calendar" component={CalendarScreen} options={{ title: 'Takvim' }} />
       <Tab.Screen name="Profile" component={ProfileTab} options={{ title: 'Profil' }} />

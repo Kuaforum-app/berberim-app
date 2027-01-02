@@ -33,7 +33,7 @@ import { useProfileHint } from '../../viewmodels/useProfileHint';
 import { useToday } from '../../viewmodels/useToday';
 import { usePlan } from '../../viewmodels/usePlan';
 import { isVoiceAvailable } from '../../viewmodels/useVoiceInput';
-import { NextStrip } from './NextStrip';
+import { TodayHeroCard } from './TodayHeroCard';
 
 /** Dakikada bir yenilenen "şu an" (akıştaki saat çizgisi ve "x dk sonra" için). */
 function useNow(): number {
@@ -260,10 +260,6 @@ export function TodayScreen() {
   // Satırlarda personel adı gösterimi: sadece sahip, çoklu personel ve filtre yoksa
   const showStaffInRows = isOwner && multiStaff && staffFilter == null;
 
-  // Progress hesaplamaları
-  const bugunPct = totals.count > 0 ? Math.round((totals.completedCount / totals.count) * 100) : 0;
-  const kazancPct = totals.total > 0 ? Math.round((totals.completed / totals.total) * 100) : 0;
-
   const notice =
           session && !session.subscriptionActive ? (
             <Note
@@ -317,47 +313,15 @@ export function TodayScreen() {
           </View>
         )}
 
-        {/* 2) İki büyük kart: bugünün randevusu · kazanç */}
+        {/* 2) Koyu espresso özet + canlı randevu kahraman kartı (Öneri 1) */}
         <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.sm }}>
-          <View style={s.statsRow}>
-            <View
-              style={s.statCard}
-              accessible
-              accessibilityLabel={`Bugün ${totals.count} randevu, ${totals.completedCount} bitti, ${totals.remaining} kaldı${totals.noShowCount > 0 ? `, ${totals.noShowCount} gelmedi` : ''}`}
-            >
-              <Text style={s.cardLabel}>BUGÜN</Text>
-              <Text style={s.cardValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
-                {totals.count}
-              </Text>
-              <Text style={s.cardFoot} numberOfLines={2}>
-                {totals.completedCount} bitti · {totals.remaining} kaldı
-              </Text>
-              <View style={s.progressTrack}>
-                <View style={[s.progressFill, { width: `${bugunPct}%`, backgroundColor: colors.brand2 }]} />
-              </View>
-            </View>
-            <View
-              style={s.statCard}
-              accessible
-              accessibilityLabel={`Kazanç ${paraMetni(totals.completed)} lira${totals.total > 0 ? `, ${paraMetni(totals.total)} lira bekleniyor` : ', henüz fiyatlı randevu yok'}`}
-            >
-              <Text style={s.cardLabel}>KAZANÇ</Text>
-              <Text
-                style={[s.cardValue, { color: colors.done }]}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.5}
-              >
-                {money(totals.completed)}
-              </Text>
-              <Text style={s.cardFoot} numberOfLines={2}>
-                {totals.total > 0 ? `${money(totals.total)} bekleniyor` : 'Henüz fiyatlı randevu yok'}
-              </Text>
-              <View style={s.progressTrack}>
-                <View style={[s.progressFill, { width: `${kazancPct}%`, backgroundColor: colors.done }]} />
-              </View>
-            </View>
-          </View>
+          <TodayHeroCard
+            totals={totals}
+            next={next}
+            closedToday={closedToday}
+            onOpen={act.select}
+            onComplete={(a) => act.setStatus(a, 'COMPLETED')}
+          />
           {data.pendingCount > 0 ? (
             <Pressable
               accessibilityRole="link"
@@ -365,7 +329,7 @@ export function TodayScreen() {
               onPress={() => nav.navigate('Requests')}
               style={s.pendingLink}
             >
-              <Text style={[typography.body, { color: colors.pending }]} numberOfLines={1}>
+              <Text style={[typography.body, { color: colors.pending, fontWeight: '600' }]} numberOfLines={1}>
                 {data.pendingCount} istek onay bekliyor →
               </Text>
             </Pressable>
@@ -374,10 +338,6 @@ export function TodayScreen() {
 
         {/* 3) Tek duyuru (yoksa boş blok da yok) */}
         {notice ? <View style={{ paddingHorizontal: spacing.lg, marginTop: spacing.md }}>{notice}</View> : null}
-
-        {/* 4) Sıradaki kart */}
-        {/* Yalnız süren randevu varken (ara + tamamla); sıradakiler zaten akışta */}
-        {!closedToday && next?.inProgress ? <NextStrip info={next} onOpen={act.select} onComplete={(a) => act.setStatus(a, 'COMPLETED')} /> : null}
 
         {/* 6) Günün akışı */}
         <View style={[s.sectionRow, { paddingHorizontal: spacing.lg }]}>
@@ -481,7 +441,7 @@ export function TodayScreen() {
           accessibilityRole="button"
           accessibilityLabel="Ekle: randevu, mola, mesaiyi bitir"
           onPress={() => setAddOpen(true)}
-          style={({ pressed }) => [s.barBtn, { backgroundColor: colors.brand2 }, pressed && { opacity: 0.85 }]}
+          style={({ pressed }) => [s.barBtn, { backgroundColor: colors.green }, pressed && { opacity: 0.85 }]}
         >
           <Ionicons name="add" size={18} color={colors.onBrand} />
           <Text style={[s.barBtnText, { color: colors.onBrand }]}>Ekle</Text>
@@ -556,26 +516,9 @@ export function TodayScreen() {
   );
 }
 
-const useStyles = makeStyles((colors, { typography }) => ({
+const useStyles = makeStyles((colors, { typography, shadow }) => ({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, paddingBottom: spacing.md },
-  statsRow: { flexDirection: 'row', gap: spacing.sm },
-  statCard: {
-    flex: 1,
-    minHeight: 104,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.xl,
-    padding: spacing.md,
-    gap: spacing.xs,
-    justifyContent: 'space-between',
-  },
-  cardLabel: { ...typography.eyebrow },
-  cardValue: { ...typography.valueLg },
-  cardFoot: { ...typography.caption },
-  progressTrack: { height: 4, borderRadius: 999, backgroundColor: colors.soft, marginTop: spacing.xs, overflow: 'hidden' },
-  progressFill: { height: '100%', borderRadius: 999 },
-  pendingLink: { minHeight: 44, justifyContent: 'center' },
+  pendingLink: { minHeight: 40, justifyContent: 'center', marginTop: spacing.xs },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.lg, minHeight: 28, gap: spacing.sm },
   sectionLabel: { ...typography.eyebrow },
   sectionMeta: { ...typography.caption, flexShrink: 1, textAlign: 'right' },
@@ -617,5 +560,5 @@ const useStyles = makeStyles((colors, { typography }) => ({
   },
   barBtnVoice: { backgroundColor: colors.soft },
   barBtnText: { fontSize: 15, fontWeight: '700' },
-  flowCard: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, overflow: 'hidden' },
+  flowCard: { backgroundColor: colors.surface, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, paddingHorizontal: spacing.md, overflow: 'hidden', ...shadow },
 }));

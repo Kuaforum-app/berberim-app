@@ -300,7 +300,7 @@ export function CalendarScreen() {
             accessibilityRole="button"
             accessibilityLabel="Ekle: randevu ya da mola"
             onPress={() => setAddOpen(true)}
-            style={({ pressed }) => [s.barBtn, { backgroundColor: colors.brand2 }, pressed && { opacity: 0.85 }]}
+            style={({ pressed }) => [s.barBtn, { backgroundColor: colors.green }, pressed && { opacity: 0.85 }]}
           >
             <Ionicons name="add" size={18} color={colors.onBrand} />
             <Text style={[s.barBtnText, { color: colors.onBrand }]}>Ekle</Text>
@@ -349,7 +349,7 @@ const useStyles = makeStyles((colors, { typography }) => ({
   todayBtnText: { ...typography.link, color: colors.brand2 },
   strip: { paddingHorizontal: spacing.md, paddingVertical: spacing.md, gap: spacing.xs },
   day: { width: 48, paddingVertical: spacing.md, borderRadius: radius.xl, gap: 2, minHeight: 56, alignItems: 'center', justifyContent: 'center' },
-  dayOn: { backgroundColor: colors.brand2, shadowColor: colors.brand2, shadowOpacity: 0.2, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  dayOn: { backgroundColor: colors.green, shadowColor: '#180E0B', shadowOpacity: 0.28, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
   dayClosed: { backgroundColor: colors.dangerSoft },
   dayName: { ...typography.eyebrow, color: colors.muted },
   dayNum: { ...typography.subtitle, color: colors.ink },
@@ -361,12 +361,15 @@ const useStyles = makeStyles((colors, { typography }) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.sm,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     minHeight: 44,
     backgroundColor: colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   staffSelectorAvatar: {
     width: 26,

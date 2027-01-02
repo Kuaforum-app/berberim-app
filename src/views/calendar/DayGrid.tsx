@@ -37,7 +37,7 @@ const STATUS_TR: Partial<Record<AppointmentStatus, string>> = {
 };
 
 export function DayGrid({ layout, nowMinutes, dateKey, onPressAppointment, onPressBlock, onPressGap, refreshing, onRefresh, header, footer }: DayGridProps) {
-  const { colors, typography } = useTheme();
+  const { colors, typography, scheme } = useTheme();
   const s = useStyles();
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [colW, setColW] = useState(0);
@@ -62,15 +62,18 @@ export function DayGrid({ layout, nowMinutes, dateKey, onPressAppointment, onPre
   const look = (ev: GridEvent): { box: ViewStyle; text: string; prefix: string } => {
     const st = ev.appointment?.status;
     if (ev.endMin <= nowMinutes || st === 'COMPLETED' || st === 'NO_SHOW') {
-      return { box: { backgroundColor: colors.neutralSoft, opacity: 0.55 }, text: colors.muted, prefix: st ? statusPrefix(st) : '' };
+      return { box: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, opacity: 0.62 }, text: colors.muted, prefix: st ? statusPrefix(st) : '' };
     }
     if (st === 'PENDING' && ev.appointment?.proposedStartTime) {
       return { box: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.border, borderStyle: 'dashed' }, text: colors.muted, prefix: 'Müşteri yanıtı bekleniyor · ' };
     }
     if (st === 'PENDING') {
-      return { box: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.brand2, borderStyle: 'dashed' }, text: colors.brand2, prefix: 'Onay bekliyor · ' };
+      return { box: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.pending, borderStyle: 'dashed' }, text: colors.pending, prefix: 'Onay bekliyor · ' };
     }
-    return { box: { backgroundColor: ev.key === nextKey ? colors.brand2 : colors.green }, text: colors.onBrand, prefix: '' };
+    if (ev.key === nextKey) {
+      return { box: { backgroundColor: scheme === 'dark' ? '#2C201B' : '#231814', borderWidth: 1, borderColor: 'rgba(236, 188, 159, 0.42)' }, text: '#FFFBF8', prefix: '' };
+    }
+    return { box: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, text: colors.ink, prefix: '' };
   };
 
   const showNow = nowMinutes >= layout.startMin && nowMinutes <= layout.endMin;
@@ -141,10 +144,11 @@ export function DayGrid({ layout, nowMinutes, dateKey, onPressAppointment, onPre
             const isPending = a.status === 'PENDING' && !a.proposedStartTime;
             const isNext = ev.key === nextKey;
 
-            let stripeColor = colors.border;
-            if (isPending) stripeColor = colors.pending;
-            else if (isNext) stripeColor = colors.brand2;
-            else if (isPast) stripeColor = colors.done;
+            let stripeColor = colors.brand2;
+            if (isPast) stripeColor = colors.done;
+            else if (a.status === 'PENDING' && a.proposedStartTime) stripeColor = colors.border;
+            else if (isPending) stripeColor = colors.pending;
+            else if (isNext) stripeColor = '#ECBC9F';
 
             return (
               <Pressable
@@ -152,11 +156,11 @@ export function DayGrid({ layout, nowMinutes, dateKey, onPressAppointment, onPre
                 accessibilityRole="button"
                 accessibilityLabel={`${range}, ${a.customerName}, ${services}, ${STATUS_TR[a.status] ?? ''}`}
                 onPress={() => onPressAppointment(a)}
-                style={({ pressed }) => [s.event, box, pos, { borderLeftWidth: 3, borderLeftColor: stripeColor }, pressed && { opacity: 0.85 }]}
+                style={({ pressed }) => [s.event, box, pos, { borderLeftWidth: 3.5, borderLeftColor: stripeColor }, pressed && { opacity: 0.85 }]}
               >
                 {height >= 56 ? (
                   <>
-                    <Text numberOfLines={1} style={[typography.valueSm, { color: text }]}>{first}</Text>
+                    <Text numberOfLines={1} style={[typography.valueSm, { color: ev.key === nextKey ? '#F2C8AC' : text }]}>{first}</Text>
                     <Text numberOfLines={1} style={[typography.subtitle, { color: text }]}>{services}</Text>
                     <Text numberOfLines={1} style={[typography.caption, { color: text }]}>{`${prefix}${a.customerName}`}</Text>
                   </>
@@ -191,18 +195,29 @@ const useStyles = makeStyles((colors, { typography }) => ({
     position: 'absolute',
     left: COL_LEFT,
     right: COL_RIGHT,
-    borderRadius: radius.sm,
+    borderRadius: radius.md,
     borderWidth: 1.5,
     borderColor: colors.border,
     borderStyle: 'dashed',
-    backgroundColor: colors.cream,
+    backgroundColor: colors.soft,
     alignItems: 'center',
     justifyContent: 'flex-start',
     paddingTop: 10,
   },
   gapText: { ...typography.caption, color: colors.muted },
-  event: { position: 'absolute', borderRadius: radius.sm, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm, overflow: 'hidden', justifyContent: 'center' },
-  blockEvent: { backgroundColor: colors.neutralSoft, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  event: { position: 'absolute', borderRadius: radius.lg, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm, overflow: 'hidden', justifyContent: 'center' },
+  blockEvent: {
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.border,
+    borderLeftWidth: 3.5,
+    borderLeftColor: colors.muted,
+    backgroundColor: colors.soft,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
   blockText: { ...typography.caption },
   now: { position: 'absolute', left: 8, right: COL_RIGHT, height: 14, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   nowText: { ...typography.eyebrow, color: colors.brand2, backgroundColor: colors.cream, paddingHorizontal: 2 },

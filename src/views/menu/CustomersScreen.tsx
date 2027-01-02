@@ -180,7 +180,7 @@ export function CustomersScreen() {
               {item.note ? (
                 <View style={s.noteRow}>
                   <Ionicons name="document-text-outline" size={13} color={colors.muted} />
-                  <Text style={typography.caption} numberOfLines={1}>{item.note}</Text>
+                  <Text style={[typography.caption, { flex: 1 }]} numberOfLines={1}>{item.note}</Text>
                 </View>
               ) : null}
               {item.nextAppointmentId != null && item.nextAppointmentStart != null ? (
@@ -195,11 +195,21 @@ export function CustomersScreen() {
                       handleReminder(item);
                     }}
                     disabled={remindingId === item.nextAppointmentId}
-                    style={({ pressed }) => [s.reminderBtn, pressed && { opacity: 0.7 }, remindingId === item.nextAppointmentId && { opacity: 0.5 }]}
+                    style={({ pressed }) => [
+                      s.reminderBtn,
+                      item.nextAppointmentRemindedAt ? s.reminderBtnDone : s.reminderBtnPending,
+                      pressed && { opacity: 0.7 },
+                      remindingId === item.nextAppointmentId && { opacity: 0.5 },
+                    ]}
                   >
-                    <Text style={[s.reminderBtnText, item.nextAppointmentRemindedAt ? { color: colors.done } : { color: colors.brand2 }]}>
-                      {item.nextAppointmentRemindedAt ? 'Hatırlatıldı ✓' : 'Hatırlat'}
-                    </Text>
+                    {item.nextAppointmentRemindedAt ? (
+                      <Text style={[s.reminderBtnText, { color: colors.done }]}>Hatırlatıldı ✓</Text>
+                    ) : (
+                      <>
+                        <Ionicons name="chatbubble-ellipses-outline" size={13} color={colors.brand2} />
+                        <Text style={[s.reminderBtnText, { color: colors.brand2 }]}>Hatırlat</Text>
+                      </>
+                    )}
                   </Pressable>
                 </View>
               ) : null}
@@ -272,22 +282,31 @@ export function CustomersScreen() {
   );
 }
 
-const useStyles = makeStyles((colors) => ({
+const useStyles = makeStyles((colors, { shadow }) => ({
   flex: { flex: 1 },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
+    borderRadius: radius.xl,
     padding: spacing.lg,
     borderWidth: 1,
     borderColor: colors.border,
     gap: spacing.sm,
+    ...shadow,
   },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   cardInfo: { flex: 1, gap: 2 },
   cardRight: { alignItems: 'flex-end', gap: 4 },
   scoreBadge: { fontSize: 11, fontWeight: '600', color: colors.muted },
   cardSummary: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
-  noteRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  noteRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.soft,
+    borderRadius: radius.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
   reminderStrip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -296,7 +315,16 @@ const useStyles = makeStyles((colors) => ({
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
-  reminderBtn: { paddingHorizontal: spacing.sm, paddingVertical: 4 },
+  reminderBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: radius.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  reminderBtnPending: { backgroundColor: colors.soft },
+  reminderBtnDone: { backgroundColor: colors.doneSoft },
   reminderBtnText: { fontSize: 13, fontWeight: '600' },
   searchWrap: {
     flexDirection: 'row',
@@ -305,17 +333,16 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     paddingHorizontal: spacing.md,
-    minHeight: 44,
+    minHeight: 46,
   },
   searchInput: { flex: 1, fontSize: 15, color: colors.ink, paddingVertical: 8 },
   filterRow: { gap: spacing.sm, paddingVertical: 2 },
   bottomBar: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    backgroundColor: colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
+    paddingTop: spacing.sm,
+    backgroundColor: colors.cream,
+    borderTopWidth: 0,
   },
 }));
