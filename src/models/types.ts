@@ -648,3 +648,24 @@ export interface UpdateCashEntryPayload {
   entryDate?: string;
   description?: string | null;
 }
+
+export interface ReviewItem {
+  id: number;
+  appointmentId: number;
+  rating: number;
+  comment: string | null;
+  customerDisplayName: string;
+  staffName: string | null;
+  serviceSummary: string | null;
+  ownerReply: string | null;
+  ownerRepliedAt: string | null;
+  createdAt: string;
+}
+
+export interface BusinessReviews {
+  averageRating: number | null;
+  reviewCount: number;
+  /** 1..5 yıldız dağılımı (indeks 0 = 1 yıldız, indeks 4 = 5 yıldız). */
+  distribution: number[];
+  reviews: ReviewItem[];
+}

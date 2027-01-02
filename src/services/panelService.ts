@@ -5,6 +5,7 @@ import type {
   Appointment,
   AppointmentStatus,
   ApprovePayload,
+  BusinessReviews,
   CustomerDetail,
   CustomerDirectoryItem,
   CustomerFilter,
@@ -94,6 +95,8 @@ export const upsertCustomer = (p: UpsertCustomerPayload): Promise<CustomerDirect
 
 export const deleteCustomer = (phone: string): Promise<void> =>
   request('DELETE', `/api/panel/customers?phone=${encodeURIComponent(phone)}`);
+
+export const getReviews = (): Promise<BusinessReviews> => request('GET', '/api/panel/reviews');
 
 export function getSessionPackages(params?: {
   status?: SessionPackageStatus | 'ALL';

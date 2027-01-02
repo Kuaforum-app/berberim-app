@@ -8,6 +8,7 @@ import type {
   Dashboard,
   Invite,
   PickedFile,
+  ReviewItem,
   Service,
   ServicePayload,
   StaffProfile,
@@ -63,3 +64,7 @@ export const createCashEntry = (p: CreateCashEntryPayload): Promise<CashEntry> =
 export const updateCashEntry = (id: number, p: UpdateCashEntryPayload): Promise<CashEntry> =>
   request('PATCH', `/api/owner/cash/${id}`, { body: p });
 export const deleteCashEntry = (id: number): Promise<void> => request('DELETE', `/api/owner/cash/${id}`);
+
+/** Değerlendirmeye işletme sahibi yanıtı yazar veya temizler (reply=null). */
+export const replyReview = (id: number, reply: string | null): Promise<ReviewItem> =>
+  request('PUT', `/api/owner/reviews/${id}/reply`, { body: { reply } });
