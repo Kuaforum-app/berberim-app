@@ -88,6 +88,7 @@ export function MenuContent({ onNavigate, bottomInset = 0 }: { onNavigate: () =>
       items: [
         { icon: 'people-circle-outline', title: 'Müşteriler', sub: 'Kayıtlar, ziyaret analizi, hatırlatma', to: 'Customers' },
         { icon: 'layers-outline', title: 'Seans paketleri', sub: 'Çoklu seans ve paket takibi', to: 'SessionPackages' },
+        { icon: 'wallet-outline', title: 'Kasa', sub: 'Gelir, gider, net kasa ve alacak', to: 'Cash', owner: true },
         { icon: 'cut-outline', title: 'Hizmetler ve fiyatlar', sub: 'Müşterilerin seçtiği liste', to: 'Services', owner: true },
         { icon: 'people-outline', title: 'Personel', sub: 'Ekle, pasife al, şifre sıfırla', to: 'Staff', owner: true },
         ...(SHOW_PLANS ? [{ icon: 'ribbon-outline' as const, title: 'Paketim', sub: 'Paketin ve sınırların', to: 'Plan', owner: true }] : []),

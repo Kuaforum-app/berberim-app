@@ -1,6 +1,9 @@
 import { request } from '../core/api/client';
 import type {
   Business,
+  CashEntry,
+  CashSummary,
+  CreateCashEntryPayload,
   CreateStaffPayload,
   Dashboard,
   Invite,
@@ -9,6 +12,7 @@ import type {
   ServicePayload,
   StaffProfile,
   UpdateBusinessPayload,
+  UpdateCashEntryPayload,
   UpdateStaffPayload,
 } from '../models/types';
 import { buildForm } from './upload';
@@ -45,3 +49,17 @@ export const updateStaff = (id: number, p: UpdateStaffPayload): Promise<StaffPro
 export const getInvites = (): Promise<Invite[]> => request('GET', '/api/owner/invites');
 export const createInvite = (fullName: string | null): Promise<Invite> => request('POST', '/api/owner/invites', { body: { fullName } });
 export const cancelInvite = (id: number): Promise<void> => request('DELETE', `/api/owner/invites/${id}`);
+
+/** Kasa / Gelir-Gider (yalnız sahip). */
+export function getCashSummary(params?: { from?: string; to?: string }): Promise<CashSummary> {
+  const qs = new URLSearchParams();
+  if (params?.from) qs.set('from', params.from);
+  if (params?.to) qs.set('to', params.to);
+  const q = qs.toString();
+  return request('GET', `/api/owner/cash${q ? `?${q}` : ''}`);
+}
+export const createCashEntry = (p: CreateCashEntryPayload): Promise<CashEntry> =>
+  request('POST', '/api/owner/cash', { body: p });
+export const updateCashEntry = (id: number, p: UpdateCashEntryPayload): Promise<CashEntry> =>
+  request('PATCH', `/api/owner/cash/${id}`, { body: p });
+export const deleteCashEntry = (id: number): Promise<void> => request('DELETE', `/api/owner/cash/${id}`);

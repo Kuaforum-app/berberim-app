@@ -28,6 +28,7 @@ import { CustomerDetailScreen } from '../views/menu/CustomerDetailScreen';
 import { CustomersScreen } from '../views/menu/CustomersScreen';
 import { SessionPackageDetailScreen } from '../views/menu/SessionPackageDetailScreen';
 import { SessionPackagesScreen } from '../views/menu/SessionPackagesScreen';
+import { CashScreen } from '../views/menu/CashScreen';
 import { DeleteAccountScreen } from '../views/menu/DeleteAccountScreen';
 import { MyProfileScreen } from '../views/menu/MyProfileScreen';
 import { QrScreen } from '../views/menu/QrScreen';
@@ -162,6 +163,7 @@ export function RootNavigator() {
           <Stack.Screen name="CustomerDetail" component={CustomerDetailScreen} options={{ title: 'Müşteri' }} />
           <Stack.Screen name="SessionPackages" component={SessionPackagesScreen} options={{ title: 'Seans paketleri' }} />
           <Stack.Screen name="SessionPackageDetail" component={SessionPackageDetailScreen} options={{ title: 'Seans paketi' }} />
+          <Stack.Screen name="Cash" component={CashScreen} options={{ title: 'Kasa' }} />
           <Stack.Screen name="MyProfile" component={MyProfileScreen} options={{ title: 'Kişisel bilgilerim' }} />
           <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} options={{ title: 'Hesabı sil' }} />
         </Stack.Navigator>

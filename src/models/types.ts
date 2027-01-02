@@ -572,3 +572,79 @@ export interface Stats {
   /** Yoğun günler: her zaman 7 öğe, 1 = Pazartesi … 7 = Pazar (eski sunucuda yok). */
   weekdays?: { dayOfWeek: number; count: number }[];
 }
+
+/** Kasa / Gelir-Gider (V32, /api/owner/cash) */
+export type CashEntryType = 'INCOME' | 'EXPENSE';
+
+export type CashCategory =
+  | 'PRODUCT_SALE'
+  | 'PACKAGE_PAYMENT'
+  | 'OTHER_INCOME'
+  | 'SUPPLIES'
+  | 'RENT'
+  | 'BILLS'
+  | 'SALARY'
+  | 'EQUIPMENT'
+  | 'OTHER_EXPENSE';
+
+export type CashPaymentMethod = 'CASH' | 'CARD' | 'TRANSFER';
+
+export interface CashEntry {
+  id: number;
+  entryType: CashEntryType;
+  category: CashCategory;
+  paymentMethod: CashPaymentMethod;
+  amount: number;
+  entryDate: string;
+  description: string | null;
+  staffName: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CashMethodSummary {
+  paymentMethod: CashPaymentMethod;
+  income: number;
+  expense: number;
+  net: number;
+}
+
+export interface CashCategorySummary {
+  category: CashCategory;
+  total: number;
+  count: number;
+}
+
+export interface CashSummary {
+  from: string;
+  to: string;
+  appointmentIncome: number;
+  completedAppointmentCount: number;
+  manualIncome: number;
+  totalIncome: number;
+  totalExpense: number;
+  netCash: number;
+  pendingPackageReceivable: number;
+  pendingPackageCount: number;
+  byPaymentMethod: CashMethodSummary[];
+  expenseByCategory: CashCategorySummary[];
+  entries: CashEntry[];
+}
+
+export interface CreateCashEntryPayload {
+  entryType: CashEntryType;
+  category: CashCategory;
+  paymentMethod: CashPaymentMethod;
+  amount: number;
+  entryDate?: string;
+  description?: string | null;
+}
+
+export interface UpdateCashEntryPayload {
+  entryType?: CashEntryType;
+  category?: CashCategory;
+  paymentMethod?: CashPaymentMethod;
+  amount?: number;
+  entryDate?: string;
+  description?: string | null;
+}

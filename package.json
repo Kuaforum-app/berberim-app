@@ -51,7 +51,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src App.tsx",
-    "test": "node --test tests/core.test.ts tests/today.test.ts tests/calendarGrid.test.ts tests/voiceParse.test.ts tests/slotChoice.test.ts tests/dayRange.test.ts tests/dayStrip.test.ts tests/planNote.test.ts tests/bildirimSayisi.test.ts tests/hatirlatma.test.ts tests/musteri.test.ts tests/recurrence.test.ts tests/contact.test.ts tests/widget.test.ts tests/seansPaket.test.ts"
+    "test": "node --test tests/core.test.ts tests/today.test.ts tests/calendarGrid.test.ts tests/voiceParse.test.ts tests/slotChoice.test.ts tests/dayRange.test.ts tests/dayStrip.test.ts tests/planNote.test.ts tests/bildirimSayisi.test.ts tests/hatirlatma.test.ts tests/musteri.test.ts tests/recurrence.test.ts tests/contact.test.ts tests/widget.test.ts tests/seansPaket.test.ts tests/kasa.test.ts"
   },
   "private": true
 }
