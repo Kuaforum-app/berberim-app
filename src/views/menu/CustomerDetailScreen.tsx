@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
-import { Linking, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 
 import { Avatar, Button, Chip, ErrorView, Field, Pill, Screen, SectionTitle, StatusBadge } from '../../components/ui';
 import { DetailSkeleton } from '../../components/Skeleton';
@@ -19,7 +19,8 @@ import {
 } from '../../core/musteri';
 import { radius, spacing } from '../../core/theme';
 import { openWhatsapp, reminderMessage } from '../../core/whatsapp';
-import type { CustomerDetail } from '../../models/types';
+import { packageStatusMeta, sessionProgressPercent, sessionRatioText } from '../../core/seansPaket';
+import type { CustomerDetail, SessionPackage } from '../../models/types';
 import * as panel from '../../services/panelService';
 import { loadBusinessSummary } from '../../viewmodels/usePlan';
 
@@ -41,6 +42,7 @@ export function CustomerDetailScreen() {
   const { session, isOwner } = useSession();
 
   const [detail, setDetail] = useState<CustomerDetail | null>(null);
+  const [packages, setPackages] = useState<SessionPackage[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,8 +55,12 @@ export function CustomerDetailScreen() {
   const load = useCallback(async () => {
     try {
       setError(null);
-      const data = await panel.getCustomerDetail(phone);
+      const [data, pkgList] = await Promise.all([
+        panel.getCustomerDetail(phone),
+        panel.getSessionPackages({ phone }).catch(() => [] as SessionPackage[]),
+      ]);
       setDetail(data);
+      setPackages(pkgList);
       setEditName(data.summary.name);
       setEditNote(data.summary.note ?? '');
     } catch (e: any) {
@@ -223,6 +229,63 @@ export function CustomerDetailScreen() {
             ) : null}
           </View>
         ) : null}
+
+        {/* Seans paketleri */}
+        <SectionTitle
+          title="Seans paketleri"
+          action={{
+            label: '+ Paket ekle',
+            onPress: () =>
+              nav.navigate('SessionPackages', {
+                openCreate: true,
+                customerName: summary.name,
+                customerPhone: summary.phone,
+              }),
+          }}
+        />
+        {packages.length === 0 ? (
+          <Text style={typography.caption}>Bu müşteri için tanımlı seans paketi yok.</Text>
+        ) : (
+          <View style={s.card}>
+            {packages.map((pkg, idx) => {
+              const meta = packageStatusMeta(pkg.status);
+              const pct = sessionProgressPercent(pkg.completedSessions, pkg.totalSessions);
+              return (
+                <Pressable
+                  key={pkg.id}
+                  accessibilityRole="button"
+                  onPress={() => nav.navigate('SessionPackageDetail', { id: pkg.id, title: pkg.title })}
+                  style={({ pressed }) => [
+                    s.pkgRow,
+                    idx !== packages.length - 1 && s.apptDivider,
+                    pressed && { opacity: 0.75 },
+                  ]}
+                >
+                  <View style={s.pkgTop}>
+                    <Text style={[typography.subtitle, { flex: 1 }]} numberOfLines={1}>
+                      {pkg.title}
+                    </Text>
+                    <Pill label={meta.label} tone={meta.tone} />
+                  </View>
+                  <View style={s.pkgMeta}>
+                    <Text style={typography.caption}>{sessionRatioText(pkg.completedSessions, pkg.totalSessions)}</Text>
+                    <Text style={typography.caption}>
+                      {pkg.remainingSessions > 0 ? `${pkg.remainingSessions} kaldı` : 'Bitti'}
+                    </Text>
+                  </View>
+                  <View style={s.pkgTrack}>
+                    <View
+                      style={[
+                        s.pkgFill,
+                        { width: `${pct}%`, backgroundColor: pkg.status === 'COMPLETED' ? colors.done : colors.brand2 },
+                      ]}
+                    />
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
 
         {/* Müşteri analizi */}
         <SectionTitle title="Müşteri analizi" />
@@ -406,4 +469,9 @@ const useStyles = makeStyles((colors) => ({
     borderBottomColor: colors.border,
   },
   apptInfo: { flex: 1, gap: 2 },
+  pkgRow: { gap: 6, paddingVertical: spacing.sm },
+  pkgTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  pkgMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  pkgTrack: { height: 6, borderRadius: radius.pill, backgroundColor: colors.soft, overflow: 'hidden' },
+  pkgFill: { height: '100%', borderRadius: radius.pill },
 }));

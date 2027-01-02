@@ -26,6 +26,8 @@ import { BusinessProfileScreen } from '../views/menu/BusinessProfileScreen';
 import { BusinessHoursScreen } from '../views/menu/BusinessHoursScreen';
 import { CustomerDetailScreen } from '../views/menu/CustomerDetailScreen';
 import { CustomersScreen } from '../views/menu/CustomersScreen';
+import { SessionPackageDetailScreen } from '../views/menu/SessionPackageDetailScreen';
+import { SessionPackagesScreen } from '../views/menu/SessionPackagesScreen';
 import { DeleteAccountScreen } from '../views/menu/DeleteAccountScreen';
 import { MyProfileScreen } from '../views/menu/MyProfileScreen';
 import { QrScreen } from '../views/menu/QrScreen';
@@ -158,6 +160,8 @@ export function RootNavigator() {
           <Stack.Screen name="Staff" component={StaffScreen} options={{ title: 'Personel' }} />
           <Stack.Screen name="Customers" component={CustomersScreen} options={{ title: 'Müşteriler' }} />
           <Stack.Screen name="CustomerDetail" component={CustomerDetailScreen} options={{ title: 'Müşteri' }} />
+          <Stack.Screen name="SessionPackages" component={SessionPackagesScreen} options={{ title: 'Seans paketleri' }} />
+          <Stack.Screen name="SessionPackageDetail" component={SessionPackageDetailScreen} options={{ title: 'Seans paketi' }} />
           <Stack.Screen name="MyProfile" component={MyProfileScreen} options={{ title: 'Kişisel bilgilerim' }} />
           <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} options={{ title: 'Hesabı sil' }} />
         </Stack.Navigator>

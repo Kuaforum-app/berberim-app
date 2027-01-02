@@ -9,7 +9,7 @@ import { radius, spacing } from '../core/theme';
 
 /** Uygulamanın en üstünde durur; toast() çağrılınca üstten kayarak çıkar, 2,2 sn sonra kaybolur (butonların üstüne binmez). */
 export function ToastHost() {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const s = useStyles();
   const insets = useSafeAreaInsets();
   const [msg, setMsg] = useState<ToastMessage | null>(null);
@@ -45,7 +45,7 @@ export function ToastHost() {
         },
       ]}
     >
-      <Ionicons name={msg.icon ?? 'checkmark-circle'} size={20} color={colors.accent} />
+      <Ionicons name={msg.icon ?? 'checkmark-circle'} size={20} color={scheme === 'dark' ? colors.onBrand : colors.accent} />
       <Text style={s.text}>{msg.text}</Text>
     </Animated.View>
   );

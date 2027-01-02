@@ -313,6 +313,72 @@ export interface UpsertCustomerPayload {
   note?: string | null;
 }
 
+export type SessionPackageStatus = 'ACTIVE' | 'COMPLETED' | 'CANCELED';
+
+export interface SessionPackage {
+  id: number;
+  customerName: string;
+  customerPhone: string;
+  title: string;
+  serviceId: number | null;
+  serviceName: string | null;
+  totalSessions: number;
+  completedSessions: number;
+  remainingSessions: number;
+  totalPrice: number | null;
+  paidAmount: number | null;
+  remainingAmount: number | null;
+  status: SessionPackageStatus;
+  expiresOn: string | null;
+  note: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SessionPackageUsage {
+  id: number;
+  sessionNumber: number;
+  usedAt: string;
+  staffId: number | null;
+  staffName: string | null;
+  appointmentId: number | null;
+  note: string | null;
+}
+
+export interface SessionPackageDetail {
+  summary: SessionPackage;
+  usages: SessionPackageUsage[];
+}
+
+export interface CreateSessionPackagePayload {
+  customerName: string;
+  customerPhone: string;
+  title: string;
+  serviceId?: number | null;
+  totalSessions: number;
+  totalPrice?: number | null;
+  paidAmount?: number | null;
+  expiresOn?: string | null;
+  note?: string | null;
+}
+
+export interface UpdateSessionPackagePayload {
+  title?: string;
+  totalSessions?: number;
+  totalPrice?: number | null;
+  paidAmount?: number | null;
+  status?: SessionPackageStatus;
+  expiresOn?: string | null;
+  clearExpiresOn?: boolean;
+  note?: string | null;
+}
+
+export interface UseSessionPayload {
+  usedAt?: string | null;
+  appointmentId?: number | null;
+  note?: string | null;
+}
+
 /* ---------- İstek gövdeleri ---------- */
 
 export type SocialProvider = 'GOOGLE' | 'APPLE';

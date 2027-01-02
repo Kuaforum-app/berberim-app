@@ -122,7 +122,7 @@ function TagSheetInner({
 const useStyles = makeStyles((colors) => ({
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   thumb: { width: 64, height: 64, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.border },
-  video: { backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  video: { backgroundColor: '#1E1512', alignItems: 'center', justifyContent: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   strip: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 8, paddingTop: 22, paddingBottom: 7 },
   stripText: { color: colors.white, fontSize: 12, fontWeight: '600', letterSpacing: 0.1 },

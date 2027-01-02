@@ -9,17 +9,23 @@ import type {
   CustomerDirectoryItem,
   CustomerFilter,
   CustomerSummary,
+  CreateSessionPackagePayload,
   Dashboard,
   DayAvailability,
   ManualAppointmentPayload,
   PickedFile,
   Service,
+  SessionPackage,
+  SessionPackageDetail,
+  SessionPackageStatus,
   StaffBrief,
   StaffProfile,
   Stats,
   TimeBlock,
   UpdateMyProfilePayload,
+  UpdateSessionPackagePayload,
   UpsertCustomerPayload,
+  UseSessionPayload,
 } from '../models/types';
 import { buildForm } from './upload';
 
@@ -88,6 +94,37 @@ export const upsertCustomer = (p: UpsertCustomerPayload): Promise<CustomerDirect
 
 export const deleteCustomer = (phone: string): Promise<void> =>
   request('DELETE', `/api/panel/customers?phone=${encodeURIComponent(phone)}`);
+
+export function getSessionPackages(params?: {
+  status?: SessionPackageStatus | 'ALL';
+  phone?: string;
+  q?: string;
+}): Promise<SessionPackage[]> {
+  const sp = new URLSearchParams();
+  if (params?.status && params.status !== 'ALL') sp.set('status', params.status);
+  if (params?.phone?.trim()) sp.set('phone', params.phone.trim());
+  if (params?.q?.trim()) sp.set('q', params.q.trim());
+  const qs = sp.toString();
+  return request('GET', `/api/panel/packages${qs ? `?${qs}` : ''}`);
+}
+
+export const getSessionPackageDetail = (id: number): Promise<SessionPackageDetail> =>
+  request('GET', `/api/panel/packages/${id}`);
+
+export const createSessionPackage = (p: CreateSessionPackagePayload): Promise<SessionPackage> =>
+  request('POST', '/api/panel/packages', { body: p });
+
+export const updateSessionPackage = (id: number, p: UpdateSessionPackagePayload): Promise<SessionPackage> =>
+  request('PATCH', `/api/panel/packages/${id}`, { body: p });
+
+export const useSessionPackage = (id: number, p?: UseSessionPayload): Promise<SessionPackageDetail> =>
+  request('POST', `/api/panel/packages/${id}/use`, { body: p ?? {} });
+
+export const undoSessionUsage = (packageId: number, usageId: number): Promise<SessionPackageDetail> =>
+  request('DELETE', `/api/panel/packages/${packageId}/usages/${usageId}`);
+
+export const deleteSessionPackage = (id: number): Promise<void> =>
+  request('DELETE', `/api/panel/packages/${id}`);
 
 export function getBlocks(from: string, to: string, staffId?: number | null): Promise<TimeBlock[]> {
   const q = new URLSearchParams({ from, to });

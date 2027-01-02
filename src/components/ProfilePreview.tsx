@@ -111,7 +111,7 @@ export function ProfilePreview({ onEdit }: { onEdit?: { info?: () => void; hours
               )}
               {editable ? (
                 <View style={s.logoEdit}>
-                  <Ionicons name="camera" size={13} color={colors.white} />
+                  <Ionicons name="camera" size={13} color={colors.onBrand} />
                 </View>
               ) : null}
             </Pressable>
@@ -328,6 +328,6 @@ const useStyles = makeStyles((colors) => ({
   member: { alignItems: 'center', gap: 2, width: 68 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GRID_GAP },
   tile: { borderRadius: 10, overflow: 'hidden', backgroundColor: colors.border },
-  video: { backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  video: { backgroundColor: '#1E1512', alignItems: 'center', justifyContent: 'center' },
   tileBroken: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.soft },
 }));

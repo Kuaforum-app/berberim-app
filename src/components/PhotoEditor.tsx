@@ -159,6 +159,6 @@ const useStyles = makeStyles((colors) => ({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: spacing.xs },
   tile: { borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.border },
   addTile: { backgroundColor: colors.soft, borderWidth: 1.5, borderColor: colors.brand2, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
-  video: { backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  video: { backgroundColor: '#1E1512', alignItems: 'center', justifyContent: 'center' },
   remove: { position: 'absolute', top: 4, right: 4, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
 }));
