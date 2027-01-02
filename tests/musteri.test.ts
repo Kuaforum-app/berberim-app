@@ -1,7 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { customerWhatsappMessage, overdueText, segmentMeta, visitIntervalText } from '../src/core/musteri.ts';
+import {
+  customerWhatsappMessage,
+  isCustomerOverdue,
+  overdueRecallMessage,
+  overdueText,
+  segmentMeta,
+  visitIntervalText,
+} from '../src/core/musteri.ts';
 
 // --- segmentMeta ---
 
@@ -104,4 +111,37 @@ test('customerWhatsappMessage reklam/kampanya/indirim içermez', () => {
   assert.ok(!msg.includes('reklam'));
   assert.ok(!msg.includes('kampanya'));
   assert.ok(!msg.includes('indirim'));
+});
+
+// --- isCustomerOverdue ---
+
+test('isCustomerOverdue gecikmiş gün veya segment', () => {
+  assert.equal(isCustomerOverdue({ overdueDays: 5, segment: 'DUZENLI' }), true);
+  assert.equal(isCustomerOverdue({ overdueDays: null, segment: 'GECIKMIS' }), true);
+  assert.equal(isCustomerOverdue({ overdueDays: 0, segment: 'DUZENLI' }), false);
+  assert.equal(isCustomerOverdue({ overdueDays: -3, segment: 'GUCLU' }), false);
+});
+
+// --- overdueRecallMessage ---
+
+test('overdueRecallMessage işletme adı ve link ile', () => {
+  const msg = overdueRecallMessage('Ayşe Yılmaz', 'Lale Güzellik', 'https://hadibakima.com/b/lale');
+  assert.ok(msg.includes('Merhaba Ayşe'));
+  assert.ok(msg.includes('Lale Güzellik olarak'));
+  assert.ok(msg.includes('https://hadibakima.com/b/lale'));
+});
+
+test('overdueRecallMessage link olmadan', () => {
+  const msg = overdueRecallMessage('Mehmet Kaya', 'Klas Kuaför', null);
+  assert.ok(msg.includes('Merhaba Mehmet'));
+  assert.ok(msg.includes('Klas Kuaför olarak'));
+  assert.ok(!msg.includes('http'));
+});
+
+test('overdueRecallMessage reklam/kampanya/indirim/fırsat içermez', () => {
+  const msg = overdueRecallMessage('Ali', 'Stüdyo', 'https://hadibakima.com/b/studyo').toLocaleLowerCase('tr');
+  assert.ok(!msg.includes('reklam'));
+  assert.ok(!msg.includes('kampanya'));
+  assert.ok(!msg.includes('indirim'));
+  assert.ok(!msg.includes('fırsat'));
 });

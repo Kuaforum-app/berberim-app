@@ -1,4 +1,5 @@
 const { withAppBuildGradle, withGradleProperties } = require('expo/config-plugins');
+const withAndroidWidget = require('./plugins/withAndroidWidget');
 
 /**
  * app.json'un üstüne ortama göre ayar ekler.
@@ -57,6 +58,9 @@ module.exports = ({ config }) => {
     const iosUrlScheme = `com.googleusercontent.apps.${googleIosClientId.replace(/\.apps\.googleusercontent\.com$/, '')}`;
     plugins.push(['@react-native-google-signin/google-signin', { iosUrlScheme }]);
   }
+
+  // 4b) Android ana ekran widget'ı (expo prebuild'de silinmesin diye kalıcı eklenti).
+  plugins.push(withAndroidWidget);
 
   // 5) Windows'ta 260 karakter yol sınırı: C++ derleme klasörünü kısa bir yere al (bkz. docs/YERELDE-CALISTIRMA.md).
   //    android/ klasörü üretilen bir klasör; elle yazılan satır `expo prebuild` ile siliniyordu, burada kalıcı.

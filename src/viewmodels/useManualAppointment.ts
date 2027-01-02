@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useBadge } from '../context/BadgeContext';
 import { useSession } from '../context/SessionContext';
-import { isValidPhone, suggestDuration, todayIso } from '../core/format';
+import { dayLong, isValidPhone, suggestDuration, todayIso } from '../core/format';
 import { mergeIntoPackages } from '../core/combo';
 import { notify } from '../core/dialog';
+import { buildRecurrenceDates, type RecurrenceKind } from '../core/recurrence';
 import { chooseTime, timePart } from '../core/slotChoice';
+import { toast } from '../core/toast';
 import { parseVoiceAppointment } from '../core/voiceParse';
 import type { CustomerSummary, DayAvailability } from '../models/types';
 import * as panel from '../services/panelService';
@@ -50,6 +52,12 @@ export function useManualAppointment(
   const [name, setName] = useState(initialCustomer?.name ?? '');
   const [phone, setPhone] = useState(initialCustomer?.phone ?? '');
   const [note, setNote] = useState('');
+  const [recurrence, setRecurrence] = useState<RecurrenceKind>('NONE');
+  const [recurrenceCount, setRecurrenceCount] = useState<number>(4);
+  const recurrenceDates = useMemo(
+    () => buildRecurrenceDates(date, recurrence, recurrenceCount),
+    [date, recurrence, recurrenceCount],
+  );
   // Kaydedilmemiş giriş var mı (geri tuşu sorsun diye). Kaydedince temiz sayılır.
   const savedRef = useRef(false);
   const touchedRef = useRef(false);
@@ -218,23 +226,66 @@ export function useManualAppointment(
     if (phone.trim() && !isValidPhone(phone)) return notify('Telefon', 'Telefon numarası geçersiz; boş bırakabilir veya düzeltebilirsin.');
     if (customOpen && !customValid) return notify('Saat', 'Saati 14:30 biçiminde yaz.');
     if (!chosenTime) return notify('Saat seç', 'Listeden uygun bir saat seç ya da "Başka saat" ile elle yaz.');
-    const ok = await run(
-      () =>
-        panel.createManualAppointment({
-          staffId,
-          serviceIds,
-          startTime: `${date}T${chosenTime}:00`,
-          customerName: name.trim() || null,
-          customerPhone: phone.trim() || null,
-          note: note.trim() || null,
-          durationMinutes: duration,
-          totalPrice: null,
-        }),
-      'Randevu eklenemedi',
-    );
-    if (ok) {
+    const basePayload = {
+      staffId,
+      serviceIds,
+      customerName: name.trim() || null,
+      customerPhone: phone.trim() || null,
+      note: note.trim() || null,
+      durationMinutes: duration,
+      totalPrice: null,
+    };
+
+    if (recurrenceDates.length <= 1) {
+      const ok = await run(
+        () =>
+          panel.createManualAppointment({
+            ...basePayload,
+            startTime: `${date}T${chosenTime}:00`,
+          }),
+        'Randevu eklenemedi',
+      );
+      if (ok) {
+        savedRef.current = true;
+        bump();
+        onDone?.();
+      }
+      return;
+    }
+
+    const result = await run(async () => {
+      // İlk randevu başarısız olursa (ör. ilk gün dolu) işlemi durdur, yarım bırakma.
+      await panel.createManualAppointment({
+        ...basePayload,
+        startTime: `${recurrenceDates[0]}T${chosenTime}:00`,
+      });
+      let created = 1;
+      const skipped: string[] = [];
+      for (const nextDate of recurrenceDates.slice(1)) {
+        try {
+          await panel.createManualAppointment({
+            ...basePayload,
+            startTime: `${nextDate}T${chosenTime}:00`,
+          });
+          created += 1;
+        } catch {
+          skipped.push(nextDate);
+        }
+      }
+      return { created, skipped };
+    }, 'Randevu eklenemedi');
+
+    if (result) {
       savedRef.current = true;
       bump();
+      if (result.skipped.length > 0) {
+        notify(
+          'Tekrarlayan randevu',
+          `${result.created} randevu eklendi. Uygun olmadığı için atlanan günler: ${result.skipped.map((d) => dayLong(d)).join(', ')}.`,
+        );
+      } else {
+        toast(`${result.created} tekrarlayan randevu eklendi`);
+      }
       onDone?.();
     }
   }
@@ -291,6 +342,11 @@ export function useManualAppointment(
     setPhone,
     note,
     setNote,
+    recurrence,
+    setRecurrence,
+    recurrenceCount,
+    setRecurrenceCount,
+    recurrenceDates,
     customerOpen,
     setCustomerOpen,
     suggestions,

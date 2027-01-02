@@ -6,9 +6,11 @@ import { Button, Chip, DurationStepper, Field, Screen, SectionTitle } from '../.
 import { DayChip, MoreDaysChip } from '../../components/DayChip';
 import { PhoneField } from '../../components/PhoneField';
 import { hm, money, phoneText, relativeDay } from '../../core/format';
+import { RECURRENCE_COUNTS, RECURRENCE_OPTIONS, recurrenceDatesPreview } from '../../core/recurrence';
 import { spacing } from '../../core/theme';
 import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { comboConflict } from '../../core/combo';
+import { pickPhoneContact } from '../../services/contactPicker';
 import { useUnsavedGuard } from '../../viewmodels/useUnsavedGuard';
 import { useManualAppointment } from '../../viewmodels/useManualAppointment';
 
@@ -45,8 +47,19 @@ export function ManualAppointmentScreen() {
     applyVoiceRef.current(voiceText);
   }, [voiceText, servicesReady]);
 
+  const handlePickContact = async () => {
+    const picked = await pickPhoneContact();
+    if (!picked) return;
+    vm.setCustomerOpen(true);
+    if (picked.name) vm.setName(picked.name);
+    if (picked.phone) vm.setPhone(picked.phone);
+  };
+
+  const submitLabel =
+    vm.recurrenceDates.length > 1 ? `${vm.recurrenceDates.length} randevu ekle` : 'Randevuyu ekle';
+
   return (
-    <Screen footer={<Button label="Randevuyu ekle" icon="checkmark-outline" onPress={vm.submit} loading={vm.busy} disabled={!vm.canSubmit} />}>
+    <Screen footer={<Button label={submitLabel} icon="checkmark-outline" onPress={vm.submit} loading={vm.busy} disabled={!vm.canSubmit} />}>
       {/* Bugün'deki "Sesle randevu"dan gelindiyse duyulan cümle görünsün (form o cümleyle dolu açıldı). */}
       {initialHeard ? (
         <Text style={[typography.caption, s.heard]} numberOfLines={2}>
@@ -158,10 +171,45 @@ export function ManualAppointmentScreen() {
         ) : null}
       </View>
 
+      {/* Tekrarlayan randevu: düzenli gelen müşteriler için tek seferde çoklu kayıt */}
+      <View style={s.section}>
+        <SectionTitle title="Tekrar" />
+        <View style={s.chipRow}>
+          {RECURRENCE_OPTIONS.map((opt) => (
+            <Chip
+              key={opt.key}
+              label={opt.label}
+              selected={vm.recurrence === opt.key}
+              onPress={() => vm.setRecurrence(opt.key)}
+            />
+          ))}
+        </View>
+        {vm.recurrence !== 'NONE' ? (
+          <>
+            <View style={s.chipRow}>
+              {RECURRENCE_COUNTS.map((cnt) => (
+                <Chip
+                  key={cnt}
+                  label={`${cnt} kez`}
+                  selected={vm.recurrenceCount === cnt}
+                  onPress={() => vm.setRecurrenceCount(cnt)}
+                />
+              ))}
+            </View>
+            <Text style={typography.caption}>
+              Günler: {recurrenceDatesPreview(vm.recurrenceDates)} · Dolu olan gün varsa atlanır.
+            </Text>
+          </>
+        ) : null}
+      </View>
+
       {/* Müşteri bilgisi isteğe bağlı: kapıdan gelen müşteri için ad yazmadan eklenir */}
       {vm.customerOpen ? (
         <View style={s.section}>
-          <SectionTitle title="Müşteri (isteğe bağlı)" />
+          <SectionTitle
+            title="Müşteri (isteğe bağlı)"
+            action={{ label: 'Rehberden seç', onPress: () => void handlePickContact() }}
+          />
           <Field label="Ad soyad" value={vm.name} onChangeText={vm.setName} placeholder="Müşterinin adı" autoCapitalize="words" />
           {vm.suggestions.length > 0 ? (
             <View style={s.suggestions}>
@@ -187,6 +235,7 @@ export function ManualAppointmentScreen() {
       ) : (
         <View style={s.chipRow}>
           <Chip label="+ Müşteri adı / telefon / not ekle" onPress={() => vm.setCustomerOpen(true)} />
+          <Chip label="Rehberden seç" onPress={() => void handlePickContact()} />
         </View>
       )}
     </Screen>

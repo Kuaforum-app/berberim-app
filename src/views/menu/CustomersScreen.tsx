@@ -12,10 +12,11 @@ import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { notify } from '../../core/dialog';
 import { hm, phoneText, relativeDay } from '../../core/format';
 import { mapsLink } from '../../core/location';
-import { overdueText, segmentMeta, visitIntervalText } from '../../core/musteri';
+import { isCustomerOverdue, overdueRecallMessage, overdueText, segmentMeta, visitIntervalText } from '../../core/musteri';
 import { radius, spacing } from '../../core/theme';
 import { openWhatsapp, reminderMessage } from '../../core/whatsapp';
 import type { CustomerDirectoryItem, CustomerFilter } from '../../models/types';
+import { pickPhoneContact } from '../../services/contactPicker';
 import * as panel from '../../services/panelService';
 import { loadBusinessSummary } from '../../viewmodels/usePlan';
 
@@ -56,6 +57,7 @@ export function CustomersScreen() {
   const [addNote, setAddNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [remindingId, setRemindingId] = useState<number | null>(null);
+  const [recallingPhone, setRecallingPhone] = useState<string | null>(null);
 
   // Debounce search text
   useEffect(() => {
@@ -115,6 +117,29 @@ export function CustomersScreen() {
     }
   }, [session, load]);
 
+  const handleRecall = useCallback(async (item: CustomerDirectoryItem) => {
+    setRecallingPhone(item.phone);
+    try {
+      const biz = await loadBusinessSummary().catch(() => null);
+      const text = overdueRecallMessage(item.name, session?.businessName ?? biz?.name, biz?.publicUrl);
+      const ok = await openWhatsapp(item.phone, text);
+      if (!ok) {
+        notify('WhatsApp açılamadı', 'Müşterinin telefon numarası yok ya da geçersiz.');
+      }
+    } catch {
+      notify('Hata', 'WhatsApp açılamadı.');
+    } finally {
+      setRecallingPhone(null);
+    }
+  }, [session]);
+
+  const handlePickContact = useCallback(async () => {
+    const picked = await pickPhoneContact();
+    if (!picked) return;
+    if (picked.name) setAddName(picked.name);
+    if (picked.phone) setAddPhone(picked.phone);
+  }, []);
+
   const handleSave = useCallback(async () => {
     if (!addName.trim() || !addPhone.trim()) return;
     setSaving(true);
@@ -150,7 +175,7 @@ export function CustomersScreen() {
           const seg = segmentMeta(item.segment);
           const interval = visitIntervalText(item.avgIntervalDays);
           const overdue = overdueText(item.overdueDays, item.expectedNextVisitDate);
-          const isOverdue = item.overdueDays != null && item.overdueDays > 0;
+          const isOverdue = isCustomerOverdue(item);
           return (
             <Pressable
               accessibilityRole="button"
@@ -212,6 +237,30 @@ export function CustomersScreen() {
                     )}
                   </Pressable>
                 </View>
+              ) : isOverdue ? (
+                <View style={s.reminderStrip}>
+                  <Text style={[typography.caption, { color: colors.warning, flex: 1 }]} numberOfLines={1}>
+                    {overdue ?? 'Ziyaret zamanı geçti'}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${item.name} müşterisini WhatsApp ile geri çağır`}
+                    onPress={(e) => {
+                      e.stopPropagation();
+                      void handleRecall(item);
+                    }}
+                    disabled={recallingPhone === item.phone}
+                    style={({ pressed }) => [
+                      s.reminderBtn,
+                      s.reminderBtnPending,
+                      pressed && { opacity: 0.7 },
+                      recallingPhone === item.phone && { opacity: 0.5 },
+                    ]}
+                  >
+                    <Ionicons name="logo-whatsapp" size={13} color={colors.brand2} />
+                    <Text style={[s.reminderBtnText, { color: colors.brand2 }]}>Geri çağır</Text>
+                  </Pressable>
+                </View>
               ) : null}
             </Pressable>
           );
@@ -261,6 +310,13 @@ export function CustomersScreen() {
         onClose={() => setAddOpen(false)}
         footer={<Button label="Kaydet" onPress={handleSave} loading={saving} disabled={!addName.trim() || !addPhone.trim()} />}
       >
+        <Button
+          label="Rehberden seç"
+          icon="book-outline"
+          variant="secondary"
+          small
+          onPress={handlePickContact}
+        />
         <Field
           label="Ad soyad"
           value={addName}

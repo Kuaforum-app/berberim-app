@@ -15,6 +15,7 @@
     "expo-build-properties": "~58.0.12",
     "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.14",
+    "expo-contacts": "~58.0.10",
     "expo-dev-client": "~58.0.18",
     "expo-device": "~58.0.5",
     "expo-file-system": "~58.0.13",
@@ -50,7 +51,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src App.tsx",
-    "test": "node --test tests/core.test.ts tests/today.test.ts tests/calendarGrid.test.ts tests/voiceParse.test.ts tests/slotChoice.test.ts tests/dayRange.test.ts tests/dayStrip.test.ts tests/planNote.test.ts tests/bildirimSayisi.test.ts tests/hatirlatma.test.ts tests/musteri.test.ts"
+    "test": "node --test tests/core.test.ts tests/today.test.ts tests/calendarGrid.test.ts tests/voiceParse.test.ts tests/slotChoice.test.ts tests/dayRange.test.ts tests/dayStrip.test.ts tests/planNote.test.ts tests/bildirimSayisi.test.ts tests/hatirlatma.test.ts tests/musteri.test.ts tests/recurrence.test.ts tests/contact.test.ts tests/widget.test.ts"
   },
   "private": true
 }

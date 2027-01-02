@@ -8,6 +8,7 @@ import { forgetRecentProfile, listRecentProfiles, type RecentProfile, saveRecent
 import type { AuthResponse, JoinPayload, RegisterBusinessPayload, Session } from '../models/types';
 import * as authService from '../services/authService';
 import { unregisterDevice } from '../services/deviceService';
+import { clearWidgetSnapshot } from '../services/widgetBridge';
 import { forgetPushToken, lastPushToken } from '../core/push';
 import { resetPlanCache } from '../viewmodels/usePlan';
 
@@ -83,7 +84,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       if (s) {
         await saveSession(JSON.stringify(s));
         await rememberAccount(s);
-      } else await clearSession();
+      } else {
+        clearWidgetSnapshot();
+        await clearSession();
+      }
       await refreshAccounts();
     },
     [refreshAccounts],

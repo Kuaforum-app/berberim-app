@@ -40,6 +40,13 @@ export function overdueText(
   return null;
 }
 
+export function isCustomerOverdue(item: {
+  overdueDays?: number | null;
+  segment?: string | null;
+}): boolean {
+  return (item.overdueDays != null && item.overdueDays > 0) || item.segment === 'GECIKMIS';
+}
+
 export function customerWhatsappMessage(
   customerName: string,
   businessName: string | null | undefined,
@@ -47,4 +54,32 @@ export function customerWhatsappMessage(
   const ad = customerName.trim().split(/\s+/)[0] || '';
   const yer = businessName?.trim() ? businessName.trim() + ' olarak yazıyoruz. ' : '';
   return 'Merhaba ' + ad + ', ' + yer + 'Müsait olduğun bir gün için randevu oluşturmak istersen bize buradan yazabilirsin.';
+}
+
+/** Geciken müşteri için tek dokunuş WhatsApp geri çağırma mesajı (reklam/kampanya dili yok). */
+export function overdueRecallMessage(
+  customerName: string,
+  businessName: string | null | undefined,
+  bookingUrl?: string | null,
+): string {
+  const ad = customerName.trim().split(/\s+/)[0] || '';
+  const yer = businessName?.trim() ? businessName.trim() + ' olarak ' : '';
+  const link = bookingUrl?.trim();
+  if (link) {
+    return (
+      'Merhaba ' +
+      ad +
+      ', ' +
+      yer +
+      'bir süredir görüşemedik. Müsait olduğun bir gün için buradan randevu seçebilir ya da bize yazabilirsin: ' +
+      link
+    );
+  }
+  return (
+    'Merhaba ' +
+    ad +
+    ', ' +
+    yer +
+    'bir süredir görüşemedik. Müsait olduğun bir gün için randevu oluşturmak istersen bize buradan yazabilirsin.'
+  );
 }

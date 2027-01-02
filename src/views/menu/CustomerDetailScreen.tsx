@@ -9,7 +9,14 @@ import { makeStyles, useTheme } from '../../context/ThemeContext';
 import { confirm, notify } from '../../core/dialog';
 import { dayLong, hm, money, phoneText } from '../../core/format';
 import { mapsLink } from '../../core/location';
-import { customerWhatsappMessage, overdueText, segmentMeta, visitIntervalText } from '../../core/musteri';
+import {
+  customerWhatsappMessage,
+  isCustomerOverdue,
+  overdueRecallMessage,
+  overdueText,
+  segmentMeta,
+  visitIntervalText,
+} from '../../core/musteri';
 import { radius, spacing } from '../../core/theme';
 import { openWhatsapp, reminderMessage } from '../../core/whatsapp';
 import type { CustomerDetail } from '../../models/types';
@@ -107,6 +114,16 @@ export function CustomerDetailScreen() {
     await openWhatsapp(detail.summary.phone, text);
   }, [detail, session]);
 
+  const handleRecall = useCallback(async () => {
+    if (!detail) return;
+    const biz = await loadBusinessSummary().catch(() => null);
+    const text = overdueRecallMessage(detail.summary.name, session?.businessName ?? biz?.name, biz?.publicUrl);
+    const ok = await openWhatsapp(detail.summary.phone, text);
+    if (!ok) {
+      notify('WhatsApp açılamadı', 'Müşterinin telefon numarası yok ya da geçersiz.');
+    }
+  }, [detail, session]);
+
   const handleSave = useCallback(async () => {
     if (!detail) return;
     setSaving(true);
@@ -141,6 +158,7 @@ export function CustomerDetailScreen() {
   const seg = segmentMeta(summary.segment);
   const dirty = editName !== summary.name || editNote !== (summary.note ?? '');
   const overdue = overdueText(summary.overdueDays, summary.expectedNextVisitDate);
+  const showRecall = summary.nextAppointmentId == null && isCustomerOverdue(summary);
   const hasDetailRows = !!(overdue || summary.lastVisitAt || summary.firstVisitAt || favoriteServices.length > 0);
 
   return (
@@ -168,6 +186,8 @@ export function CustomerDetailScreen() {
               icon="logo-whatsapp"
               onPress={handleReminder}
             />
+          ) : showRecall ? (
+            <Button label="WhatsApp ile geri çağır" icon="logo-whatsapp" onPress={handleRecall} />
           ) : (
             <Button label="WhatsApp'tan yaz" icon="logo-whatsapp" onPress={handleWhatsapp} />
           )}

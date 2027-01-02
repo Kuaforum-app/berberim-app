@@ -26,7 +26,7 @@
     },
     "android": {
       "package": "app.hadibakima.isletme",
-      "versionCode": 35,
+      "versionCode": 36,
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#1F1512",
@@ -42,7 +42,8 @@
         "android.permission.ACCESS_FINE_LOCATION"
       ],
       "blockedPermissions": [
-        "android.permission.ACCESS_BACKGROUND_LOCATION"
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.WRITE_CONTACTS"
       ]
     },
     "web": {
@@ -83,6 +84,12 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "İşletmenin yerini müşteri sayfandaki haritada göstermek için, sadece sen istediğinde konumun alınır."
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Müşteri bilgilerini telefon rehberinden tek dokunuşla seçebilmek için rehber erişimi gerekir."
         }
       ],
       [

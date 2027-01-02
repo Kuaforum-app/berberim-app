@@ -44,10 +44,20 @@ import { TodayScreen } from '../views/today/TodayScreen';
 
 const Tab = createBottomTabNavigator();
 
-/** Davet linki uygulamada açılırsa (hadibakima://davet/K7M-42P) giriş yapılmamışken katılım ekranı kod hazır açılır. */
+/** Davet linki (hadibakima://davet/K7M-42P) ve Android widget bağlantısı (hadibakima://today). */
 const inviteLinking = {
   prefixes: [Linking.createURL('/'), 'hadibakima://', 'berberim://'],
-  config: { screens: { Auth: '', Join: 'davet/:code' } },
+  config: {
+    screens: {
+      Auth: '',
+      Join: 'davet/:code',
+      Tabs: {
+        screens: {
+          Today: 'today',
+        },
+      },
+    },
+  },
 };
 const Stack = createNativeStackNavigator();
 
